@@ -1,5 +1,7 @@
 package com.vknxworks.arrctrl.ui.components
 
+import androidx.compose.foundation.shape.RoundedCornerShape
+import com.vknxworks.arrctrl.ui.theme.PulseColors
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -72,10 +74,10 @@ fun TabTitle(
         CtrlTopBar(actions = trailing)
         Text(
             title,
-            style = MaterialTheme.typography.headlineLarge,
+            style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = Gutter, end = Gutter, top = 10.dp, bottom = 10.dp),
+            modifier = Modifier.padding(start = Gutter, end = Gutter, top = 0.dp, bottom = 10.dp),
         )
     }
 }
@@ -141,9 +143,9 @@ fun GroupRow(
     ) {
         if (icon != null) {
             Box(
-                Modifier.size(36.dp).clip(CtrlShapes.Chip).background(CtrlColors.Raised),
+                Modifier.size(36.dp).clip(RoundedCornerShape(12.dp)).background(PulseColors.Tile),
                 contentAlignment = Alignment.Center,
-            ) { Icon(icon, null, Modifier.size(20.dp), tint = iconTint.copy(alpha = alpha)) }
+            ) { Icon(icon, null, Modifier.size(18.dp), tint = iconTint.copy(alpha = alpha)) }
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {

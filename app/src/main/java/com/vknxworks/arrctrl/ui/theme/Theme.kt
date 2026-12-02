@@ -193,13 +193,8 @@ internal val Dark = schemeFor(CtrlColors.Dark)
 internal val Light = schemeFor(CtrlColors.Light)
 
 
-/** Instrument Sans: all UI text and headings. */
-val InstrumentSans = FontFamily(
-    instrumentSansFont(400),
-    instrumentSansFont(500),
-    instrumentSansFont(600),
-    instrumentSansFont(700),
-)
+/** The phone's own system font (Roboto, or the manufacturer's): all UI text and headings. */
+val SystemSans: FontFamily = FontFamily.Default
 
 /** JetBrains Mono: numbers, data readouts, section labels and the wordmark. */
 val JetBrainsMono = FontFamily(
@@ -208,7 +203,7 @@ val JetBrainsMono = FontFamily(
     Font(R.font.jetbrains_mono_semibold, FontWeight.SemiBold),
 )
 
-private fun style(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0, family: FontFamily = InstrumentSans) = TextStyle(
+private fun style(size: Int, line: Int, weight: FontWeight, tracking: Double = 0.0, family: FontFamily = SystemSans) = TextStyle(
     fontFamily = family,
     fontSize = size.sp,
     lineHeight = line.sp,
@@ -302,13 +297,3 @@ fun ArrCtrlTheme(choice: ThemeChoice = ThemeChoice.SYSTEM, dynamic: Boolean = fa
     }
 }
 
-/**
- * Instrument Sans at [weight], from the one variable font file (300 to 700): one file covers every weight the
- * app uses, instead of a separate file for each.
- */
-@OptIn(ExperimentalTextApi::class)
-private fun instrumentSansFont(weight: Int) = Font(
-    R.font.instrument_sans,
-    FontWeight(weight),
-    variationSettings = FontVariation.Settings(FontVariation.weight(weight)),
-)

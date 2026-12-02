@@ -33,7 +33,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Encrypted backup** of ArrCtrl's own configuration (look, lists, calendar and your server list) in a password-protected file; API keys and passwords are never in it, so after a restore you enter those again
 - **Play in JellyCtrl** and **Open in SeerrCtrl** buttons when those apps are installed, and `arrctrl://` links that let JellyCtrl and SeerrCtrl open a movie or series in ArrCtrl (or add it)
 - **English, Dutch, French and German**, following your phone's language
-- **The Ctrl / Pulse look**: high-contrast and shared by every Ctrl app, dark or light following your phone's theme, with Instrument Sans and JetBrains Mono type
+- **The Ctrl / Pulse look**: high-contrast and shared by every Ctrl app, dark or light following your phone's theme, with your phone's own font and JetBrains Mono for numbers
 - **Self-signed certificates** trusted per server, by fingerprint
 - **App lock** with its own PIN and optional fingerprint unlock; your API keys and passwords stay encrypted while the app is locked
 - **API keys and passwords are encrypted** on your phone with the Android Keystore (in the StrongBox security chip when the phone has one), and so is what the notification checks remember between checks (torrent hashes, download ids, health warnings), and the server and import screens always block screenshots. Optional **Hide in screenshots** and **Hide in recent apps** switches cover the rest of the app
@@ -289,4 +289,4 @@ ArrCtrl is licensed under the [GNU General Public License v3.0](LICENSE). © VKN
 
 ArrCtrl is an independent app and isn't made by or affiliated with the Radarr, Sonarr, Lidarr, Prowlarr, Bazarr, qBittorrent, autobrr or Cleanuparr projects.
 
-The Instrument Sans and JetBrains Mono fonts are licensed under the SIL Open Font License 1.1; see `FONT-LICENSE-InstrumentSans.txt` and `FONT-LICENSE-JetBrainsMono.txt`.
+The JetBrains Mono font is licensed under the SIL Open Font License 1.1; see `FONT-LICENSE-JetBrainsMono.txt`.
