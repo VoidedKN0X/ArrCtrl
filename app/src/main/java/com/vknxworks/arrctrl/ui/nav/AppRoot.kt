@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.nav
 
+import com.vknxworks.arrctrl.ui.theme.PulseStatusBar
 import com.vknxworks.arrctrl.ui.theme.pulseGlow
 import com.vknxworks.arrctrl.ui.theme.LocalCtrlColors
 import androidx.compose.animation.AnimatedVisibility
@@ -218,6 +219,7 @@ private fun MainScaffold() {
             } else {
                 PhoneLayout(navController, tops.map { it.item }, selectedIndex, ::selectTab)
             }
+            PulseStatusBar(LocalCtrlColors.current.isDark)
         }
     }
 }

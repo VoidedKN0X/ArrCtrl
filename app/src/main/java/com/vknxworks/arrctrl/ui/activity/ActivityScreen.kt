@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.theme.PulseRingHero
 import com.vknxworks.arrctrl.ui.components.ctrlSegmentedColors
 import android.widget.Toast
 import com.vknxworks.arrctrl.ui.servers.failureText
@@ -292,44 +293,20 @@ private fun SpeedStrip(model: ActivityModel, onEditLimits: () -> Unit) {
     val dl = Format.speed(t.dlSpeed)
     val number = dl.substringBeforeLast(' ')
     val unit = dl.substringAfterLast(' ', "")
-    CtrlHeroCard(
-        Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp)
-            .clip(CtrlShapes.Hero)
-            .clickable(onClickLabel = stringResource(R.string.speed_limits_title), onClick = onEditLimits),
-    ) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            CtrlLabel(stringResource(R.string.download_speed), Modifier.weight(1f), color = CtrlColors.Text, style = CtrlType.LabelStrong)
-            if (t.altSpeed) {
-                CtrlLabel(stringResource(R.string.alt_speed_active), color = CtrlColors.Text, style = CtrlType.LabelStrong)
-            }
-        }
-        Text(
-            buildAnnotatedString {
-                append(number)
-                if (unit.isNotEmpty()) {
-                    withStyle(SpanStyle(fontSize = 26.sp, letterSpacing = 0.sp)) { append(" ") ; append(unit) }
-                }
-            },
-            style = CtrlType.HeroNumber,
-            color = CtrlColors.Text,
-            maxLines = 1,
-        )
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.ArrowUpward, stringResource(R.string.upload_speed), Modifier.size(16.dp), tint = CtrlColors.Text)
-                Spacer(Modifier.width(4.dp))
-                Text(Format.speed(t.upSpeed), style = CtrlType.MonoMedium, color = CtrlColors.Text)
-            }
-            t.freeSpace?.let { free ->
-                Text(
-                    stringResource(R.string.free_space, Format.bytes(free)),
-                    style = CtrlType.MonoMedium,
-                    color = CtrlColors.Text,
-                    maxLines = 1,
-                )
-            }
-        }
-    }
+    // Pulse: the download speed inside one glowing ring, lit while something is downloading.
+    PulseRingHero(
+        value = number,
+        unit = unit.ifBlank { null }?.let { " $it" },
+        label = stringResource(R.string.download_speed),
+        fraction = if (t.dlSpeed > 0) 1f else 0f,
+        line = listOfNotNull(
+            stringResource(R.string.upload_speed) + " " + Format.speed(t.upSpeed),
+            t.freeSpace?.let { stringResource(R.string.free_space, Format.bytes(it)) },
+        ).joinToString(", "),
+        sub = if (t.altSpeed) stringResource(R.string.alt_speed_active) else null,
+        onClick = onEditLimits,
+        onClickLabel = stringResource(R.string.speed_limits_title),
+    )
 }
 
 /** Shared by the tabs: turns any failure into the same wording the connection test uses. */
