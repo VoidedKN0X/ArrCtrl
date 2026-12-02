@@ -109,7 +109,7 @@ fun YouScreen() {
     Scaffold(
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = { ScreenTopBar(stringResource(R.string.you_title)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
@@ -259,7 +259,7 @@ fun SettingsScreen() {
     Scaffold(
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = { ScreenTopBar(stringResource(R.string.settings)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {

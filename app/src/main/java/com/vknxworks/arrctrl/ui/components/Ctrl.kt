@@ -233,7 +233,7 @@ fun CtrlCard(
 @Composable
 fun CtrlHeroCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.clip(CtrlShapes.Hero).padding(vertical = 8.dp),
+        modifier.padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,
     )

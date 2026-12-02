@@ -194,7 +194,7 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
     Scaffold(
         modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = androidx.compose.ui.graphics.Color.Transparent,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
         topBar = {
             ScreenTopBar(if (existing == null) stringResource(R.string.add_service, label) else existing.name) {
                 if (existing != null) {
