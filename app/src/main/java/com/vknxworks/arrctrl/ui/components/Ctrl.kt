@@ -89,18 +89,7 @@ import com.vknxworks.arrctrl.ui.theme.Gutter
 /** "ARR/CTRL", with the slash in the accent colour. */
 @Composable
 fun CtrlWordmark(modifier: Modifier = Modifier) {
-    val name = stringResource(R.string.wordmark_name)
-    Text(
-        buildAnnotatedString {
-            append(name)
-            withStyle(SpanStyle(color = CtrlColors.AccentText)) { append("/") }
-            append("CTRL")
-        },
-        style = CtrlType.Wordmark,
-        color = CtrlColors.Text,
-        maxLines = 1,
-        modifier = modifier,
-    )
+    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_name), modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
 }
 
 /** A 44dp square control in the top bar style: surface fill, hairline border, 14dp corners. */
@@ -225,15 +214,13 @@ fun StatusDot(color: Color, modifier: Modifier = Modifier, size: Dp = 8.dp) {
 @Composable
 fun CtrlCard(
     modifier: Modifier = Modifier,
-    padding: PaddingValues = PaddingValues(16.dp),
+    padding: PaddingValues = PaddingValues(vertical = 16.dp),
     onClick: (() -> Unit)? = null,
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Column(
         modifier
             .clip(CtrlShapes.Card)
-            .background(CtrlColors.Surface)
-            .border(1.dp, CtrlColors.CardBorder, CtrlShapes.Card)
             .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
             .padding(padding),
         verticalArrangement = Arrangement.spacedBy(10.dp),
@@ -245,7 +232,7 @@ fun CtrlCard(
 @Composable
 fun CtrlHeroCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
     Column(
-        modifier.clip(CtrlShapes.Hero).background(CtrlColors.Accent).padding(18.dp),
+        modifier.clip(CtrlShapes.Hero).padding(vertical = 8.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
         content = content,
     )
@@ -326,7 +313,7 @@ fun CtrlPrimaryButton(
         onClick = onClick,
         enabled = enabled,
         shape = CtrlShapes.Cta,
-        colors = ButtonDefaults.buttonColors(containerColor = CtrlColors.Accent, contentColor = CtrlColors.OnAccent),
+        colors = ButtonDefaults.buttonColors(containerColor = PulseColors.Strong, contentColor = PulseColors.OnStrong),
         modifier = modifier.heightIn(min = 56.dp),
     ) {
         if (icon != null) {

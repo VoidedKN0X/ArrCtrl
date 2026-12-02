@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.more
 
+import androidx.compose.ui.graphics.Color
 import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -78,8 +79,8 @@ fun ToolScaffold(
 /** Small number tile for stats rows. */
 @Composable
 fun StatTile(label: String, value: String, modifier: Modifier = Modifier, highlight: Boolean = false) {
-    Surface(shape = MaterialTheme.shapes.medium, color = MaterialTheme.colorScheme.surfaceContainer, modifier = modifier) {
-        Column(Modifier.padding(horizontal = 12.dp, vertical = 10.dp)) {
+    Surface(shape = MaterialTheme.shapes.medium, color = Color.Transparent, modifier = modifier) {
+        Column(Modifier.padding(vertical = 10.dp)) {
             Text(
                 value,
                 style = MaterialTheme.typography.titleLarge,

@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.settings
 
+import com.vknxworks.arrctrl.ui.theme.PulseAccent
 import com.vknxworks.arrctrl.ui.components.rememberNotificationAccess
 import com.vknxworks.arrctrl.ui.lock.AppLock
 import com.vknxworks.arrctrl.ui.nav.NotificationsRoute
@@ -284,6 +285,14 @@ private fun PrivacyAndSecurityGroup(s: AppSettings) {
     val bioAvailable = remember { AppLock.biometricAvailable(context) }
     val lockOn = c.vault.enabled
     val background = s.notifyEnabled || s.pushEnabled
+    Group(androidx.compose.ui.res.stringResource(R.string.pulse_appearance)) {
+        GroupSwitch(
+            androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper),
+            androidx.compose.ui.res.stringResource(R.string.pulse_wallpaper_subtitle),
+            checked = PulseAccent.enabled,
+            onChange = { PulseAccent.set(it) },
+        )
+    }
     Group(
         stringResource(R.string.group_privacy),
         footer = stringResource(if (lockOn && background) R.string.app_lock_footer_background else R.string.app_lock_footer),

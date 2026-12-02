@@ -298,9 +298,9 @@ private fun SpeedStrip(model: ActivityModel, onEditLimits: () -> Unit) {
             .clickable(onClickLabel = stringResource(R.string.speed_limits_title), onClick = onEditLimits),
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            CtrlLabel(stringResource(R.string.download_speed), Modifier.weight(1f), color = CtrlColors.OnAccent, style = CtrlType.LabelStrong)
+            CtrlLabel(stringResource(R.string.download_speed), Modifier.weight(1f), color = CtrlColors.Text, style = CtrlType.LabelStrong)
             if (t.altSpeed) {
-                CtrlLabel(stringResource(R.string.alt_speed_active), color = CtrlColors.OnAccent, style = CtrlType.LabelStrong)
+                CtrlLabel(stringResource(R.string.alt_speed_active), color = CtrlColors.Text, style = CtrlType.LabelStrong)
             }
         }
         Text(
@@ -311,20 +311,20 @@ private fun SpeedStrip(model: ActivityModel, onEditLimits: () -> Unit) {
                 }
             },
             style = CtrlType.HeroNumber,
-            color = CtrlColors.OnAccent,
+            color = CtrlColors.Text,
             maxLines = 1,
         )
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(16.dp), verticalAlignment = Alignment.CenterVertically) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(Icons.Outlined.ArrowUpward, stringResource(R.string.upload_speed), Modifier.size(16.dp), tint = CtrlColors.OnAccent)
+                Icon(Icons.Outlined.ArrowUpward, stringResource(R.string.upload_speed), Modifier.size(16.dp), tint = CtrlColors.Text)
                 Spacer(Modifier.width(4.dp))
-                Text(Format.speed(t.upSpeed), style = CtrlType.MonoMedium, color = CtrlColors.OnAccent)
+                Text(Format.speed(t.upSpeed), style = CtrlType.MonoMedium, color = CtrlColors.Text)
             }
             t.freeSpace?.let { free ->
                 Text(
                     stringResource(R.string.free_space, Format.bytes(free)),
                     style = CtrlType.MonoMedium,
-                    color = CtrlColors.OnAccent,
+                    color = CtrlColors.Text,
                     maxLines = 1,
                 )
             }
