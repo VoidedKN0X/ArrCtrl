@@ -1,5 +1,7 @@
 package com.vknxworks.arrctrl.ui.components
 
+import com.vknxworks.arrctrl.ui.theme.PulseColors
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
@@ -178,7 +180,7 @@ fun CtrlTopBar(modifier: Modifier = Modifier, actions: @Composable RowScope.() -
     }
 }
 
-/** Top bar for pushed screens: square back button and a title in Space Grotesk. */
+/** Top bar for pushed screens: square back button and a title in Instrument Sans. */
 @Composable
 fun CtrlDetailTopBar(
     title: String,
@@ -210,7 +212,7 @@ fun CtrlDetailTopBar(
 /** Mono, upper-case section label in the muted colour. */
 @Composable
 fun CtrlLabel(text: String, modifier: Modifier = Modifier, color: Color = CtrlColors.Muted, style: TextStyle = CtrlType.Label) {
-    Text(text.uppercase(), style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
+    Text(text, style = style, color = color, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = modifier)
 }
 
 /** 8dp square status dot. */
@@ -508,8 +510,8 @@ fun CtrlBottomBar(
     ) {
         items.forEachIndexed { i, item ->
             val selected = i == selectedIndex
-            val bg by animateColorAsState(if (selected) CtrlColors.Accent else Color.Transparent, label = "tab-bg")
-            val fg by animateColorAsState(if (selected) CtrlColors.OnAccent else CtrlColors.Muted, label = "tab-fg")
+            val bg by animateColorAsState(if (selected) PulseColors.Strong else Color.Transparent, label = "tab-bg")
+            val fg by animateColorAsState(if (selected) PulseColors.OnStrong else CtrlColors.Muted, label = "tab-fg")
             Row(
                 Modifier
                     .height(48.dp)
@@ -566,21 +568,21 @@ fun CtrlFilterChip(
         enabled = enabled,
         leadingIcon = leadingIcon,
         trailingIcon = trailingIcon,
-        shape = CtrlShapes.Chip,
+        shape = RoundedCornerShape(percent = 50),
         colors = androidx.compose.material3.FilterChipDefaults.filterChipColors(
             containerColor = CtrlColors.Surface,
             labelColor = CtrlColors.Muted,
             iconColor = CtrlColors.Muted,
-            selectedContainerColor = CtrlColors.Accent,
-            selectedLabelColor = CtrlColors.OnAccent,
-            selectedLeadingIconColor = CtrlColors.OnAccent,
-            selectedTrailingIconColor = CtrlColors.OnAccent,
+            selectedContainerColor = PulseColors.Strong,
+            selectedLabelColor = PulseColors.OnStrong,
+            selectedLeadingIconColor = PulseColors.OnStrong,
+            selectedTrailingIconColor = PulseColors.OnStrong,
         ),
         border = androidx.compose.material3.FilterChipDefaults.filterChipBorder(
             enabled = enabled,
             selected = selected,
             borderColor = CtrlColors.ControlBorder,
-            selectedBorderColor = CtrlColors.Accent,
+            selectedBorderColor = PulseColors.Strong,
         ),
     )
 }
