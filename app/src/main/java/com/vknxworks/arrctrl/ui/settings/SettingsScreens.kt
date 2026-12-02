@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.settings
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.theme.PulseAccent
 import com.vknxworks.arrctrl.ui.components.rememberNotificationAccess
 import com.vknxworks.arrctrl.ui.lock.AppLock
@@ -106,8 +107,9 @@ fun YouScreen() {
     val nav = LocalNavigator.current
     val uri = LocalUriHandler.current
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.you_title)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
@@ -255,8 +257,9 @@ fun SettingsScreen() {
     fun update(t: (AppSettings) -> AppSettings) { scope.launch { c.settings.update(t) } }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.settings)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().verticalScroll(rememberScrollState()).padding(bottom = 32.dp)) {

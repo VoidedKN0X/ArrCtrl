@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.series
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.arrctrl.ui.components.CtrlDropdownMenuItem
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
@@ -137,8 +138,9 @@ fun SeasonScreen(serverId: String, seriesId: Int, season: Int) {
     val seasonInfo = series?.seasons?.firstOrNull { it.number == season }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(title) {
                 IconButton(onClick = { confirmSearch = true }) { Icon(Icons.Outlined.Search, stringResource(R.string.season_search)) }

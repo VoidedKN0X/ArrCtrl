@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.more
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.ctrlSegmentedColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
@@ -101,7 +102,7 @@ fun BazarrScreen() = ToolScaffold(stringResource(R.string.service_bazarr), Servi
     val api = remember(server) { c.bazarr(server) }
     var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(Modifier.fillMaxSize()) {
-        SecondaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
+        SecondaryTabRow(selectedTabIndex = tab, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
             listOf(R.string.bazarr_wanted, R.string.activity_history, R.string.bazarr_providers).forEachIndexed { i, l ->
                 Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(l)) })
             }
@@ -493,8 +494,9 @@ fun SubtitleSearchScreen(serverId: String, radarrId: Int?, seriesId: Int?, episo
     var language by rememberSaveable { mutableStateOf<String?>(null) }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(title) {
                 if (server != null && (radarrId != null || seriesId != null)) {

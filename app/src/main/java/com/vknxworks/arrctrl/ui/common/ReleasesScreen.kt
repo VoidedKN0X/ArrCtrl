@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.common
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
 import android.widget.Toast
@@ -114,8 +115,9 @@ fun ReleasesScreen(title: String, type: ServiceType, load: suspend () -> List<Re
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(title) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize()) {

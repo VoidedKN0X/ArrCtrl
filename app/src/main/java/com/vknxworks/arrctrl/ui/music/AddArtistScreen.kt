@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.music
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -190,8 +191,9 @@ fun AddArtistScreen(serverId: String) {
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.artist_add)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().imePadding()) {

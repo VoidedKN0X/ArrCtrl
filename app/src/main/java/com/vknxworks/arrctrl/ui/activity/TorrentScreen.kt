@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
 import com.vknxworks.arrctrl.ui.components.CtrlProgressBar
 import android.text.format.DateUtils
@@ -130,8 +131,9 @@ fun TorrentScreen(serverId: String, hash: String) {
 
     val t = torrent
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(t?.name.orEmpty()) {
                 if (t != null) {
@@ -181,7 +183,7 @@ fun TorrentScreen(serverId: String, hash: String) {
                 )
                 error?.let { Text(resultText(it, server.type), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
             }
-            SecondaryTabRow(selectedTabIndex = tabIndex, containerColor = MaterialTheme.colorScheme.background) {
+            SecondaryTabRow(selectedTabIndex = tabIndex, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
                 DetailTab.entries.forEachIndexed { i, d ->
                     Tab(selected = i == tabIndex, onClick = { tabIndex = i }, text = { Text(stringResource(d.label)) })
                 }

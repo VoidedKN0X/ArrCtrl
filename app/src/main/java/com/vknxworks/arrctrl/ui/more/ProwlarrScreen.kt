@@ -78,7 +78,7 @@ fun ProwlarrScreen() = ToolScaffold(stringResource(R.string.service_prowlarr), S
     val c = LocalContext.current.container
     val api = remember(server) { c.prowlarr(server) }
     Column(Modifier.fillMaxSize()) {
-        SecondaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
+        SecondaryTabRow(selectedTabIndex = tab, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
             listOf(R.string.prowlarr_indexers, R.string.search, R.string.prowlarr_stats).forEachIndexed { i, l ->
                 Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(l)) })
             }

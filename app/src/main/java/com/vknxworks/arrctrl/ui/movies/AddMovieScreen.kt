@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.movies
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.components.CtrlSheet
@@ -126,8 +127,9 @@ fun AddMovieScreen(serverId: String, initialTerm: String? = null) {
     LaunchedEffect(Unit) { if (autoPick && results == null) search() }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.movie_add)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().imePadding()) {

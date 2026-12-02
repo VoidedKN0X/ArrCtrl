@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.more
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.CtrlProgressBar
 import com.vknxworks.arrctrl.ui.lock.AppLock
 import android.content.Intent
@@ -149,8 +150,9 @@ fun HealthScreen() {
     val problemCount = results?.sumOf { h -> h.problems.count { it.severity != Severity.NOTICE } + lowDisks(h).size + (if (h.failure != null) 1 else 0) }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.system_health)) },
     ) { padding ->
         PullToRefreshBox(

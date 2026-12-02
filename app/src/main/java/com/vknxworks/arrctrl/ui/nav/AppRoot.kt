@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.nav
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.theme.PulseStatusBar
 import com.vknxworks.arrctrl.ui.theme.pulseGlow
 import com.vknxworks.arrctrl.ui.theme.LocalCtrlColors
@@ -100,7 +101,7 @@ import kotlinx.coroutines.flow.first
 
 @Composable
 fun AppRoot() {
-    Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
+    Surface(Modifier.fillMaxSize().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         MainScaffold()
     }
 }
@@ -192,7 +193,7 @@ private fun MainScaffold() {
                 // Tablets and unfolded foldables: a side rail.
                 Row(Modifier.fillMaxSize()) {
                     NavigationRail(
-                        containerColor = MaterialTheme.colorScheme.background,
+                        containerColor = androidx.compose.ui.graphics.Color.Transparent,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
                         Spacer(Modifier.weight(1f))

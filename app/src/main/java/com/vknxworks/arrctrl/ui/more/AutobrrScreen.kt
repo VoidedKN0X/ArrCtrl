@@ -85,7 +85,7 @@ fun AutobrrScreen() = ToolScaffold(stringResource(R.string.service_autobrr), Ser
                 StatTile(stringResource(R.string.autobrr_errors), s.errors.toString(), Modifier.weight(1f), highlight = s.errors > 0)
             }
         }
-        SecondaryTabRow(selectedTabIndex = tab, containerColor = MaterialTheme.colorScheme.background) {
+        SecondaryTabRow(selectedTabIndex = tab, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
             listOf(R.string.autobrr_releases, R.string.autobrr_filters, R.string.autobrr_irc).forEachIndexed { i, l ->
                 Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(l)) })
             }

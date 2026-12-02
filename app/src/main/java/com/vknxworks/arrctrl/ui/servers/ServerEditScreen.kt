@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.servers
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors
 import com.vknxworks.arrctrl.ui.components.ctrlSegmentedColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
@@ -191,8 +192,9 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
     }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = {
             ScreenTopBar(if (existing == null) stringResource(R.string.add_service, label) else existing.name) {
                 if (existing != null) {

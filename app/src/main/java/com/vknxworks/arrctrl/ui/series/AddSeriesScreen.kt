@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.series
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.components.CtrlSheet
@@ -143,8 +144,9 @@ fun AddSeriesScreen(serverId: String, initialTerm: String? = null) {
     LaunchedEffect(Unit) { if (autoPick && results == null) search() }
 
     Scaffold(
+        modifier = Modifier.pulseBackground(),
         contentWindowInsets = WindowInsets(0),
-        containerColor = MaterialTheme.colorScheme.background,
+        containerColor = androidx.compose.ui.graphics.Color.Transparent,
         topBar = { ScreenTopBar(stringResource(R.string.series_add)) },
     ) { padding ->
         Column(Modifier.padding(padding).fillMaxSize().imePadding()) {

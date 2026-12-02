@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.lock
 
+import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import android.app.Activity
 import android.app.KeyguardManager
 import android.content.Context
@@ -326,7 +327,7 @@ fun AppLockGate(content: @Composable () -> Unit) {
         // already finishing. Nothing new is drawn on a dying window then; the next start opens on the lock screen.
         val activity = context.findActivity()
         if (activity != null && (activity.isFinishing || activity.isDestroyed)) {
-            Box(Modifier.fillMaxSize().background(CtrlColors.Background))
+            Box(Modifier.fillMaxSize().pulseBackground())
             return
         }
         PinLockScreen()
@@ -665,7 +666,7 @@ private fun PinPadScreen(
 ) {
     val cs = MaterialTheme.colorScheme
     val haptics = LocalHapticFeedback.current
-    Surface(Modifier.fillMaxSize().blockTouches(), color = CtrlColors.Background) {
+    Surface(Modifier.fillMaxSize().blockTouches().pulseBackground(), color = androidx.compose.ui.graphics.Color.Transparent) {
         Column(
             Modifier.fillMaxSize().systemBarsPadding().verticalScroll(rememberScrollState()).padding(horizontal = 32.dp, vertical = 24.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
