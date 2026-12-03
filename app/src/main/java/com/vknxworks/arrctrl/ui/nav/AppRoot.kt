@@ -1,4 +1,5 @@
 package com.vknxworks.arrctrl.ui.nav
+import com.vknxworks.arrctrl.ui.theme.islandSource
 
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.theme.PulseStatusBar
@@ -265,7 +266,7 @@ private fun PhoneLayout(
 
 @Composable
 private fun AppNavHost(navController: NavHostController) {
-    NavHost(navController, startDestination = MoviesRoute) {
+    NavHost(navController, startDestination = MoviesRoute, modifier = Modifier.islandSource()) {
         composable<MoviesRoute> { MoviesScreen() }
         composable<SeriesRoute> { SeriesScreen() }
         composable<CalendarRoute> { CalendarScreen() }

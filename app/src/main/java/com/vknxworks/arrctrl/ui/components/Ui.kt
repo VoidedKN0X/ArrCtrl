@@ -1,4 +1,5 @@
 package com.vknxworks.arrctrl.ui.components
+import com.vknxworks.arrctrl.ui.theme.glass
 
 import androidx.compose.foundation.shape.RoundedCornerShape
 import com.vknxworks.arrctrl.ui.theme.PulseColors
@@ -105,7 +106,7 @@ fun Group(
         Column(
             Modifier
                 .fillMaxWidth()
-                .clip(CtrlShapes.Card),
+                .glass(),
             content = content,
         )
         if (footer != null) {
