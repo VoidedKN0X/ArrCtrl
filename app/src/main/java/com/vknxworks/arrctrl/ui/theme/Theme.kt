@@ -75,7 +75,15 @@ object CtrlColors {
     /** Text and icons drawn on the accent, in both modes. */
     val OnAccent = Color(0xFF000000)
 
-    val Dark get() = CtrlPalette(
+    /** The app's own colour: the seed of every tone when wallpaper colours are off or unavailable. */
+    private val TonalSeed = Color(0xFF818CF8)
+
+    /** Ctrl Tonal: the palettes below with their tones from the wallpaper (or [TonalSeed]). */
+    val Dark: CtrlPalette get() = BaseDark.withTonal(PulseAccent.tonal(TonalSeed, true))
+
+    val Light: CtrlPalette get() = BaseLight.withTonal(PulseAccent.tonal(TonalSeed, false))
+
+    private val BaseDark get() = CtrlPalette(
         isDark = true,
         accentText = Accent,
         background = Color(0xFF000000),
@@ -98,7 +106,7 @@ object CtrlColors {
     )
 
     /** "Signal Light". */
-    val Light get() = CtrlPalette(
+    private val BaseLight get() = CtrlPalette(
         isDark = false,
         accentText = PulseAccent.ink(Color(0xFF4338CA)),
         background = Color(0xFFF3F4F7),
@@ -297,3 +305,16 @@ fun ArrCtrlTheme(choice: ThemeChoice = ThemeChoice.SYSTEM, dynamic: Boolean = fa
     }
 }
 
+/** Ctrl Tonal: a palette with its backgrounds, text, accent text and controls taken from [t]. */
+private fun CtrlPalette.withTonal(t: Tonal) = copy(
+    accentText = t.primary,
+    background = t.background,
+    surface = t.surface,
+    raised = t.raised,
+    divider = t.raised,
+    text = t.text,
+    muted = t.muted,
+    track = t.raised,
+    switchOffKnob = t.muted,
+    pinEmpty = t.highest,
+)
