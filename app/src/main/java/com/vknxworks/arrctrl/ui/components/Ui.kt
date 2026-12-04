@@ -1,4 +1,7 @@
 package com.vknxworks.arrctrl.ui.components
+import com.vknxworks.arrctrl.ui.theme.secretHold
+import com.vknxworks.arrctrl.ui.theme.EggKind
+import com.vknxworks.arrctrl.ui.theme.rememberEgg
 import com.vknxworks.arrctrl.ui.theme.glass
 
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -71,6 +74,9 @@ fun TabTitle(
     modifier: Modifier = Modifier,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
+    // Easter egg: hold the page title.
+    val egg = rememberEgg()
+    val pirate = stringResource(R.string.egg_pirate)
     Column(modifier.fillMaxWidth()) {
         CtrlTopBar(actions = trailing)
         Text(
@@ -78,7 +84,7 @@ fun TabTitle(
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.padding(start = Gutter, end = Gutter, top = 0.dp, bottom = 10.dp),
+            modifier = Modifier.secretHold { egg.fire(pirate, EggKind.Confetti) }.padding(start = Gutter, end = Gutter, top = 0.dp, bottom = 10.dp),
         )
     }
 }
