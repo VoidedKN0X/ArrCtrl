@@ -256,7 +256,7 @@ private fun PhoneLayout(
                     .align(Alignment.BottomCenter)
                     .onSizeChanged { overlayHeight = with(density) { it.height.toDp() } }
                     .navigationBarsPadding()
-                    .padding(bottom = 28.dp),
+                    .padding(bottom = 12.dp),
             ) {
                 CtrlBottomBar(items = items, selectedIndex = selectedIndex, onSelect = onSelect)
             }
