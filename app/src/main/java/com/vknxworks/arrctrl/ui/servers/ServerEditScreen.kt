@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.servers
 
+import com.vknxworks.arrctrl.ui.components.NoAutofillSave
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors
 import com.vknxworks.arrctrl.ui.components.ctrlSegmentedColors
@@ -280,6 +281,8 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
                     }
                 }
                 if (usesKey) {
+                    // An API key isn't a login: no "save password?" from another autofill service.
+                    NoAutofillSave()
                     CtrlTextField(
                         value = apiKey,
                         onValueChange = { apiKey = it; result = null },

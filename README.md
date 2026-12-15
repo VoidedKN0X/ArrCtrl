@@ -38,6 +38,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **App lock** with its own PIN and optional fingerprint unlock; your API keys and passwords stay encrypted while the app is locked
 - **API keys and passwords are encrypted** on your phone with the Android Keystore (in the StrongBox security chip when the phone has one), and so is what the notification checks remember between checks (torrent hashes, download ids, health warnings), and the server and import screens always block screenshots. Optional **Hide in screenshots** and **Hide in recent apps** switches cover the rest of the app
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-movies.png" alt="Movies" width="200">
+<img src=".github/assets/screenshots/2-movie.png" alt="A movie" width="200">
+<img src=".github/assets/screenshots/3-activity.png" alt="Activity" width="200">
+<img src=".github/assets/screenshots/4-health.png" alt="System health" width="200">
+</p>
+
 ## Requirements
 
 - Android 15 or newer, on a 64-bit ARM phone (nearly every phone from the last several years)

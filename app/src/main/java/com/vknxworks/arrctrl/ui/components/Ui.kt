@@ -1,4 +1,5 @@
 package com.vknxworks.arrctrl.ui.components
+import androidx.compose.foundation.verticalScroll
 import com.vknxworks.arrctrl.ui.theme.secretHold
 import com.vknxworks.arrctrl.ui.theme.EggKind
 import com.vknxworks.arrctrl.ui.theme.rememberEgg
@@ -136,6 +137,7 @@ fun GroupRow(
     showChevron: Boolean = false,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
+    subtitleMaxLines: Int = 3,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val alpha = if (enabled) 1f else 0.5f
@@ -162,7 +164,7 @@ fun GroupRow(
                     subtitle,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = alpha),
-                    maxLines = 3,
+                    maxLines = subtitleMaxLines,
                     overflow = TextOverflow.Ellipsis,
                 )
             }
@@ -178,7 +180,8 @@ fun GroupRow(
 
 @Composable
 fun GroupSwitch(title: String, subtitle: String? = null, checked: Boolean, icon: ImageVector? = null, onChange: (Boolean) -> Unit) {
-    GroupRow(title, subtitle, icon, onClick = { onChange(!checked) }) {
+    // A switch's explanation is read before turning it on or off: never cut short (large text, long translations).
+    GroupRow(title, subtitle, icon, subtitleMaxLines = Int.MAX_VALUE, onClick = { onChange(!checked) }) {
         CtrlSwitch(checked, onCheckedChange = onChange)
     }
 }
@@ -241,7 +244,20 @@ fun MessageView(
     actionLabel: String? = null,
     onAction: (() -> Unit)? = null,
 ) {
-    Box(modifier.fillMaxSize().padding(32.dp), contentAlignment = Alignment.Center) {
+    // Clear of the floating bottom bar, and scrolling when large text or a short window doesn't fit it all.
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.fillMaxSize().padding(bottom = LocalBottomClearance.current)) {
+        // Inside a parent that already scrolls (unbounded height), no scrolling of its own: nested scrolling crashes.
+        val minHeight = maxHeight
+        val scroll = if (constraints.hasBoundedHeight) {
+            Modifier.verticalScroll(androidx.compose.foundation.rememberScrollState()).heightIn(min = minHeight)
+        } else {
+            Modifier
+        }
+        Column(
+            Modifier.fillMaxWidth().then(scroll).padding(32.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.Center,
+        ) {
         Column(
             Modifier.widthIn(max = 360.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -270,6 +286,7 @@ fun MessageView(
                 CtrlPrimaryButton(actionLabel, onAction)
             }
         }
+    }
     }
 }
 

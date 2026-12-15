@@ -122,7 +122,7 @@ fun CalendarScreen() {
                 Icons.Outlined.CalendarMonth,
                 stringResource(R.string.empty_calendar_title),
                 stringResource(R.string.empty_calendar_body),
-                Modifier.padding(bottom = LocalBottomClearance.current),
+                Modifier,
                 actionLabel = stringResource(R.string.add_server),
                 onAction = { nav.navigate(YouRoute) },
             )

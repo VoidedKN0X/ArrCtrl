@@ -97,7 +97,7 @@ fun ActivityScreen() {
                 Icons.Outlined.Download,
                 stringResource(R.string.empty_activity_title),
                 stringResource(R.string.empty_activity_body),
-                Modifier.padding(bottom = LocalBottomClearance.current),
+                Modifier,
                 actionLabel = stringResource(R.string.add_server),
                 onAction = { nav.navigate(YouRoute) },
             )

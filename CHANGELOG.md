@@ -4,6 +4,22 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.19.2 (2026-12-16)
+
+Checked on a phone with a debug build against a test Radarr server before this release was published: adding a server, movies, a movie's page, activity, the calendar, system health, Back, the app being closed by Android in the background, large text and display size, landscape, light theme and every language.
+
+### Fixed
+- **Large text and display size: the tab bar never squeezes a tab.** With a long tab name selected (Calendar, Kalender, Calendrier) the last tabs used to get narrower; now every tab keeps its full size and the selected tab shows only its icon when its name doesn't fit whole.
+- **Switch explanations in Settings are never cut short.** With larger text or a longer translation (for example the app lock's explanation in French) they ended in "…" after three lines; they now show in full.
+
+### Changed
+- **Empty and error messages** keep clear of the tab bar and scroll when large text or a short window doesn't fit them.
+- **Landscape:** screens keep clear of side navigation buttons and the camera cutout on phones that have them at the side.
+- **Another app's autofill** (a password manager) no longer offers to save an API key or a backup password as a login. qBittorrent's username and password can still be saved and filled.
+
+### Documentation
+- README: screenshots.
+
 ## v1.19.1 (2026-12-15)
 
 Built and checked by CI only: nothing in this release had been run on a phone when it was published.

@@ -109,7 +109,7 @@ fun SeriesScreen() {
                 Icons.Outlined.Tv,
                 stringResource(R.string.empty_series_title),
                 stringResource(R.string.empty_series_body),
-                Modifier.padding(bottom = LocalBottomClearance.current),
+                Modifier,
                 actionLabel = stringResource(R.string.add_service, stringResource(R.string.service_sonarr)),
                 onAction = { nav.navigate(ServerEditRoute(type = ServiceType.SONARR.id)) },
             )

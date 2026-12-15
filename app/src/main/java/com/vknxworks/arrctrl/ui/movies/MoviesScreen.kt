@@ -101,7 +101,7 @@ fun MoviesScreen() {
                 Icons.Outlined.Movie,
                 stringResource(R.string.empty_movies_title),
                 stringResource(R.string.empty_movies_body),
-                Modifier.padding(bottom = LocalBottomClearance.current),
+                Modifier,
                 actionLabel = stringResource(R.string.add_service, stringResource(R.string.service_radarr)),
                 onAction = { nav.navigate(ServerEditRoute(type = ServiceType.RADARR.id)) },
             )

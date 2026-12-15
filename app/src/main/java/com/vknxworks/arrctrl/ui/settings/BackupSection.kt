@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.settings
 
+import com.vknxworks.arrctrl.ui.components.NoAutofillSave
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -281,6 +282,8 @@ private fun PasswordDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
+            // A backup password isn't a login: no "save password?" from another autofill service.
+            NoAutofillSave()
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(body)
                 CtrlTextField(
