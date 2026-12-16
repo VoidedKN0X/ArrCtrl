@@ -155,7 +155,7 @@ private fun HistoryRow(h: HistoryItem, showServer: Boolean) {
             h.release?.takeIf { it != h.title }?.let {
                 Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (bad) h.reason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 3) }
+            if (bad) h.reason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 3, overflow = TextOverflow.Ellipsis) }
             h.quality?.let { Chip(it) }
         }
     }

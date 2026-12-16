@@ -99,7 +99,7 @@ import com.vknxworks.arrctrl.ui.theme.Gutter
 /** "ARR/CTRL", with the slash in the accent colour. */
 @Composable
 fun CtrlWordmark(modifier: Modifier = Modifier) {
-    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_name), modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1)
+    androidx.compose.material3.Text(androidx.compose.ui.res.stringResource(R.string.app_name), modifier = modifier, style = androidx.compose.material3.MaterialTheme.typography.titleSmall, color = androidx.compose.material3.MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
 }
 
 /** A 44dp square control in the top bar style: surface fill, hairline border, 14dp corners. */

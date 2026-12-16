@@ -388,7 +388,7 @@ private fun AlbumRow(al: Album, api: LidarrApi, onToggle: () -> Unit, onClick: (
                 listOfNotNull(al.year?.toString(), al.albumType, if (al.trackCount > 0) "${al.trackFileCount}/${al.trackCount}" else null).joinToString(" · "),
                 style = CtrlType.Mono,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (al.monitored && al.trackCount > 0) {
                 CtrlProgressBar(

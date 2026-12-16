@@ -157,7 +157,7 @@ private fun ReleasesTab(server: Server, api: AutobrrApi) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         (r.rejections + r.actions.flatMap { it.rejections }).distinct().take(3).forEach {
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 2)
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 2, overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }

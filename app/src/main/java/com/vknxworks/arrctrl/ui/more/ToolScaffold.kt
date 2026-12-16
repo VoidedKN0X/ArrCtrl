@@ -1,6 +1,7 @@
 package com.vknxworks.arrctrl.ui.more
 
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
 import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -85,7 +86,7 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, highli
                 value,
                 style = MaterialTheme.typography.titleLarge,
                 color = if (highlight) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.titleLarge.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.titleLarge.fontSize, stepSize = 1.sp),
             )
             Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }

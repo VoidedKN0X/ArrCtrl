@@ -323,7 +323,7 @@ private fun PeersTab(peers: List<Peer>?) {
         items(peers, key = { it.address }) { p ->
             Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(p.address, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
+                    Text(p.address, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
                         listOfNotNull(p.client, p.country, Format.percent(p.progress)).joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall,

@@ -286,8 +286,8 @@ private fun SubHistoryTab(server: Server, api: BazarrApi) {
                     val h = l[i]
                     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                         Text(h.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        h.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1) }
-                        h.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3) }
+                        h.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        h.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis) }
                         Text(
                             listOfNotNull(h.language, h.provider, h.score?.let { s -> stringResource(R.string.bazarr_score, s) }, h.time).joinToString(" · "),
                             style = MaterialTheme.typography.labelSmall,

@@ -175,7 +175,7 @@ fun CleanuparrScreen() = ToolScaffold(stringResource(R.string.service_cleanuparr
                 items(events, key = { "e-" + it.id }) { e ->
                     val bad = e.severity.equals("Error", true) || e.severity.equals("Warning", true)
                     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
-                        Text(e.message, style = MaterialTheme.typography.bodyMedium, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface, maxLines = 3)
+                        Text(e.message, style = MaterialTheme.typography.bodyMedium, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
                         Text(
                             listOfNotNull(humanize(e.type), e.severity, e.time?.let { relative(it.toEpochMilli()) }).joinToString(" · "),
                             style = MaterialTheme.typography.labelSmall,

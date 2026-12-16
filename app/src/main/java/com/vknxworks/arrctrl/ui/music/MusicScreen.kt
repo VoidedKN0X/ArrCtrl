@@ -277,7 +277,7 @@ private fun ArtistRow(a: Artist, api: LidarrApi, downloading: Boolean, onClick: 
                 ).joinToString(" · "),
                 style = CtrlType.Mono,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             CtrlProgressBar(
                 progress = { a.progress },

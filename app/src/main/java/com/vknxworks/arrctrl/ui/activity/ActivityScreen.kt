@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.arrctrl.ui.theme.PulseRingHero
 import com.vknxworks.arrctrl.ui.components.ctrlSegmentedColors
 import android.widget.Toast
@@ -230,7 +231,7 @@ fun ActivityScreen() {
                             onClick = { tabName = t.name },
                             shape = SegmentedButtonDefaults.itemShape(i, tabs.size), colors = ctrlSegmentedColors(),
                             icon = {},
-                        ) { Text(if (count != null && count > 0) stringResource(R.string.label_count, label, count) else label, maxLines = 1) }
+                        ) { Text(if (count != null && count > 0) stringResource(R.string.label_count, label, count) else label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     }
                 }
             }

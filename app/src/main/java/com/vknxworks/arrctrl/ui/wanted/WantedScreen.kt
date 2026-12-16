@@ -242,7 +242,7 @@ fun WantedScreen(initialServerId: String? = null) {
                 Text(
                     stringResource(R.string.selection_count, selection.size),
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1,
+                    maxLines = 1, overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(start = 4.dp),
                 )
                 IconButton(onClick = { selection = rows.map { it.id }.toSet() }) { Icon(Icons.Outlined.SelectAll, stringResource(R.string.selection_all)) }
@@ -277,7 +277,7 @@ fun WantedScreen(initialServerId: String? = null) {
                     colors = ctrlSegmentedColors(),
                     icon = {},
                 ) {
-                    Text(if (cut == cutoff && page > 0 && total > 0) stringResource(R.string.label_count, label, total) else label, maxLines = 1)
+                    Text(if (cut == cutoff && page > 0 && total > 0) stringResource(R.string.label_count, label, total) else label, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 }
             }
         }
