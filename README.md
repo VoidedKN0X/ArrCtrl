@@ -12,6 +12,15 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 > **ArrCtrl 1.0.** Everything planned is in: Movies, Series, Calendar, Activity, the More tools, subtitles and notifications. Found a bug? [Open an issue](https://github.com/VoidedKN0X/ArrCtrl/issues). See the [changelog](CHANGELOG.md) for what's new.
 
+## Screenshots
+
+<p>
+<img src=".github/assets/screenshots/1-movies.png" alt="Movies" width="200">
+<img src=".github/assets/screenshots/2-movie.png" alt="A movie" width="200">
+<img src=".github/assets/screenshots/3-activity.png" alt="Activity" width="200">
+<img src=".github/assets/screenshots/4-health.png" alt="System health" width="200">
+</p>
+
 ## Features
 
 - **Movies and Series**: your Radarr and Sonarr libraries with automatic and interactive search, monitoring, quality profiles, renaming and bulk edits
@@ -37,15 +46,6 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 - **Self-signed certificates** trusted per server, by fingerprint
 - **App lock** with its own PIN and optional fingerprint unlock; your API keys and passwords stay encrypted while the app is locked
 - **API keys and passwords are encrypted** on your phone with the Android Keystore (in the StrongBox security chip when the phone has one), and so is what the notification checks remember between checks (torrent hashes, download ids, health warnings), and the server and import screens always block screenshots. Optional **Hide in screenshots** and **Hide in recent apps** switches cover the rest of the app
-
-## Screenshots
-
-<p>
-<img src=".github/assets/screenshots/1-movies.png" alt="Movies" width="200">
-<img src=".github/assets/screenshots/2-movie.png" alt="A movie" width="200">
-<img src=".github/assets/screenshots/3-activity.png" alt="Activity" width="200">
-<img src=".github/assets/screenshots/4-health.png" alt="System health" width="200">
-</p>
 
 ## Requirements
 
@@ -215,6 +215,10 @@ Everything ArrCtrl connects to:
 - **Nothing else.** Posters, backdrops and album covers come from your own Radarr, Sonarr and Lidarr servers, never straight from sites like TMDB, MusicBrainz or fanart.tv, and QR codes are read on the phone.
 
 Help links in System health, **Install ntfy** (f-droid.org) and the GitHub and licence links in About open in your browser only when you tap them.
+
+## Security
+
+Found a security problem? Please don't open a public issue: [report it privately](https://github.com/VoidedKN0X/ArrCtrl/security/advisories/new). [SECURITY.md](SECURITY.md) says what counts, which versions get fixes and how releases are built and protected.
 
 ## How ArrCtrl is made
 
