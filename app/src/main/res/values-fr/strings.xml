@@ -503,7 +503,7 @@
     <string name="series_search_cutoff_help">Chercher aussi de meilleures versions des épisodes sous le seuil de qualité</string>
     <string name="series_add_button">Ajouter à Sonarr</string>
     <string name="series_added">Ajoutée à Sonarr</string>
-    <string name="calendar_both">Les deux</string>
+    <string name="calendar_all">Tout</string>
     <string name="calendar_monitored_only">Surveillés uniquement</string>
     <string name="calendar_upcoming">À venir</string>
     <string name="calendar_today">Aujourd\'hui</string>

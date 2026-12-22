@@ -503,7 +503,7 @@
     <string name="series_search_cutoff_help">Auch nach besseren Versionen von Folgen unter dem Qualitäts-Cutoff suchen</string>
     <string name="series_add_button">Zu Sonarr hinzufügen</string>
     <string name="series_added">Zu Sonarr hinzugefügt</string>
-    <string name="calendar_both">Beide</string>
+    <string name="calendar_all">Alle</string>
     <string name="calendar_monitored_only">Nur überwachte</string>
     <string name="calendar_upcoming">Demnächst</string>
     <string name="calendar_today">Heute</string>

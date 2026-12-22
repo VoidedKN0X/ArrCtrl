@@ -4,6 +4,11 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.1 (2026-12-22)
+
+### Fixed
+- **The first filter in the Calendar reads "All"** instead of "Both": with Lidarr there are three kinds.
+
 ## v1.20.0 (2026-12-22)
 
 Checked on a phone with a debug build before this release was published: updating from 1.19 keeps the servers, all tabs and the Prowlarr, Bazarr, Cleanuparr and torrent pages open without a crash, in four languages, light and dark, with large text and in landscape. The servers in this check were made-up ones.

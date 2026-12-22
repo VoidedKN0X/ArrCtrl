@@ -95,7 +95,7 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 private val KindFilter.label: Int get() = when (this) {
-    KindFilter.ALL -> R.string.calendar_both
+    KindFilter.ALL -> R.string.calendar_all
     KindFilter.MOVIES -> R.string.tab_movies
     KindFilter.SERIES -> R.string.tab_series
     KindFilter.MUSIC -> R.string.music
@@ -199,7 +199,7 @@ fun CalendarScreen() {
             Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),
             horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
-            // "Music" only with a Lidarr server; "Both" then means everything.
+            // "Music" only with a Lidarr server.
             KindFilter.entries.filter { it != KindFilter.MUSIC || hasLidarr }.forEach { k ->
                 CtrlFilterChip(
                     selected = k == kind,

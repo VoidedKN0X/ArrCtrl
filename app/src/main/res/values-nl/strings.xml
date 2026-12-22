@@ -500,7 +500,7 @@
     <string name="series_search_cutoff_help">Ook betere versies zoeken van afleveringen onder de kwaliteitsgrens</string>
     <string name="series_add_button">Toevoegen aan Sonarr</string>
     <string name="series_added">Toegevoegd aan Sonarr</string>
-    <string name="calendar_both">Beide</string>
+    <string name="calendar_all">Alles</string>
     <string name="calendar_monitored_only">Alleen gevolgd</string>
     <string name="calendar_upcoming">Binnenkort</string>
     <string name="calendar_today">Vandaag</string>

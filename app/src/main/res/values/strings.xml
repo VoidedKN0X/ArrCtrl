@@ -584,7 +584,7 @@
     <string name="series_added">Added to Sonarr</string>
 
     <!-- Calendar -->
-    <string name="calendar_both">Both</string>
+    <string name="calendar_all">All</string>
     <string name="calendar_monitored_only">Monitored only</string>
     <string name="calendar_upcoming">Upcoming</string>
     <string name="calendar_today">Today</string>
