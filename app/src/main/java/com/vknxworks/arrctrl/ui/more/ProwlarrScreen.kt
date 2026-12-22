@@ -80,7 +80,7 @@ fun ProwlarrScreen() = ToolScaffold(stringResource(R.string.service_prowlarr), S
     Column(Modifier.fillMaxSize()) {
         SecondaryTabRow(selectedTabIndex = tab, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
             listOf(R.string.prowlarr_indexers, R.string.search, R.string.prowlarr_stats).forEachIndexed { i, l ->
-                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(l)) })
+                Tab(selected = tab == i, onClick = { tab = i }, text = { com.vknxworks.arrctrl.ui.components.FitLine(stringResource(l), androidx.compose.material3.LocalTextStyle.current, androidx.compose.material3.LocalContentColor.current) })
             }
         }
         when (tab) {
@@ -138,7 +138,7 @@ private fun IndexersTab(server: Server, api: ProwlarrApi) {
                                 }
                             }
                             i.disabledTill?.let {
-                                Text(stringResource(R.string.prowlarr_paused_until, relative(it.toEpochMilli())), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
+                                Text(stringResource(R.string.prowlarr_paused_until, untilText(androidx.compose.ui.platform.LocalContext.current, it.toEpochMilli())), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
                             }
                         }
                         CtrlSwitch(i.enabled, onCheckedChange = { on ->
@@ -315,4 +315,11 @@ private fun StatsTab(server: Server, api: ProwlarrApi) {
             }
         }
     }
+}
+
+/** "14:30" today, "24 Dec, 14:30" on another day: for "paused until …". */
+private fun untilText(context: android.content.Context, ms: Long): String {
+    val sameDay = android.text.format.DateUtils.isToday(ms)
+    val flags = android.text.format.DateUtils.FORMAT_SHOW_TIME or (if (sameDay) 0 else android.text.format.DateUtils.FORMAT_SHOW_DATE or android.text.format.DateUtils.FORMAT_ABBREV_MONTH or android.text.format.DateUtils.FORMAT_NO_YEAR)
+    return android.text.format.DateUtils.formatDateTime(context, ms, flags)
 }

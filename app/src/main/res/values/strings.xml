@@ -104,7 +104,7 @@
     <!-- Server form -->
     <string name="field_name">Name</string>
     <string name="field_address">Address</string>
-    <string name="field_address_hint">http://192.168.1.10:%1$d</string>
+    <string name="field_address_hint">http://192.168.0.10:%1$d</string>
     <string name="field_address_help">IP address, local name or domain, with a path if it runs behind a reverse proxy</string>
     <string name="field_address_invalid">That isn\'t a valid web address</string>
     <string name="field_api_key">API key</string>
@@ -114,6 +114,8 @@
     <string name="server_not_encrypted">Not encrypted (HTTP)</string>
     <string name="http_warning">Not encrypted (HTTP). Fine on your home network, but use https if you connect over the internet.</string>
     <string name="http_warning_public">Not encrypted (HTTP), and this isn\'t an address on your home network or tailnet: your API key or password would cross the internet where anyone on the way can read it. Use https for this server.</string>
+    <string name="http_public_refused">Not encrypted (HTTP), and this isn\'t an address on your own network or tailnet. ArrCtrl only connects without encryption to a server on your own network (at home or over a VPN): use the https:// address.</string>
+    <string name="import_http_refused">Left out: %1$s. Not encrypted (HTTP) and not on your own network or tailnet; use the https:// address.</string>
     <string name="qbit_login">Username and password</string>
     <string name="qbit_api_key">API key</string>
     <string name="key_help_arr">In the web UI: Settings → General → Security → API Key</string>

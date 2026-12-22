@@ -185,7 +185,7 @@ fun TorrentScreen(serverId: String, hash: String) {
             }
             SecondaryTabRow(selectedTabIndex = tabIndex, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
                 DetailTab.entries.forEachIndexed { i, d ->
-                    Tab(selected = i == tabIndex, onClick = { tabIndex = i }, text = { Text(stringResource(d.label)) })
+                    Tab(selected = i == tabIndex, onClick = { tabIndex = i }, text = { com.vknxworks.arrctrl.ui.components.FitLine(stringResource(d.label), androidx.compose.material3.LocalTextStyle.current, androidx.compose.material3.LocalContentColor.current) })
                 }
             }
             Box(Modifier.weight(1f).fillMaxWidth()) {

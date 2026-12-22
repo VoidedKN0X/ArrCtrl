@@ -4,6 +4,33 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.0 (2026-12-22)
+
+Checked on a phone with a debug build before this release was published: updating from 1.19 keeps the servers, all tabs and the Prowlarr, Bazarr, Cleanuparr and torrent pages open without a crash, in four languages, light and dark, with large text and in landscape. The servers in this check were made-up ones.
+
+### Added
+- **Tap the tab you're on to go back to the top** of Movies, Series, Calendar, Activity (the list of the part you're on) or More. The side rail in landscape does the same.
+
+### Changed
+- **A new server on plain HTTP outside your own network is refused.** ArrCtrl connects without encryption only to an address on your own network or tailnet (home, VPN), so an API key or password never crosses the internet unencrypted. A server you saved earlier with such an address keeps working and keeps its warning. The same goes for servers brought in with **Import**: such an entry is left out and named. A name under your tailnet (`….ts.net`) counts as your own network, and the line under the address field now says the same as Test and Save do.
+- **The blur behind the tab bar costs far less.** The bar draws its own copy of what is behind it, only when that changes, instead of through a library that worked on every frame. It looks the same.
+- **The glowing ring on Activity** no longer needs a blur in every frame, and stays round in landscape.
+
+### Fixed
+- **Turning the phone no longer resets the page you're on.** On phones wide enough for the side rail in landscape, turning the phone went back to Movies and lost the open page, the scroll position and anything typed.
+- **Landscape:** the labels in the side rail keep a margin and never run into the edge.
+- **Status labels on posters and times in the Calendar** get smaller before they are cut short: "Heruntergeladen" or "Téléchargé" on a narrow poster and "08:54" with large text used to end in "…".
+- **Landscape with large text:** the tabs in the side rail scroll when they don't all fit, instead of being squeezed into each other.
+- **Button labels on a movie's page, "Warteschlange", "Download-Geschwindigkeit"** and other long words get smaller instead of being cut or broken in the middle.
+- **Cleanuparr:** "last ran" and the time after it read as one sentence in every language.
+
+### Security and privacy
+- **The keyboard is asked not to learn** from what you type in ArrCtrl (searches, addresses, names).
+- **Releases are signed with APK Signature Scheme v3** as well as v2 (same key, so it installs as a normal update), and every build now checks the app's permission list, its libraries against known vulnerabilities, and that the app writes nothing to the system log.
+
+### Documentation
+- README: the outdated "ArrCtrl 1.0" note at the top is gone, and the address examples use a neutral example address.
+
 ## v1.19.2 (2026-12-16)
 
 Checked on a phone with a debug build against a test Radarr server before this release was published: adding a server, movies, a movie's page, activity, the calendar, system health, Back, the app being closed by Android in the background, large text and display size, landscape, light theme and every language.

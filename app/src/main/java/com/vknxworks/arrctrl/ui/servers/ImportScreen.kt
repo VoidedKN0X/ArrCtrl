@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.servers
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
@@ -192,8 +193,22 @@ fun ImportScreen() {
                 onClick = {
                     scope.launch {
                         try {
-                            ready.forEach { c.http.forget(it) }
-                            c.servers.import(ready)
+                            // The same rule as adding a server by hand: plain HTTP only to your own network, unless the
+                            // server was saved with that address before.
+                            val known = saved.map { it.url.trim().trimEnd('/').lowercase() }.toSet()
+                            val refused = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                                ready.filter { s ->
+                                    val u = s.url.toHttpUrlOrNull()
+                                    u != null && !u.isHttps && s.url.trim().trimEnd('/').lowercase() !in known && !com.vknxworks.arrctrl.data.net.PrivateHosts.isPrivateHost(u.host)
+                                }
+                            }
+                            val accepted = ready - refused.toSet()
+                            if (refused.isNotEmpty()) {
+                                android.widget.Toast.makeText(context, context.getString(R.string.import_http_refused, refused.joinToString { it.name }), android.widget.Toast.LENGTH_LONG).show()
+                                if (accepted.isEmpty()) return@launch
+                            }
+                            accepted.forEach { c.http.forget(it) }
+                            c.servers.import(accepted)
                             // The Servers list re-checks every server when the saved list changes.
                             nav.back()
                         } catch (e: kotlinx.coroutines.CancellationException) {

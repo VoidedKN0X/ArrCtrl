@@ -12,8 +12,8 @@ import kotlinx.serialization.json.contentOrNull
  *
  * ```
  * { "arrctrl": 1, "servers": [
- *     { "type": "radarr", "name": "Radarr 4K", "url": "http://192.168.1.10:7879", "apiKey": "…" },
- *     { "type": "qbittorrent", "url": "http://192.168.1.10:8080", "username": "admin", "password": "…" }
+ *     { "type": "radarr", "name": "Radarr 4K", "url": "http://192.168.0.10:7879", "apiKey": "…" },
+ *     { "type": "qbittorrent", "url": "http://192.168.0.10:8080", "username": "admin", "password": "…" }
  * ] }
  * ```
  *

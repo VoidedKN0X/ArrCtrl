@@ -1,5 +1,7 @@
 package com.vknxworks.arrctrl.ui.tabs
 
+import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.arrctrl.ui.nav.MoreRoute
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -66,10 +68,12 @@ fun MoreScreen() {
     )
     Column(Modifier.fillMaxSize().statusBarsPadding()) {
         TabTitle(stringResource(R.string.tab_more))
+        val page = rememberScrollState()
+        ScrollToTopOnReselect(MoreRoute, page)
         Column(
             Modifier
                 .fillMaxSize()
-                .verticalScroll(rememberScrollState())
+                .verticalScroll(page)
                 .padding(bottom = 24.dp + LocalBottomClearance.current),
         ) {
             val wantedServers = servers.count { it.type in com.vknxworks.arrctrl.ui.wanted.WANTED_TYPES }

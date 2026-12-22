@@ -10,7 +10,7 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 
 <a href="https://apps.obtainium.imranr.dev/redirect?r=obtainium://add/https://github.com/VoidedKN0X/ArrCtrl"><img src=".github/assets/badge_obtainium.png" alt="Get it on Obtainium" height="80"></a> <a href="https://voidedkn0x.github.io/CtrlF-Droid/"><img src=".github/assets/badge_ctrlf-droid.png" alt="Get it from our F-Droid repo" height="80"></a>
 
-> **ArrCtrl 1.0.** Everything planned is in: Movies, Series, Calendar, Activity, the More tools, subtitles and notifications. Found a bug? [Open an issue](https://github.com/VoidedKN0X/ArrCtrl/issues). See the [changelog](CHANGELOG.md) for what's new.
+> Found a bug? [Open an issue](https://github.com/VoidedKN0X/ArrCtrl/issues). See the [changelog](CHANGELOG.md) for what's new.
 
 ## Screenshots
 
@@ -102,7 +102,7 @@ See [Privacy](#privacy) for what ArrCtrl does and doesn't send.
 ## Getting started
 
 1. Tap your profile picture at the top right of any tab, then **Add a server** on the **You** page.
-2. Pick the service and enter its address, e.g. `http://192.168.1.10:7878` or `https://radarr.example.com`. Plain `http://` works for local addresses and over Tailscale. Without `http://` or `https://`, local and Tailscale addresses (like `192.168.1.10`, `100.101.102.103`, `nas.lan` or `nas.tailnet-name.ts.net`) get `http://`, and everything else, including public IP addresses, gets `https://`; type `http://` yourself to use plain HTTP anyway (ArrCtrl then shows a red warning if the address isn't on your own network or tailnet). Add the path too if it runs under one behind a reverse proxy (`https://example.com/radarr`).
+2. Pick the service and enter its address, e.g. `http://192.168.0.10:7878` or `https://radarr.example.com`. Plain `http://` works for local addresses and over Tailscale. Without `http://` or `https://`, local and Tailscale addresses (like `192.168.0.10`, `100.101.102.103`, `nas.lan` or `nas.tailnet-name.ts.net`) get `http://`, and everything else, including public IP addresses, gets `https://`; an address you type with `http://` yourself is accepted only when it is on your own network or tailnet (ArrCtrl refuses plain HTTP to anything else, so an API key never crosses the internet unencrypted). Add the path too if it runs under one behind a reverse proxy (`https://example.com/radarr`).
 3. Enter the API key (in the web UI under Settings → General → Security for Radarr, Sonarr, Lidarr, Prowlarr and Bazarr). For qBittorrent use your Web UI username and password, or an API key on qBittorrent 5.2 or newer.
 4. Tap **Test**, then **Save**. If the server uses a self-signed certificate, tap **Review certificate**, check the fingerprint and trust it. ArrCtrl then accepts that exact certificate from that server only.
 
@@ -118,14 +118,14 @@ Instead of typing eight API keys on your phone, put them in one JSON block and e
 {
   "arrctrl": 1,
   "servers": [
-    { "type": "radarr",      "url": "http://192.168.1.10:7878", "apiKey": "…" },
-    { "type": "radarr",      "name": "Radarr 4K", "url": "http://192.168.1.10:7879", "apiKey": "…" },
+    { "type": "radarr",      "url": "http://192.168.0.10:7878", "apiKey": "…" },
+    { "type": "radarr",      "name": "Radarr 4K", "url": "http://192.168.0.10:7879", "apiKey": "…" },
     { "type": "sonarr",      "url": "https://sonarr.example.com", "apiKey": "…" },
-    { "type": "lidarr",      "url": "http://192.168.1.10:8686", "apiKey": "…" },
-    { "type": "prowlarr",    "url": "http://192.168.1.10:9696", "apiKey": "…" },
-    { "type": "bazarr",      "url": "http://192.168.1.10:6767", "apiKey": "…" },
-    { "type": "qbittorrent", "url": "http://192.168.1.10:8080", "username": "admin", "password": "…" },
-    { "type": "autobrr",     "url": "http://192.168.1.10:7474", "apiKey": "…" },
+    { "type": "lidarr",      "url": "http://192.168.0.10:8686", "apiKey": "…" },
+    { "type": "prowlarr",    "url": "http://192.168.0.10:9696", "apiKey": "…" },
+    { "type": "bazarr",      "url": "http://192.168.0.10:6767", "apiKey": "…" },
+    { "type": "qbittorrent", "url": "http://192.168.0.10:8080", "username": "admin", "password": "…" },
+    { "type": "autobrr",     "url": "http://192.168.0.10:7474", "apiKey": "…" },
     { "type": "cleanuparr",  "url": "https://cleanuparr.lan", "apiKey": "…", "certSha256": "AB:CD:…" }
   ]
 }

@@ -82,13 +82,8 @@ fun ToolScaffold(
 fun StatTile(label: String, value: String, modifier: Modifier = Modifier, highlight: Boolean = false) {
     Surface(shape = MaterialTheme.shapes.medium, color = Color.Transparent, modifier = modifier) {
         Column(Modifier.padding(vertical = 10.dp)) {
-            Text(
-                value,
-                style = MaterialTheme.typography.titleLarge,
-                color = if (highlight) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                maxLines = 1, overflow = TextOverflow.Ellipsis, autoSize = androidx.compose.foundation.text.TextAutoSize.StepBased(minFontSize = MaterialTheme.typography.titleLarge.fontSize * 0.6f, maxFontSize = MaterialTheme.typography.titleLarge.fontSize, stepSize = 1.sp),
-            )
-            Text(label, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            com.vknxworks.arrctrl.ui.components.FitLine(value, MaterialTheme.typography.titleLarge, if (highlight) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
+            com.vknxworks.arrctrl.ui.components.FitWords(label, MaterialTheme.typography.labelSmall, MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

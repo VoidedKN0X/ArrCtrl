@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.arrctrl.ui.components.CtrlSheet
@@ -455,7 +456,7 @@ private fun LimitField(
     keyboard: KeyboardType,
 ) {
     Text(label, style = MaterialTheme.typography.labelLarge)
-    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+    Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
         CtrlFilterChip(selected = mode == LimitMode.GLOBAL, onClick = { onMode(LimitMode.GLOBAL) }, label = { Text(stringResource(R.string.share_global)) })
         CtrlFilterChip(selected = mode == LimitMode.NONE, onClick = { onMode(LimitMode.NONE) }, label = { Text(stringResource(R.string.torrent_limit_unlimited)) })
         CtrlFilterChip(selected = mode == LimitMode.CUSTOM, onClick = { onMode(LimitMode.CUSTOM) }, label = { Text(stringResource(R.string.share_custom)) })

@@ -1,5 +1,9 @@
 package com.vknxworks.arrctrl.ui.series
 
+import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.arrctrl.ui.nav.SeriesRoute
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
@@ -194,6 +198,10 @@ fun SeriesScreen() {
             }
         }
 
+        val gridState = rememberLazyGridState()
+        val listState = rememberLazyListState()
+        ScrollToTopOnReselect(SeriesRoute, gridState)
+        ScrollToTopOnReselect(SeriesRoute, listState)
         PullToRefreshBox(
             isRefreshing = refreshing,
             onRefresh = { scope.launch { refreshing = true; runCatching { model.load() }; refreshing = false } },
@@ -210,6 +218,7 @@ fun SeriesScreen() {
                     Modifier.padding(bottom = bottom),
                 )
                 settings.seriesGrid -> LazyVerticalGrid(
+                    state = gridState,
                     columns = GridCells.Adaptive(108.dp),
                     contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 8.dp, bottom = bottom),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -221,7 +230,7 @@ fun SeriesScreen() {
                         GridTile(s, downloading = s.id in model.downloading, selected = s.id in model.selection, onClick = { open(s) }, onLongClick = { longPress(s) })
                     }
                 }
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = bottom)) {
+                else -> LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 4.dp, bottom = bottom)) {
                     model.error?.let { e -> item { ServerErrorCard(server, e) } }
                     items(visible, key = { it.key }) { s ->
                         ListRow(s, model, selected = s.id in model.selection, onClick = { open(s) }, onLongClick = { longPress(s) })

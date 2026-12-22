@@ -121,7 +121,7 @@ fun ProfilesScreen() {
                 servers.forEach { s -> CtrlFilterChip(selected = s.id == server.id, onClick = { chosen = s.id }, label = { Text(s.name) }) }
             }
         }
-        Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = Gutter, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ProfilesTab.entries.forEach { t -> CtrlFilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(stringResource(t.label)) }) }
         }
         key(server.id, tab) {

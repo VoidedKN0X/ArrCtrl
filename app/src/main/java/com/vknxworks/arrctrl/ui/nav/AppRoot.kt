@@ -1,4 +1,5 @@
 package com.vknxworks.arrctrl.ui.nav
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.displayCutout
@@ -133,6 +134,8 @@ private fun MainScaffold() {
     val selectedIndex = tops.indexOfFirst { top -> dest?.hierarchy?.any { it.hasRoute(top.route::class) } == true }
 
     fun selectTab(i: Int) {
+        // The tab that's already showing: back to the top of its page.
+        if (i == selectedIndex) { TabReselect.fire(tops[i].route); return }
         navController.navigate(tops[i].route) {
             popUpTo(navController.graph.findStartDestination().id) { saveState = true }
             launchSingleTop = true
@@ -193,6 +196,10 @@ private fun MainScaffold() {
         }
     }
 
+    // One navigation host that moves between the phone layout and the side-rail layout: turning the phone (wide
+    // enough for the rail when sideways) keeps every page as it was (open tab, scroll position, typed text).
+    val host = remember(navController) { androidx.compose.runtime.movableContentOf { AppNavHost(navController) } }
+
     CompositionLocalProvider(LocalNavigator provides navigator) {
         BoxWithConstraints(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).pulseGlow(LocalCtrlColors.current.isDark).windowInsetsPadding(sideInsets())) {
             if (maxWidth >= 600.dp) {
@@ -202,29 +209,35 @@ private fun MainScaffold() {
                         containerColor = androidx.compose.ui.graphics.Color.Transparent, contentColor = androidx.compose.material3.MaterialTheme.colorScheme.onBackground,
                         modifier = Modifier.fillMaxHeight().statusBarsPadding(),
                     ) {
-                        Spacer(Modifier.weight(1f))
-                        tops.forEachIndexed { i, top ->
-                            val selected = i == selectedIndex
-                            NavigationRailItem(
-                                selected = selected,
-                                onClick = { selectTab(i) },
-                                icon = { Icon(top.item.icon, contentDescription = top.item.label) },
-                                label = { Text(top.item.label) },
-                                colors = NavigationRailItemDefaults.colors(
-                                    selectedIconColor = CtrlColors.OnAccent,
-                                    selectedTextColor = CtrlColors.Text,
-                                    indicatorColor = CtrlColors.Accent,
-                                    unselectedIconColor = CtrlColors.Muted,
-                                    unselectedTextColor = CtrlColors.Muted,
-                                ),
-                            )
+                        // Centred while they fit; in a low window with large text they scroll instead of being squeezed
+                        // into each other.
+                        androidx.compose.foundation.layout.Column(
+                            Modifier.fillMaxHeight().verticalScroll(androidx.compose.foundation.rememberScrollState()),
+                            verticalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(4.dp, Alignment.CenterVertically),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            tops.forEachIndexed { i, top ->
+                                val selected = i == selectedIndex
+                                NavigationRailItem(
+                                    selected = selected,
+                                    onClick = { selectTab(i) },
+                                    icon = { Icon(top.item.icon, contentDescription = top.item.label) },
+                                    label = { Text(top.item.label, Modifier.padding(horizontal = 8.dp), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
+                                    colors = NavigationRailItemDefaults.colors(
+                                        selectedIconColor = CtrlColors.OnAccent,
+                                        selectedTextColor = CtrlColors.Text,
+                                        indicatorColor = CtrlColors.Accent,
+                                        unselectedIconColor = CtrlColors.Muted,
+                                        unselectedTextColor = CtrlColors.Muted,
+                                    ),
+                                )
+                            }
                         }
-                        Spacer(Modifier.weight(1f))
                     }
-                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { AppNavHost(navController) }
+                    Box(Modifier.weight(1f).fillMaxHeight().navigationBarsPadding()) { host() }
                 }
             } else {
-                PhoneLayout(navController, tops.map { it.item }, selectedIndex, ::selectTab)
+                PhoneLayout(host, tops.map { it.item }, selectedIndex, ::selectTab)
             }
             PulseStatusBar(LocalCtrlColors.current.isDark)
         }
@@ -237,7 +250,7 @@ private fun MainScaffold() {
  */
 @Composable
 private fun PhoneLayout(
-    navController: NavHostController,
+    host: @Composable () -> Unit,
     items: List<TabItem>,
     selectedIndex: Int,
     onSelect: (Int) -> Unit,
@@ -251,7 +264,7 @@ private fun PhoneLayout(
     ) {
         Box(Modifier.fillMaxSize()) {
             Box(Modifier.fillMaxSize()) {
-                AppNavHost(navController)
+                host()
             }
             AnimatedVisibility(
                 visible = showTabs,

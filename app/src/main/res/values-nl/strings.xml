@@ -81,6 +81,8 @@
     <string name="server_not_encrypted">Niet versleuteld (HTTP)</string>
     <string name="http_warning">Niet versleuteld (HTTP). Prima op je thuisnetwerk, maar gebruik https als je via het internet verbindt.</string>
     <string name="http_warning_public">Niet versleuteld (HTTP), en dit is geen adres op je thuisnetwerk of tailnet: je API-sleutel of wachtwoord zou over het internet gaan, waar iedereen onderweg ze kan lezen. Gebruik https voor deze server.</string>
+    <string name="http_public_refused">Niet versleuteld (HTTP), en dit is geen adres op je eigen netwerk of tailnet. ArrCtrl maakt alleen zonder versleuteling verbinding met een server op je eigen netwerk (thuis of via een VPN): gebruik het https://-adres.</string>
+    <string name="import_http_refused">Overgeslagen: %1$s. Niet versleuteld (HTTP) en niet op je eigen netwerk of tailnet; gebruik het https://-adres.</string>
     <string name="qbit_login">Gebruikersnaam en wachtwoord</string>
     <string name="qbit_api_key">API-sleutel</string>
     <string name="key_help_arr">In de web-UI: Settings → General → Security → API Key</string>

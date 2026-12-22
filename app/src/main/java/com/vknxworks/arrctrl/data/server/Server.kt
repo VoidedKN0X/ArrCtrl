@@ -69,7 +69,7 @@ object Urls {
 
     /**
      * Cleans up a typed address: trims it, drops a trailing slash, and adds a scheme when there is none:
-     * http:// for addresses on the user's own network or tailnet (see [isLocalHost]), like 192.168.1.10,
+     * http:// for addresses on the user's own network or tailnet (see [isLocalHost]), like 192.168.0.10,
      * 100.101.102.103 or "nas.lan", and https:// for anything else, including public IP addresses.
      * A typed http:// or https:// is always kept. Returns null when it still isn't a valid http(s) address.
      */

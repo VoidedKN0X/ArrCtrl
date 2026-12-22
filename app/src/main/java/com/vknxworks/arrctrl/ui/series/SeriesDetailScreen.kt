@@ -367,7 +367,7 @@ fun SeriesDetailScreen(serverId: String, seriesId: Int) {
 @Composable
 private fun SeriesHeader(s: Series, api: SonarrApi) {
     Box(Modifier.fillMaxWidth()) {
-        AsyncImage(model = api.fanart(s.id), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+        AsyncImage(model = api.fanart(s.id), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(com.vknxworks.arrctrl.ui.components.bannerHeight()))
         Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
     }
     Row(Modifier.fillMaxWidth().padding(horizontal = Gutter), verticalAlignment = Alignment.Bottom) {
@@ -397,12 +397,12 @@ private fun SeriesHeader(s: Series, api: SonarrApi) {
 @Composable
 fun ActionButton(icon: ImageVector, label: String, danger: Boolean = false, onClick: () -> Unit) {
     val tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    Column(Modifier.width(76.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+    Column(Modifier.width(84.dp), horizontalAlignment = Alignment.CenterHorizontally) {
         IconButton(
             onClick = onClick,
             colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = tint),
         ) { Icon(icon, label) }
-        Text(label, style = MaterialTheme.typography.labelSmall, color = tint, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center)
+        com.vknxworks.arrctrl.ui.components.FitWords(label, MaterialTheme.typography.labelSmall, tint, textAlign = TextAlign.Center)
     }
 }
 
@@ -418,6 +418,9 @@ fun historyLabel(k: HistoryKind): String = stringResource(
         HistoryKind.OTHER -> R.string.history_other
     },
 )
+
+/** [relative] inside a sentence: German and French start it with a capital ("Vor 38 Minuten", "Il y a 38 minutes"). */
+fun relativeInline(ms: Long): String = relative(ms).let { t -> if (java.util.Locale.getDefault().language == "en") t else t.replaceFirstChar { it.lowercase() } }
 
 fun relative(ms: Long): String = DateUtils.getRelativeTimeSpanString(ms, System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
 

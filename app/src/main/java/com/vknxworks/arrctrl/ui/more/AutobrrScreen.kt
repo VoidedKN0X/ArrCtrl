@@ -87,7 +87,7 @@ fun AutobrrScreen() = ToolScaffold(stringResource(R.string.service_autobrr), Ser
         }
         SecondaryTabRow(selectedTabIndex = tab, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
             listOf(R.string.autobrr_releases, R.string.autobrr_filters, R.string.autobrr_irc).forEachIndexed { i, l ->
-                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(l)) })
+                Tab(selected = tab == i, onClick = { tab = i }, text = { com.vknxworks.arrctrl.ui.components.FitLine(stringResource(l), androidx.compose.material3.LocalTextStyle.current, androidx.compose.material3.LocalContentColor.current) })
             }
         }
         when (tab) {

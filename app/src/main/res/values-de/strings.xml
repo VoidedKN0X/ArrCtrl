@@ -81,6 +81,8 @@
     <string name="server_not_encrypted">Nicht verschlüsselt (HTTP)</string>
     <string name="http_warning">Nicht verschlüsselt (HTTP). In deinem Heimnetz in Ordnung, aber nutze https, wenn du dich über das Internet verbindest.</string>
     <string name="http_warning_public">Nicht verschlüsselt (HTTP), und das ist keine Adresse in deinem Heimnetz oder Tailnet: Dein API-Schlüssel oder Passwort ginge durchs Internet, wo jeder unterwegs ihn lesen kann. Nutze https für diesen Server.</string>
+    <string name="http_public_refused">Nicht verschlüsselt (HTTP), und das ist keine Adresse in deinem eigenen Netzwerk oder Tailnet. ArrCtrl verbindet sich ohne Verschlüsselung nur mit einem Server in deinem eigenen Netzwerk (zu Hause oder über ein VPN): Verwende die https://-Adresse.</string>
+    <string name="import_http_refused">Ausgelassen: %1$s. Nicht verschlüsselt (HTTP) und nicht in deinem eigenen Netzwerk oder Tailnet; verwende die https://-Adresse.</string>
     <string name="qbit_login">Benutzername und Passwort</string>
     <string name="qbit_api_key">API-Schlüssel</string>
     <string name="key_help_arr">In der Weboberfläche: Settings → General → Security → API Key</string>

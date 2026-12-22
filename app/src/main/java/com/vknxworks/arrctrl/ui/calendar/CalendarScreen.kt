@@ -1,5 +1,8 @@
 package com.vknxworks.arrctrl.ui.calendar
 
+import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.arrctrl.ui.nav.CalendarRoute
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
@@ -62,6 +65,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -318,7 +322,9 @@ private fun AgendaView(
     onOpen: (CalendarEntry) -> Unit,
 ) {
     val byDay = CalendarRules.byDay(entries)
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current)) {
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect(CalendarRoute, list)
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current)) {
         items(model.errors.entries.toList(), key = { "err-" + it.key.id }) { (s, r) -> ServerErrorCard(s, r) }
         item(key = "earlier") {
             Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
@@ -364,8 +370,10 @@ private fun EntryRow(e: CalendarEntry, multiServer: Boolean, onClick: () -> Unit
     ) {
         Box(Modifier.width(4.dp).height(40.dp).clip(CtrlShapes.Dot).background(color))
         Spacer(Modifier.width(12.dp))
-        Column(Modifier.width(56.dp)) {
-            Text(
+        // As wide as the time needs at the text size in use (it grows with large text), and a longer word such as
+        // "Physical" gets smaller before it is cut short.
+        Column(Modifier.width(with(androidx.compose.ui.platform.LocalDensity.current) { 56.sp.toDp() }).padding(end = 8.dp)) {
+            com.vknxworks.arrctrl.ui.components.FitLine(
                 when (e.kind) {
                     EntryKind.EPISODE -> e.at.atZone(ZoneId.systemDefault()).format(CalendarModel.TIME)
                     EntryKind.ALBUM -> stringResource(R.string.calendar_album)
@@ -377,9 +385,7 @@ private fun EntryRow(e: CalendarEntry, multiServer: Boolean, onClick: () -> Unit
                         },
                     )
                 },
-                style = MaterialTheme.typography.labelMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                MaterialTheme.typography.labelMedium, MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -427,7 +433,9 @@ private fun MonthView(
 ) {
     val byDay = entries.groupBy { it.day }
     val dayEntries = byDay[selected].orEmpty()
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current)) {
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect(CalendarRoute, list)
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current)) {
         items(model.errors.entries.toList(), key = { "err-" + it.key.id }) { (s, r) -> ServerErrorCard(s, r) }
         item(key = "nav") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {

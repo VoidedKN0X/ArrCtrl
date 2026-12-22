@@ -1,5 +1,8 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.arrctrl.ui.nav.ActivityRoute
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.vknxworks.arrctrl.ui.theme.CtrlType
 import com.vknxworks.arrctrl.ui.components.topDivider
 import com.vknxworks.arrctrl.ui.components.StatusDot
@@ -73,7 +76,9 @@ fun TorrentsTab(model: ActivityModel) {
     val multiServer = model.qbitServers.size > 1
     val shown = model.torrents.filter { filter.matches(it) }
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp + LocalBottomClearance.current)) {
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect(ActivityRoute, list)
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 96.dp + LocalBottomClearance.current)) {
         item(key = "filters") {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),
@@ -187,7 +192,7 @@ private fun TorrentRow(t: Torrent, showServer: Boolean, onClick: () -> Unit, onL
             ).joinToString(" · "),
             style = CtrlType.Mono,
             color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
+            maxLines = 2,
             overflow = TextOverflow.Ellipsis,
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -200,7 +205,7 @@ private fun TorrentRow(t: Torrent, showServer: Boolean, onClick: () -> Unit, onL
                 ),
                 style = CtrlType.Mono,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )

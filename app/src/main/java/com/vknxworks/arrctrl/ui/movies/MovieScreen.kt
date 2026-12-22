@@ -377,7 +377,7 @@ private fun Header(m: Movie, api: RadarrApi) {
             model = api.fanart(m.id),
             contentDescription = null,
             contentScale = ContentScale.Crop,
-            modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f),
+            modifier = Modifier.fillMaxWidth().height(com.vknxworks.arrctrl.ui.components.bannerHeight()),
         )
         Box(
             Modifier.matchParentSize().background(
@@ -423,7 +423,7 @@ private fun Action(icon: ImageVector, label: String, danger: Boolean = false, on
             onClick = onClick,
             colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = tint),
         ) { Icon(icon, label) }
-        Text(label, style = MaterialTheme.typography.labelSmall, color = tint, maxLines = 2, overflow = TextOverflow.Ellipsis, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
+        com.vknxworks.arrctrl.ui.components.FitWords(label, MaterialTheme.typography.labelSmall, tint, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
     }
 }
 

@@ -1,5 +1,9 @@
 package com.vknxworks.arrctrl.ui.movies
 
+import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.arrctrl.ui.nav.MoviesRoute
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
@@ -192,6 +196,10 @@ fun MoviesScreen() {
             }
         }
 
+        val gridState = rememberLazyGridState()
+        val listState = rememberLazyListState()
+        ScrollToTopOnReselect(MoviesRoute, gridState)
+        ScrollToTopOnReselect(MoviesRoute, listState)
         PullToRefreshBox(
             isRefreshing = refreshing,
             onRefresh = { scope.launch { refreshing = true; runCatching { model.load() }; refreshing = false } },
@@ -212,6 +220,7 @@ fun MoviesScreen() {
                     Modifier.padding(bottom = bottom),
                 )
                 settings.moviesGrid -> LazyVerticalGrid(
+                    state = gridState,
                     columns = GridCells.Adaptive(108.dp),
                     contentPadding = PaddingValues(start = Gutter, end = Gutter, top = 8.dp, bottom = bottom),
                     horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -223,7 +232,7 @@ fun MoviesScreen() {
                         GridTile(m, model, selected = m.id in model.selection, onClick = { open(m) }, onLongClick = { longPress(m) })
                     }
                 }
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = bottom)) {
+                else -> LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 4.dp, bottom = bottom)) {
                     model.error?.let { e -> item { ServerErrorCard(server, e) } }
                     items(visible, key = { it.key }) { m ->
                         ListRow(m, model, selected = m.id in model.selection, onClick = { open(m) }, onLongClick = { longPress(m) })

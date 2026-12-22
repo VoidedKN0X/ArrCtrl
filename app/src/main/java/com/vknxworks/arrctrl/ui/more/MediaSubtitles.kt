@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.more
 
+import androidx.compose.foundation.horizontalScroll
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
@@ -374,7 +375,7 @@ private fun LanguagePickerDialog(api: BazarrApi, onDismiss: () -> Unit, onPick: 
                     val base = if (showAll || enabled.isEmpty()) list else enabled
                     val shown = base.filter { query.isBlank() || it.name.contains(query, ignoreCase = true) || it.code.equals(query.trim(), ignoreCase = true) }
                     if (enabled.isNotEmpty()) {
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        Row(Modifier.horizontalScroll(androidx.compose.foundation.rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                             CtrlFilterChip(selected = !showAll, onClick = { showAll = false }, label = { Text(stringResource(R.string.subs_enabled_languages)) })
                             CtrlFilterChip(selected = showAll, onClick = { showAll = true }, label = { Text(stringResource(R.string.subs_all_languages)) })
                         }

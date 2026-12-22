@@ -104,7 +104,7 @@ fun BazarrScreen() = ToolScaffold(stringResource(R.string.service_bazarr), Servi
     Column(Modifier.fillMaxSize()) {
         SecondaryTabRow(selectedTabIndex = tab, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
             listOf(R.string.bazarr_wanted, R.string.activity_history, R.string.bazarr_providers).forEachIndexed { i, l ->
-                Tab(selected = tab == i, onClick = { tab = i }, text = { Text(stringResource(l)) })
+                Tab(selected = tab == i, onClick = { tab = i }, text = { com.vknxworks.arrctrl.ui.components.FitLine(stringResource(l), androidx.compose.material3.LocalTextStyle.current, androidx.compose.material3.LocalContentColor.current) })
             }
         }
         when (tab) {

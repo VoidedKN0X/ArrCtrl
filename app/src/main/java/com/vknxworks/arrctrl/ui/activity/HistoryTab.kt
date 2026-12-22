@@ -1,5 +1,8 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.arrctrl.ui.nav.ActivityRoute
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
 import android.text.format.DateUtils
@@ -70,7 +73,9 @@ fun HistoryTab(model: ActivityModel) {
     val shown = model.history.filter { filter.kinds == null || it.kind in filter.kinds }
     val multiServer = model.arrServers.size > 1
 
-    LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current)) {
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect(ActivityRoute, list)
+    LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current)) {
         item(key = "filters") {
             Row(
                 Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),

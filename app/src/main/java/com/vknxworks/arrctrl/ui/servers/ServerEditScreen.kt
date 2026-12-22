@@ -154,12 +154,32 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
         return normalised != null && (if (usesKey) apiKey.isNotBlank() else username.isNotBlank())
     }
 
+    /**
+     * A plain HTTP address that isn't on your own network (home, VPN, tailnet) and wasn't this server's address
+     * before: refused, so an API key or password never crosses the internet unencrypted. A server saved earlier
+     * with such an address keeps working. Looks a name up: off the main thread.
+     */
+    suspend fun newPublicHttp(): Boolean {
+        val u = normalised?.toHttpUrlOrNull() ?: return false
+        if (u.isHttps || (existing != null && originKey(existing.url) == originKey(normalised))) return false
+        return !kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.vknxworks.arrctrl.data.net.PrivateHosts.isPrivateHost(u.host) }
+    }
+
+    fun refusePublicHttp() {
+        android.widget.Toast.makeText(context, context.getString(R.string.http_public_refused), android.widget.Toast.LENGTH_LONG).show()
+    }
+
     fun test(then: ((TestResult) -> Unit)? = null) {
         if (!valid()) return
         val d = draft() ?: return
         testing = true
         result = null
         scope.launch {
+            if (newPublicHttp()) {
+                testing = false
+                refusePublicHttp()
+                return@launch
+            }
             val r = ConnectionTest.run(c.http, d, draft = true)
             result = r
             testing = false
@@ -179,6 +199,10 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
     fun save() {
         val d = draft() ?: return
         scope.launch {
+            if (newPublicHttp()) {
+                refusePublicHttp()
+                return@launch
+            }
             try {
                 existing?.let { c.http.forget(it) }
                 c.servers.save(d)
@@ -241,15 +265,28 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
                 )
                 if (normalised != null && normalised.startsWith("http://")) {
                     // Plain HTTP to an address that isn't on your own network or tailnet: a stronger, red warning,
-                    // because the API key or password would cross the internet unencrypted. Still allowed (some
-                    // setups reach a home server through a public IP), but never quietly.
-                    val overInternet = normalised.toHttpUrlOrNull()?.host?.let { !Urls.isLocalHost(it) } ?: false
+                    // because the API key or password would cross the internet unencrypted.
+                    // The same check as Test and Save make (a name is looked up, once typing has paused).
+                    val host = normalised.toHttpUrlOrNull()?.host
+                    val overInternet by androidx.compose.runtime.produceState(host?.let { !Urls.isLocalHost(it) } ?: false, host) {
+                        if (host != null) {
+                            kotlinx.coroutines.delay(800)
+                            value = !kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { com.vknxworks.arrctrl.data.net.PrivateHosts.isPrivateHost(host) }
+                        }
+                    }
                     val tint = if (overInternet) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Outlined.NoEncryption, null, Modifier.size(18.dp), tint = tint)
                         Spacer(Modifier.width(8.dp))
                         Text(
-                            stringResource(if (overInternet) R.string.http_warning_public else R.string.http_warning),
+                            stringResource(
+                                when {
+                                    // A new address like this is refused when tested or saved; one saved earlier keeps working.
+                                    overInternet && (existing == null || originKey(existing.url) != originKey(normalised)) -> R.string.http_public_refused
+                                    overInternet -> R.string.http_warning_public
+                                    else -> R.string.http_warning
+                                },
+                            ),
                             style = MaterialTheme.typography.bodySmall,
                             color = tint,
                         )

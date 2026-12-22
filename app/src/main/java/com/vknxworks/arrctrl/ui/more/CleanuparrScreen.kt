@@ -102,7 +102,7 @@ fun CleanuparrScreen() = ToolScaffold(stringResource(R.string.service_cleanuparr
         LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
             error?.let { e -> item { ServerErrorCard(server, e) } }
             item {
-                Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = Gutter, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     listOf(24 to R.string.cleanuparr_24h, 168 to R.string.cleanuparr_7d, 720 to R.string.cleanuparr_30d).forEach { (h, l) ->
                         CtrlFilterChip(selected = hours == h, onClick = { hours = h }, label = { Text(stringResource(l)) })
                     }
@@ -146,8 +146,8 @@ fun CleanuparrScreen() = ToolScaffold(stringResource(R.string.service_cleanuparr
                             Text(
                                 listOfNotNull(
                                     j.status.ifBlank { null },
-                                    j.previous?.let { stringResource(R.string.cleanuparr_last_run, relative(it.toEpochMilli())) },
-                                    j.next?.let { stringResource(R.string.cleanuparr_next_run, relative(it.toEpochMilli())) },
+                                    j.previous?.let { stringResource(R.string.cleanuparr_last_run, com.vknxworks.arrctrl.ui.series.relativeInline(it.toEpochMilli())) },
+                                    j.next?.let { stringResource(R.string.cleanuparr_next_run, com.vknxworks.arrctrl.ui.series.relativeInline(it.toEpochMilli())) },
                                 ).joinToString(" · "),
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,

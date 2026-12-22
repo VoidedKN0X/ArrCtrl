@@ -224,7 +224,7 @@ fun ArtistScreen(serverId: String, artistId: Int) {
     Box(Modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 24.dp)) {
             Box(Modifier.fillMaxWidth()) {
-                AsyncImage(model = api.fanart(a.id), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().aspectRatio(16f / 9f))
+                AsyncImage(model = api.fanart(a.id), contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxWidth().height(com.vknxworks.arrctrl.ui.components.bannerHeight()))
                 Box(Modifier.matchParentSize().background(Brush.verticalGradient(listOf(Color.Transparent, MaterialTheme.colorScheme.background))))
             }
             Row(Modifier.fillMaxWidth().padding(horizontal = Gutter), verticalAlignment = Alignment.Bottom) {

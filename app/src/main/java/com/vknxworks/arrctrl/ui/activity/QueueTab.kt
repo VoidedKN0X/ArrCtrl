@@ -1,5 +1,8 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
+import com.vknxworks.arrctrl.ui.nav.ActivityRoute
+import androidx.compose.foundation.lazy.rememberLazyListState
 import com.vknxworks.arrctrl.ui.theme.CtrlType
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
 import com.vknxworks.arrctrl.ui.components.topDivider
@@ -75,8 +78,11 @@ fun QueueTab(model: ActivityModel) {
     val arrIds = model.arrServers.map { it.id }
     val allLive = arrIds.isNotEmpty() && connected.containsAll(arrIds)
 
+    val list = rememberLazyListState()
+    ScrollToTopOnReselect(ActivityRoute, list)
     LazyColumn(
         Modifier.fillMaxSize(),
+        state = list,
         contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current),
     ) {
         items(model.queueErrors.entries.toList(), key = { "err-" + it.key.id }) { (s, r) -> ServerErrorCard(s, r) }
@@ -149,7 +155,7 @@ private fun QueueRow(q: QueueItem, showServer: Boolean, onClick: () -> Unit) {
                 ).joinToString(" · "),
                 style = CtrlType.Mono,
                 color = if (q.hasWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = 2,
                 overflow = TextOverflow.Ellipsis,
             )
         }

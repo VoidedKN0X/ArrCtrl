@@ -21,7 +21,6 @@ import androidx.compose.material.icons.outlined.Speed
 import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.foundation.clickable
 import androidx.compose.ui.draw.clip
-import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -184,6 +183,12 @@ fun ActivityScreen() {
         Column(Modifier.fillMaxSize().statusBarsPadding()) {
             TabTitle(stringResource(R.string.tab_activity)) {
                 val t = model.transfer
+                // In the top bar, not floating over the list: there it covered the status of the torrents under it.
+                if (tab == ActivityTab.TORRENTS) {
+                    IconButton(onClick = { nav.navigate(AddTorrentRoute()) }) {
+                        Icon(Icons.Outlined.Add, stringResource(R.string.torrent_add), Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                }
                 if (hasQbit) {
                     IconButton(onClick = { editingLimits = true }) {
                         Icon(Icons.Outlined.Tune, stringResource(R.string.speed_limits_title), Modifier.size(22.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -231,7 +236,7 @@ fun ActivityScreen() {
                             onClick = { tabName = t.name },
                             shape = SegmentedButtonDefaults.itemShape(i, tabs.size), colors = ctrlSegmentedColors(),
                             icon = {},
-                        ) { Text(if (count != null && count > 0) stringResource(R.string.label_count, label, count) else label, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                        ) { com.vknxworks.arrctrl.ui.components.FitLine(if (count != null && count > 0) stringResource(R.string.label_count, label, count) else label, androidx.compose.material3.LocalTextStyle.current, androidx.compose.material3.LocalContentColor.current) }
                     }
                 }
             }
@@ -268,19 +273,6 @@ fun ActivityScreen() {
             }
         }
 
-        if (tab == ActivityTab.TORRENTS) {
-            ExtendedFloatingActionButton(
-                onClick = { nav.navigate(AddTorrentRoute()) },
-                shape = CtrlShapes.Cta,
-                containerColor = CtrlColors.Accent,
-                contentColor = CtrlColors.OnAccent,
-                icon = { Icon(Icons.Outlined.Add, null) },
-                text = { Text(stringResource(R.string.torrent_add)) },
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(end = Gutter, bottom = LocalBottomClearance.current + 16.dp),
-            )
-        }
     }
 }
 
