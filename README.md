@@ -15,10 +15,10 @@ Part of the [Ctrl series](#the-ctrl-series) by VKNXWorks.
 ## Screenshots
 
 <p>
-<img src=".github/assets/screenshots/1-movies.png" alt="Movies" width="200">
-<img src=".github/assets/screenshots/2-movie.png" alt="A movie" width="200">
-<img src=".github/assets/screenshots/3-activity.png" alt="Activity" width="200">
-<img src=".github/assets/screenshots/4-health.png" alt="System health" width="200">
+<img src=".github/assets/screenshots/1-movies.png" width="200" alt="Movies">
+<img src=".github/assets/screenshots/2-movie.png" width="200" alt="Movie">
+<img src=".github/assets/screenshots/3-activity.png" width="200" alt="Activity">
+<img src=".github/assets/screenshots/4-calendar.png" width="200" alt="Calendar">
 </p>
 
 ## Features
