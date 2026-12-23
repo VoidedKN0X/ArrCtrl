@@ -18,7 +18,7 @@ Checked on a phone with a debug build before this release was published: updatin
 
 ### Changed
 - **A new server on plain HTTP outside your own network is refused.** ArrCtrl connects without encryption only to an address on your own network or tailnet (home, VPN), so an API key or password never crosses the internet unencrypted. A server you saved earlier with such an address keeps working and keeps its warning. The same goes for servers brought in with **Import**: such an entry is left out and named. A name under your tailnet (`….ts.net`) counts as your own network, and the line under the address field now says the same as Test and Save do.
-- **The blur behind the tab bar costs far less.** The bar draws its own copy of what is behind it, only when that changes, instead of through a library that worked on every frame. It looks the same.
+- **The blur behind the tab bar** is the app's own code now, drawn only when what's behind it changes, instead of a library's. It looks the same.
 - **The glowing ring on Activity** no longer needs a blur in every frame, and stays round in landscape.
 
 ### Fixed
