@@ -4,6 +4,13 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.2 (2026-12-23)
+
+Checked on a phone before this release was published: a test build of this version with a made-up Radarr and qBittorrent, not real ones. After the update from 1.20.1 with an app lock, the movies from Radarr were still there. "Forgot PIN?", with the app stopped right after confirming, left none of the app's files behind. Not tried on a phone: confirming the reset with the phone's screen lock, and giving up a real push address at ntfy.
+
+### Changed
+- **"Forgot PIN?" erases everything ArrCtrl keeps on the phone:** every server with its API key or password, saved pictures, what the notifications remembered, the push address and settings. Until now the push address and settings stayed behind. The page lists what goes and asks twice. The reset is written down first, and one that was cut off is finished at the next start. With push on, the push address is also given up at ntfy.
+
 ## v1.20.1 (2026-12-22)
 
 ### Fixed

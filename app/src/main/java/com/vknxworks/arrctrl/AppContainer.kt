@@ -14,6 +14,7 @@ import com.vknxworks.arrctrl.data.server.Server
 import com.vknxworks.arrctrl.data.server.ServerStatus
 import com.vknxworks.arrctrl.data.server.ServerStore
 import com.vknxworks.arrctrl.data.settings.SettingsRepository
+import com.vknxworks.arrctrl.data.lock.LockReset
 import com.vknxworks.arrctrl.data.lock.LockVault
 import com.vknxworks.arrctrl.data.crypto.DataKeyStore
 import com.vknxworks.arrctrl.data.crypto.KeystoreWrapper
@@ -87,18 +88,27 @@ class AppContainer(val context: Context) {
         vault.disable()
     }
 
-    /** "Forgot PIN?": the sealed secrets can't be read any more, so remove every server and start over. */
-    suspend fun forgetEverything() {
-        servers.removeAll()
-        http.forgetAll()
-        withContext(Dispatchers.IO) {
-            NotifyChecker.reset(context)
-            com.vknxworks.arrctrl.data.settings.RecentPaths.prune(context, null)
-        }
-        // Posters, fanart and covers from the removed servers shouldn't stay on the phone either.
-        runCatching { com.vknxworks.arrctrl.ui.servers.clearImageCaches(context) }
-        vault.disable()
-        AppLock.markUnlocked()
+    /**
+     * "Forgot PIN?": the PIN can't be recovered, and skipping it would make the lock pointless, so everything the app
+     * keeps in its own storage is erased with it (Android does that in one go and closes the app). Nothing outside
+     * that storage is touched.
+     * It is written down before anything goes and finished at the next start when it is cut off ([LockReset]).
+     */
+    fun resetLock() {
+        appScope.launch { runReset() }
+    }
+
+    /** At the start, before anything is shown: finishes a reset that was cut off. */
+    fun finishReset() {
+        if (vault.unfinishedReset != null) appScope.launch { runReset() }
+    }
+
+    private suspend fun runReset() {
+        // The push address stops working before it's forgotten here.
+        vault.startReset(LockReset.ERASE)
+        runCatching { com.vknxworks.arrctrl.data.notify.UnifiedPush.unregister(context) }
+        val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(context) }) { error("ArrCtrl erases everything") }
+        if (!ok) LockReset.tellFailed(context)
     }
 
     /** Locked: wipe the key from memory, and with sealed secrets drop them and every qBittorrent session too. */

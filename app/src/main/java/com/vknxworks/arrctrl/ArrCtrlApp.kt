@@ -23,6 +23,7 @@ class ArrCtrlApp : Application(), SingletonImageLoader.Factory {
     override fun onCreate() {
         super.onCreate()
         container = AppContainer(this)
+        container.finishReset()
         Notifications.ensureChannels(this)
         // The app lock: locks after the chosen time away ("Lock again").
         ProcessLifecycleOwner.get().lifecycle.addObserver(object : DefaultLifecycleObserver {

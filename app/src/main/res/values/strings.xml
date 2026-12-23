@@ -885,10 +885,14 @@
     <string name="lock_too_many">Too many tries. Try again in %1$d s</string>
     <string name="lock_forgot">Forgot PIN?</string>
     <string name="lock_forgot_title">Forgot your PIN?</string>
-    <string name="lock_forgot_body">The PIN can\'t be recovered, because it encrypts your saved API keys and passwords. ArrCtrl will remove every server with its API key or password, and what the notifications remembered on this phone. Nothing changes on your servers. If your phone has a screen lock, you\'ll confirm with it first.</string>
-    <string name="lock_forgot_confirm">Remove servers and reset</string>
+    <string name="lock_forgot_body">The PIN can\'t be recovered. The app lock can only go together with everything it protects. On this phone, ArrCtrl erases:\n\n• every server with its API key or password\n• saved pictures and what the notifications remembered\n• notification settings and the push address\n• ArrCtrl\'s other settings\n\nNothing changes on your servers. ArrCtrl closes when it\'s done; open it again to start over. If your phone has a screen lock, you\'ll confirm with it first.</string>
+    <string name="lock_forgot_confirm">Erase everything</string>
+    <string name="lock_erase_continue">Continue</string>
+    <string name="lock_erase_sure_title">Erase it for good?</string>
+    <string name="lock_erase_sure_body">This can\'t be undone. ArrCtrl closes and starts as if it was just installed.</string>
+    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear ArrCtrl\'s storage in Android\'s settings.</string>
     <string name="lock_choose_pin">Choose an app PIN</string>
-    <string name="lock_enable_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, the only way back in is to add your servers again.</string>
+    <string name="lock_enable_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, everything ArrCtrl keeps on this phone has to be erased.</string>
     <string name="lock_change_pin">Change app PIN</string>
     <string name="lock_change_intro">At least %1$d digits, different from your phone\'s PIN.</string>
     <string name="lock_change_pin_subtitle">At least %1$d digits, separate from your phone\'s PIN</string>
@@ -899,7 +903,6 @@
     <string name="lock_pin_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="lock_pin_mismatch">The PINs didn\'t match. Start again.</string>
     <string name="lock_save_failed">Couldn\'t save the PIN. Try again.</string>
-    <string name="lock_forgot_failed">Couldn\'t remove your data. Try again.</string>
     <string name="lock_ok">OK</string>
     <string name="lock_next">Next</string>
     <string name="lock_done">Done</string>

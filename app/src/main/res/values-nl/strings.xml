@@ -779,10 +779,14 @@
     <string name="lock_too_many">Te veel pogingen. Probeer opnieuw over %1$d s</string>
     <string name="lock_forgot">Pincode vergeten?</string>
     <string name="lock_forgot_title">Je pincode vergeten?</string>
-    <string name="lock_forgot_body">De pincode kan niet hersteld worden, want ze versleutelt je bewaarde API-sleutels en wachtwoorden. ArrCtrl verwijdert elke server met zijn API-sleutel of wachtwoord, en wat de meldingen op deze telefoon onthouden hebben. Op je servers verandert er niets. Heeft je telefoon een schermvergrendeling, dan bevestig je eerst daarmee.</string>
-    <string name="lock_forgot_confirm">Servers verwijderen en resetten</string>
+    <string name="lock_forgot_body">De pincode kan niet worden hersteld. De app-vergrendeling kan alleen weg samen met alles wat ze beschermt. Op deze telefoon wist ArrCtrl:\n\n• elke server met zijn API-sleutel of wachtwoord\n• bewaarde afbeeldingen en wat de meldingen onthielden\n• de instellingen voor meldingen en het pushadres\n• de andere instellingen van ArrCtrl\n\nEr verandert niets op je servers. ArrCtrl sluit als het klaar is; open het opnieuw om te herbeginnen. Heeft je telefoon een schermvergrendeling, dan bevestig je eerst daarmee.</string>
+    <string name="lock_forgot_confirm">Alles wissen</string>
+    <string name="lock_erase_continue">Doorgaan</string>
+    <string name="lock_erase_sure_title">Definitief wissen?</string>
+    <string name="lock_erase_sure_body">Dit kan niet ongedaan gemaakt worden. ArrCtrl sluit en begint alsof het net geïnstalleerd is.</string>
+    <string name="lock_erase_failed">De app-vergrendeling staat nog aan: iets kon niet verwijderd worden. Probeer het opnieuw, of wis de opslag van ArrCtrl in de instellingen van Android.</string>
     <string name="lock_choose_pin">Kies een pincode voor de app</string>
-    <string name="lock_enable_intro">Minstens %1$d cijfers, anders dan de pincode van je telefoon. Als je ze vergeet, kom je er alleen weer in door je servers opnieuw toe te voegen.</string>
+    <string name="lock_enable_intro">Minstens %1$d cijfers, anders dan de pincode van je telefoon. Als je ze vergeet, moet alles wat ArrCtrl op deze telefoon bewaart gewist worden.</string>
     <string name="lock_change_pin">Pincode van de app wijzigen</string>
     <string name="lock_change_intro">Minstens %1$d cijfers, anders dan de pincode van je telefoon.</string>
     <string name="lock_change_pin_subtitle">Minstens %1$d cijfers, los van de pincode van je telefoon</string>
@@ -793,7 +797,6 @@
     <string name="lock_pin_too_easy">Te makkelijk te raden. Probeer een minder voor de hand liggende pincode.</string>
     <string name="lock_pin_mismatch">De pincodes kwamen niet overeen. Begin opnieuw.</string>
     <string name="lock_save_failed">De pincode opslaan is niet gelukt. Probeer opnieuw.</string>
-    <string name="lock_forgot_failed">Je gegevens verwijderen is niet gelukt. Probeer opnieuw.</string>
     <string name="lock_next">Volgende</string>
     <string name="lock_done">Klaar</string>
     <string name="lock_delete_digit">Wissen</string>

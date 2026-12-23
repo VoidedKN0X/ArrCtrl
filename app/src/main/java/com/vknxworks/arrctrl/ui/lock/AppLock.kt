@@ -396,6 +396,8 @@ private fun PinLockScreen() {
     var checking by remember { mutableStateOf(false) }
     var lockout by remember { mutableLongStateOf(vault.lockoutRemaining()) }
     var forgetting by remember { mutableStateOf(false) }
+    // The second question: for good?
+    var sure by remember { mutableStateOf(false) }
     val bioAvailable = remember(AppLock.lockCount, AppLock.returns) {
         vault.biometricEnabled && AppLock.biometricAvailable(context) && !vault.pinRequired()
     }
@@ -494,40 +496,33 @@ private fun PinLockScreen() {
                     Text(stringResource(R.string.lock_use_fingerprint))
                 }
             }
-            TextButton(onClick = { forgetting = true }) { Text(stringResource(R.string.lock_forgot)) }
+            TextButton(onClick = { sure = false; forgetting = true }) { Text(stringResource(R.string.lock_forgot)) }
         },
     )
     if (forgetting) {
         CtrlAlertDialog(
             shielded = true,
             onDismissRequest = { forgetting = false },
-            title = { Text(stringResource(R.string.lock_forgot_title)) },
-            text = { Text(stringResource(R.string.lock_forgot_body)) },
+            title = { Text(stringResource(if (sure) R.string.lock_erase_sure_title else R.string.lock_forgot_title)) },
+            text = { Text(stringResource(if (sure) R.string.lock_erase_sure_body else R.string.lock_forgot_body), Modifier.verticalScroll(rememberScrollState())) },
             confirmButton = {
                 TextButton(onClick = {
-                    forgetting = false
-                    fun reset() {
-                        scope.launch {
-                            try {
-                                c.forgetEverything()
-                            } catch (e: kotlinx.coroutines.CancellationException) {
-                                throw e
-                            } catch (_: Throwable) {
-                                message = context.getString(R.string.lock_forgot_failed)
-                            }
-                        }
+                    if (!sure) {
+                        sure = true
+                        return@TextButton
                     }
+                    forgetting = false
                     val a = activity
                     if (!AppLock.screenLockSet(context)) {
-                        // No screen lock on the phone to confirm with: reset as before.
-                        reset()
+                        // No screen lock on the phone to confirm with: nothing is left to protect after this.
+                        c.resetLock()
                     } else if (a != null && !a.isFinishing && !a.isDestroyed) {
                         // Only the phone's owner may reset it: confirm with the phone's own screen lock first.
                         AppLock.screenLockAuthenticate(a, onCancel = {}) { error ->
-                            if (error == null) reset() else message = error
+                            if (error == null) c.resetLock() else message = error
                         }
                     }
-                }) { Text(stringResource(R.string.lock_forgot_confirm), color = MaterialTheme.colorScheme.error) }
+                }) { Text(stringResource(if (sure) R.string.lock_forgot_confirm else R.string.lock_erase_continue), color = MaterialTheme.colorScheme.error) }
             },
             dismissButton = { TextButton(onClick = { forgetting = false }) { Text(stringResource(R.string.cancel)) } },
         )
