@@ -780,6 +780,22 @@
     <string name="lock_pin_required">Gib deine PIN ein. Sie wird nach einem Neustart und alle 72 Stunden benötigt.</string>
     <string name="lock_wrong_pin">Falsche PIN</string>
     <string name="lock_too_many">Zu viele Versuche. Erneut in %1$d s</string>
+    <string name="lock_no_answer">Der sichere Speicher des Telefons hat nicht geantwortet, deshalb konnte deine PIN nicht geprüft werden. Das zählt nicht als Fehlversuch. Versuche es gleich noch einmal. Passiert das immer wieder, starte das Telefon neu.</string>
+    <string name="lock_key_lost">Deine PIN ist nicht falsch: Dieses Telefon kann den sicheren Schlüssel dahinter nicht mehr verwenden. Das kann nach einem Telefon-Update passieren. An deinen Servern hat sich nichts geändert.</string>
+    <string name="lock_key_lost_fingerprint">Entsperre mit deinem Fingerabdruck und wähle dann erneut eine PIN. Es darf dieselbe sein.</string>
+    <string name="lock_key_lost_forgot">Ein späteres Telefon-Update kann den Schlüssel zurückbringen. Ohne ihn kommst du nur mit \"PIN vergessen?\" hinein, und das löscht, was ArrCtrl auf diesem Telefon speichert.</string>
+    <string name="lock_key_lost_reset">Du kannst die Sperre zurücksetzen und deine Server und Einstellungen behalten.</string>
+    <string name="lock_reset_keep">Sperre zurücksetzen, Einstellungen behalten</string>
+    <string name="lock_reset_keep_body">Deine Server und Einstellungen bleiben auf diesem Handy. Verloren: die API-Schlüssel und Passwörter, die die Sperre geschützt hat; ArrCtrl fragt sie erneut ab. Zuerst wählst du eine neue PIN; bis das fertig ist, ändert sich nichts. Jetzt wird die Displaysperre deines Handys abgefragt, damit nur du zurücksetzen kannst.</string>
+    <string name="lock_reset_keep_confirm">Zurücksetzen</string>
+    <string name="lock_key_still_lost">Der Schlüssel ist weiterhin nicht verwendbar.</string>
+    <string name="lock_try_again">Erneut versuchen</string>
+    <string name="lock_try_pin">Trotzdem die PIN eingeben</string>
+    <string name="lock_lost_fingerprint_changed">Auf diesem Telefon wurde ein Fingerabdruck hinzugefügt oder entfernt, deshalb kann auch der Fingerabdruck die Sperre nicht öffnen.</string>
+    <string name="lock_lost_fingerprint_failed">Dein Fingerabdruck konnte die Sperre nicht öffnen. Es wurde nichts geändert. Versuche es erneut oder starte zuerst das Telefon neu.</string>
+    <string name="lock_renew_title">Wähle deine PIN erneut</string>
+    <string name="lock_renew_intro">Der Fingerabdruck hat die Sperre geöffnet, und nichts ging verloren. Wähle eine PIN mit mindestens %1$d Ziffern; dieselbe wie bisher ist in Ordnung.</string>
+    <string name="test_login_lost">Der gespeicherte API-Schlüssel oder das Passwort lässt sich auf diesem Telefon nicht mehr öffnen. Bearbeite den Server und gib es erneut ein.</string>
     <string name="lock_forgot">PIN vergessen?</string>
     <string name="lock_forgot_title">PIN vergessen?</string>
     <string name="lock_forgot_body">Die PIN lässt sich nicht wiederherstellen. Die App-Sperre kann nur zusammen mit allem verschwinden, was sie schützt. Auf diesem Handy löscht ArrCtrl:\n\n• jeden Server mit seinem API-Schlüssel oder Passwort\n• gespeicherte Bilder und was sich die Benachrichtigungen gemerkt haben\n• die Benachrichtigungseinstellungen und die Push-Adresse\n• die übrigen Einstellungen von ArrCtrl\n\nAuf deinen Servern ändert sich nichts. ArrCtrl schließt sich danach; öffne es erneut, um neu anzufangen. Hat dein Handy eine Displaysperre, bestätigst du zuerst damit.</string>
@@ -1102,4 +1118,8 @@
     <string name="island_reduce_transparency_subtitle">Feste Flächen statt Glas, nichts verschwommen</string>
     <!-- Easter eggs -->
     <string name="egg_pirate">Arr, Landratte! 🏴‍☠️</string>
+    <string name="servers_damaged_title">Deine gespeicherten Server lassen sich nicht lesen</string>
+    <string name="servers_damaged_body">Die auf diesem Telefon gespeicherte Serverliste ist beschädigt oder stammt von einer neueren Version von ArrCtrl. Sie ist noch da, und nichts wurde gelöscht. Falls du eine ältere Version installiert hast, aktualisiere ArrCtrl zuerst.</string>
+    <string name="servers_damaged_action">Neue Liste beginnen</string>
+    <string name="servers_damaged_confirm">Du fügst deine Server neu hinzu. Die alte Liste bleibt auf diesem Telefon gespeichert, aber ArrCtrl verwendet sie nicht mehr.</string>
 </resources>

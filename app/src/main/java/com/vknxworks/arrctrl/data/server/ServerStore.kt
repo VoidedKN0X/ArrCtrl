@@ -6,41 +6,36 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vknxworks.arrctrl.data.lock.LockVault
 import com.vknxworks.arrctrl.data.settings.appDataStore
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.serialization.Serializable
-import kotlinx.serialization.builtins.ListSerializer
-import kotlinx.serialization.json.Json
-
-/**
- * On-disk form of a [Server]. API key and password are AES-GCM encrypted with a Keystore key, and with
- * the app lock on (and notifications off) also sealed with the lock's vault key first.
- */
-@Serializable
-private data class StoredServer(
-    val id: String,
-    val type: String,
-    val name: String,
-    val url: String,
-    val apiKeyEnc: String = "",
-    val username: String = "",
-    val passwordEnc: String = "",
-    val certSha256: String = "",
-)
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /**
  * All configured servers, in the order they were added. While the app lock is locked, sealed API keys
- * and passwords read as empty: they can only be decrypted again after unlocking.
+ * and passwords read as empty: they can only be decrypted again after unlocking. A server whose saved
+ * login can't be opened at all is still listed, with [Server.loginLost].
  */
 class ServerStore(private val context: Context, scope: CoroutineScope, private val vault: LockVault) {
     private val key = stringPreferencesKey("servers_v1")
-    private val json = Json { ignoreUnknownKeys = true; explicitNulls = false }
-    private val serializer = ListSerializer(StoredServer.serializer())
+    private val saved = SavedServers(
+        KeystoreCrypto,
+        object : Sealer {
+            override val isOpen get() = vault.isOpen
+            override fun isSealed(plain: String) = LockVault.isSealed(plain)
+            override fun seal(plain: String) = vault.seal(plain)
+            override fun open(sealed: String) = vault.open(sealed)
+        },
+    )
 
     /** Whether secrets are sealed with the app lock's vault key when they're saved (set by AppContainer). */
     @Volatile
@@ -54,12 +49,21 @@ class ServerStore(private val context: Context, scope: CoroutineScope, private v
     private val _loaded = MutableStateFlow(false)
     val loaded: StateFlow<Boolean> = _loaded.asStateFlow()
 
+    /** There is a saved list but it can't be read. It stays as it is, and nothing is saved over it. */
+    private val _damaged = MutableStateFlow(false)
+    val damaged: StateFlow<Boolean> = _damaged.asStateFlow()
+
+    private val state = Any()
+    private var locks = 0
+    private var sealedIds = emptySet<String>()
+    private val reading = Mutex()
+
     init {
         scope.launch {
             try {
                 context.appDataStore.data.map { it[key] }.distinctUntilChanged().collect { raw ->
                     lastRaw = raw
-                    _servers.value = decode(raw)
+                    refresh()
                     _loaded.value = true
                 }
             } finally {
@@ -69,22 +73,60 @@ class ServerStore(private val context: Context, scope: CoroutineScope, private v
         }
     }
 
-    /** Decodes the servers again: after unlocking (sealed secrets can be read) or locking (they can't). */
-    fun reload() {
-        _servers.value = decode(lastRaw)
+    init {
+        // The secure storage may only have been busy: asked again a few times, and the servers come back by themselves.
+        scope.launch {
+            servers.map { list -> list.any { it.loginLost } }.distinctUntilChanged().collectLatest { lost ->
+                if (lost) for (wait in RETRY_MS) {
+                    delay(wait)
+                    refresh()
+                }
+            }
+        }
+    }
+
+    /** Reads the servers again: after unlocking (sealed secrets can be read) or locking (they can't). */
+    suspend fun refresh() = reading.withLock {
+        withContext(Dispatchers.IO) {
+            val before = synchronized(state) { locks }
+            val now = saved.reading(lastRaw)
+            synchronized(state) {
+                // Locked while it was being read: what was read may hold secrets. Locking reads the list again itself.
+                if (before == locks) {
+                    sealedIds = now.sealed
+                    _damaged.value = now.damaged
+                    _servers.value = now.servers
+                }
+            }
+        }
+    }
+
+    /** Locked: takes the sealed secrets out of memory at once, without asking the secure storage. */
+    fun dropSealed() = synchronized(state) {
+        locks++
+        _servers.value = _servers.value.map { if (it.id in sealedIds) it.copy(apiKey = "", password = "") else it }
+    }
+
+    /** Puts a list that can't be read aside, still as it is, so that servers can be added again. */
+    suspend fun setAside() {
+        context.appDataStore.edit { p ->
+            val raw = p[key] ?: return@edit
+            if (!saved.reading(raw).damaged) return@edit
+            p[stringPreferencesKey("servers_v1_unreadable_" + System.currentTimeMillis())] = raw
+            p.remove(key)
+        }
     }
 
     /** Whether any saved secret is sealed with the app lock, so it can't be read while locked. */
-    suspend fun anySealed(): Boolean {
-        val raw = context.appDataStore.data.first()[key] ?: return false
-        return hasSealed(raw)
-    }
+    suspend fun anySealed(): Boolean = withContext(Dispatchers.IO) { saved.anySealed(context.appDataStore.data.first()[key]) }
 
-    private fun hasSealed(raw: String): Boolean =
-        runCatching { json.decodeFromString(serializer, raw) }.getOrDefault(emptyList())
-            .any { s -> listOf(s.apiKeyEnc, s.passwordEnc).any { LockVault.isSealed(KeystoreCrypto.decrypt(it)) } }
+    /** Whether the secure storage doesn't answer for a saved secret right now, though it may later. */
+    suspend fun anyBusy(): Boolean = withContext(Dispatchers.IO) { saved.anyBusy(context.appDataStore.data.first()[key]) }
 
-    /** Seals or unseals every saved secret to match [sealPolicy]. Only while unlocked. */
+    /**
+     * Seals or unseals every saved secret to match [sealPolicy], and moves it to the newest Keystore key. Only while
+     * unlocked. A secret that is already right, or can't be read, stays as it is.
+     */
     suspend fun applySealing() = edit { it }
 
     /** Removes every server and its secrets ("Forgot PIN?"). */
@@ -96,7 +138,7 @@ class ServerStore(private val context: Context, scope: CoroutineScope, private v
     }
 
     /** Reads the stored list directly; for background work, where [servers] may not have loaded yet. */
-    suspend fun current(): List<Server> = decode(context.appDataStore.data.first()[key])
+    suspend fun current(): List<Server> = withContext(Dispatchers.IO) { saved.read(context.appDataStore.data.first()[key]) }
 
     fun byId(id: String): Server? = servers.value.firstOrNull { it.id == id }
     fun ofType(type: ServiceType): List<Server> = servers.value.filter { it.type == type }
@@ -126,52 +168,13 @@ class ServerStore(private val context: Context, scope: CoroutineScope, private v
     private suspend fun edit(transform: (List<Server>) -> List<Server>) {
         val seal = sealPolicy()
         context.appDataStore.edit { p ->
-            // Saving while locked would write the sealed secrets back empty.
-            if (!vault.isOpen && p[key]?.let(::hasSealed) == true) throw LockedException()
-            val next = transform(decode(p[key]))
-            p[key] = encode(next, seal)
+            val before = p[key]
+            val after = saved.edit(before, seal, transform)
+            if (before != null || after != "[]") p[key] = after
         }
     }
 
-    private fun decode(raw: String?): List<Server> {
-        if (raw.isNullOrBlank()) return emptyList()
-        val stored = runCatching { json.decodeFromString(serializer, raw) }.getOrDefault(emptyList())
-        return stored.mapNotNull { s ->
-            val type = ServiceType.of(s.type) ?: return@mapNotNull null
-            Server(
-                id = s.id,
-                type = type,
-                name = s.name,
-                url = s.url,
-                apiKey = open(KeystoreCrypto.decrypt(s.apiKeyEnc)),
-                username = s.username,
-                password = open(KeystoreCrypto.decrypt(s.passwordEnc)),
-                certSha256 = s.certSha256,
-            )
-        }
+    private companion object {
+        val RETRY_MS = longArrayOf(2_000, 10_000, 60_000)
     }
-
-    private fun encode(list: List<Server>, seal: Boolean): String = json.encodeToString(
-        serializer,
-        list.map { s ->
-            StoredServer(
-                id = s.id,
-                type = s.type.id,
-                name = s.name,
-                url = s.url,
-                apiKeyEnc = KeystoreCrypto.encrypt(sealIf(s.apiKey, seal)),
-                username = s.username,
-                passwordEnc = KeystoreCrypto.encrypt(sealIf(s.password, seal)),
-                certSha256 = s.certSha256,
-            )
-        },
-    )
-
-    /** Empty while the secret is sealed and the app is locked. */
-    private fun open(plain: String): String = if (LockVault.isSealed(plain)) vault.open(plain).orEmpty() else plain
-
-    private fun sealIf(plain: String, on: Boolean): String = if (plain.isNotEmpty() && on) vault.seal(plain) ?: plain else plain
 }
-
-/** Saving was refused because the secrets are sealed and ArrCtrl is locked (it would write them back empty). */
-class LockedException : IllegalStateException("locked")

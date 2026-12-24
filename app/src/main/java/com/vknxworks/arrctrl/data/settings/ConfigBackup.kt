@@ -105,8 +105,8 @@ object ConfigBackups {
                     name = srv.name,
                     url = srv.url,
                     username = srv.username,
-                    hadKey = srv.apiKey.isNotBlank(),
-                    hadPassword = srv.password.isNotBlank(),
+                    hadKey = srv.apiKey.isNotBlank() || (srv.loginLost && srv.username.isBlank()),
+                    hadPassword = srv.password.isNotBlank() || (srv.loginLost && srv.username.isNotBlank()),
                     hadCertificate = srv.certSha256.isNotBlank(),
                 )
             },

@@ -780,6 +780,22 @@
     <string name="lock_pin_required">Saisissez votre code PIN. Il est requis après un redémarrage et toutes les 72 heures.</string>
     <string name="lock_wrong_pin">Code PIN incorrect</string>
     <string name="lock_too_many">Trop d\'essais. Réessayez dans %1$d s</string>
+    <string name="lock_no_answer">Le stockage sécurisé du téléphone n\'a pas répondu, votre code PIN n\'a donc pas pu être vérifié. Cela ne compte pas comme une erreur. Réessayez dans un instant. Si cela se reproduit, redémarrez le téléphone.</string>
+    <string name="lock_key_lost">Votre code PIN n\'est pas faux : ce téléphone ne peut plus utiliser la clé sécurisée qui se trouve derrière. Cela peut arriver après une mise à jour du téléphone. Rien n\'a changé sur vos serveurs.</string>
+    <string name="lock_key_lost_fingerprint">Déverrouillez avec votre empreinte, puis choisissez à nouveau un code PIN. Il peut être le même.</string>
+    <string name="lock_key_lost_forgot">Une prochaine mise à jour du téléphone peut rétablir la clé. Sans elle, le seul moyen d\'entrer est \"Code PIN oublié ?\", ce qui efface ce que ArrCtrl garde sur ce téléphone.</string>
+    <string name="lock_key_lost_reset">Vous pouvez réinitialiser le verrouillage et garder vos serveurs et réglages.</string>
+    <string name="lock_reset_keep">Réinitialiser, garder les réglages</string>
+    <string name="lock_reset_keep_body">Vos serveurs et réglages restent sur ce téléphone. Perdus : les clés API et mots de passe que le verrouillage protégeait ; ArrCtrl les redemande. Vous choisissez d\'abord un nouveau code PIN ; rien ne change avant. Le verrouillage d\'écran de votre téléphone est demandé maintenant, pour que vous seul puissiez réinitialiser.</string>
+    <string name="lock_reset_keep_confirm">Réinitialiser</string>
+    <string name="lock_key_still_lost">La clé est toujours inutilisable.</string>
+    <string name="lock_try_again">Réessayer</string>
+    <string name="lock_try_pin">Saisir quand même le code PIN</string>
+    <string name="lock_lost_fingerprint_changed">Une empreinte a été ajoutée ou supprimée sur ce téléphone, l\'empreinte ne peut donc pas non plus ouvrir le verrouillage.</string>
+    <string name="lock_lost_fingerprint_failed">Votre empreinte n\'a pas pu ouvrir le verrouillage. Rien n\'a été modifié. Réessayez, ou redémarrez d\'abord le téléphone.</string>
+    <string name="lock_renew_title">Choisissez à nouveau votre code PIN</string>
+    <string name="lock_renew_intro">L\'empreinte a ouvert le verrouillage et rien n\'est perdu. Choisissez un code PIN d\'au moins %1$d chiffres ; le même qu\'avant convient.</string>
+    <string name="test_login_lost">La clé API ou le mot de passe enregistré ne peut plus être ouvert sur ce téléphone. Modifiez le serveur et saisissez-le à nouveau.</string>
     <string name="lock_forgot">Code PIN oublié ?</string>
     <string name="lock_forgot_title">Vous avez oublié votre code PIN ?</string>
     <string name="lock_forgot_body">Le code PIN ne peut pas être récupéré. Le verrouillage de l\'app ne peut disparaître qu\'avec tout ce qu\'il protège. Sur ce téléphone, ArrCtrl efface :\n\n• chaque serveur avec sa clé API ou son mot de passe\n• les images enregistrées et ce que les notifications avaient retenu\n• les réglages de notification et l\'adresse push\n• les autres réglages de ArrCtrl\n\nRien ne change sur vos serveurs. ArrCtrl se ferme ensuite ; rouvrez-la pour recommencer. Si votre téléphone a un verrouillage de l\'écran, vous confirmerez d\'abord avec lui.</string>
@@ -1102,4 +1118,8 @@
     <string name="island_reduce_transparency_subtitle">Des panneaux pleins au lieu du verre, sans flou</string>
     <!-- Easter eggs -->
     <string name="egg_pirate">Arr, moussaillon ! 🏴‍☠️</string>
+    <string name="servers_damaged_title">Vos serveurs enregistrés sont illisibles</string>
+    <string name="servers_damaged_body">La liste des serveurs enregistrée sur ce téléphone est endommagée ou a été écrite par une version plus récente d\'ArrCtrl. Elle est toujours là et rien n\'a été supprimé. Si vous avez installé une version plus ancienne, mettez d\'abord ArrCtrl à jour.</string>
+    <string name="servers_damaged_action">Commencer une nouvelle liste</string>
+    <string name="servers_damaged_confirm">Vous ajoutez vos serveurs à nouveau. L\'ancienne liste reste enregistrée sur ce téléphone, mais ArrCtrl ne l\'utilise plus.</string>
 </resources>

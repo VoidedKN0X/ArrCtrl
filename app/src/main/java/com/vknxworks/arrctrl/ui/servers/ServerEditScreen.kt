@@ -68,6 +68,8 @@ import com.vknxworks.arrctrl.data.server.AuthKind
 import com.vknxworks.arrctrl.data.server.Server
 import com.vknxworks.arrctrl.data.server.ServiceType
 import com.vknxworks.arrctrl.data.server.Urls
+import com.vknxworks.arrctrl.data.server.originKey
+import com.vknxworks.arrctrl.data.server.sameOrigin
 import com.vknxworks.arrctrl.ui.components.Group
 import com.vknxworks.arrctrl.ui.components.GroupRow
 import com.vknxworks.arrctrl.ui.components.MessageView
@@ -118,7 +120,7 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
     var certFor by rememberSaveable { mutableStateOf(originKey(existing?.url).orEmpty()) }
     var pendingCertFor by remember { mutableStateOf("") }
     // qBittorrent: sign in with username and password unless an API key is (or was) used.
-    var qbitUsesKey by rememberSaveable { mutableStateOf(existing?.let { it.apiKey.isNotBlank() } ?: false) }
+    var qbitUsesKey by rememberSaveable { mutableStateOf(existing?.let { it.apiKey.isNotBlank() || (it.loginLost && it.username.isBlank()) } ?: false) }
     var showSecret by rememberSaveable { mutableStateOf(false) }
 
     var testing by remember { mutableStateOf(false) }
@@ -132,7 +134,13 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
     val normalised = Urls.normalise(url)
     val usesKey = type.auth == AuthKind.API_KEY || qbitUsesKey
     val urlError = showErrors && normalised == null
-    val keyError = showErrors && usesKey && apiKey.isBlank()
+    val savedUsesKey = remember { usesKey }
+    // The saved login can't be opened: name and path can change without typing it again, but it never goes to another
+    // host, nor from a key to a password.
+    val lost = existing?.loginLost == true && (if (usesKey) apiKey else password).isEmpty()
+    val keepsLost = lost && usesKey == savedUsesKey && sameOrigin(existing?.url, normalised)
+    val keyError = showErrors && usesKey && apiKey.isBlank() && !keepsLost
+    val passwordError = showErrors && !usesKey && lost && !keepsLost
     val loginError = showErrors && !usesKey && username.isBlank()
 
     fun draft(): Server? {
@@ -146,12 +154,14 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
             username = if (usesKey) "" else username.trim(),
             password = if (usesKey) "" else password,
             certSha256 = if (u.startsWith("https://", ignoreCase = true) && originKey(u) == certFor) cert else "",
+            // Nothing is tried with an empty key or password.
+            loginLost = keepsLost,
         )
     }
 
     fun valid(): Boolean {
         showErrors = true
-        return normalised != null && (if (usesKey) apiKey.isNotBlank() else username.isNotBlank())
+        return normalised != null && (if (usesKey) apiKey.isNotBlank() || keepsLost else username.isNotBlank() && (!lost || keepsLost))
     }
 
     /**
@@ -317,6 +327,9 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
                         )
                     }
                 }
+                if (lost) {
+                    Text(stringResource(R.string.test_login_lost), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
                 if (usesKey) {
                     // An API key isn't a login: no "save password?" from another autofill service.
                     NoAutofillSave()
@@ -349,7 +362,8 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
                         value = password,
                         onValueChange = { password = it; result = null },
                         label = { Text(stringResource(R.string.field_password)) },
-                        supportingText = { Text(stringResource(R.string.key_help_qbittorrent_login)) },
+                        supportingText = { Text(stringResource(if (passwordError) R.string.field_required else R.string.key_help_qbittorrent_login)) },
+                        isError = passwordError,
                         singleLine = true,
                         visualTransformation = secretTransform,
                         trailingIcon = eye,
@@ -420,7 +434,8 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
                     colors = ctrlPrimaryButtonColors(),
                     onClick = {
                         if (valid()) {
-                            if (result is TestResult.Ok) save()
+                            // Nothing to test with a login that can't be opened.
+                            if (keepsLost || result is TestResult.Ok) save()
                             else test { if (it is TestResult.Ok) save() else confirmSave = true }
                         }
                     },
@@ -483,4 +498,3 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
 }
 
 /** "https://host:port" of an address, for tying a trusted certificate to exactly one server. */
-private fun originKey(url: String?): String? = url?.toHttpUrlOrNull()?.let { "${it.scheme}://${it.host.lowercase()}:${it.port}" }

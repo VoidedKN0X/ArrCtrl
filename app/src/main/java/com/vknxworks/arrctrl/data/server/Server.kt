@@ -20,6 +20,8 @@ data class Server(
     val password: String = "",
     /** SHA-256 (hex, lower case) of a self-signed certificate the user trusted; "" when none. */
     val certSha256: String = "",
+    /** The saved API key or password can't be opened; nothing is sent until it is typed in again or opens. Never saved. */
+    val loginLost: Boolean = false,
 ) {
     val httpUrl: HttpUrl? get() = url.toHttpUrlOrNull()
     val isEncrypted: Boolean get() = url.startsWith("https://", ignoreCase = true)

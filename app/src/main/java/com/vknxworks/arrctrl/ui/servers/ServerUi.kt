@@ -7,6 +7,7 @@ import com.vknxworks.arrctrl.data.api.ApiException
 import com.vknxworks.arrctrl.data.api.toTestResult
 import com.vknxworks.arrctrl.data.net.RedirectBlockedException
 import com.vknxworks.arrctrl.data.server.LockedException
+import com.vknxworks.arrctrl.data.server.StorageBusyException
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.size
@@ -75,6 +76,7 @@ fun resultText(context: Context, result: TestResult, type: ServiceType): String 
             else context.getString(R.string.test_wrong_service_found, result.found, service)
         TestResult.BadKey -> context.getString(R.string.test_bad_key)
         TestResult.BadLogin -> context.getString(R.string.test_bad_login)
+        TestResult.LoginLost -> context.getString(R.string.test_login_lost)
         TestResult.Banned -> context.getString(R.string.test_banned)
         is TestResult.Untrusted ->
             if (result.changed) context.getString(R.string.test_cert_changed) else context.getString(R.string.test_cert_untrusted)
@@ -99,6 +101,7 @@ fun failureText(context: Context, e: Throwable): String {
     return when {
         e is ShownException -> e.message.orEmpty()
         chain.any { it is LockedException } -> context.getString(R.string.error_locked)
+        chain.any { it is StorageBusyException } -> context.getString(R.string.lock_no_answer)
         chain.any { it is RedirectBlockedException } -> context.getString(R.string.error_redirect_blocked)
         e is ApiException && e.code == 415 -> context.getString(R.string.error_not_torrent)
         // The service type only matters for a successful test, never for a failure.

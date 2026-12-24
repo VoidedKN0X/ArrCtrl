@@ -19,6 +19,7 @@ import com.vknxworks.arrctrl.data.lock.LockVault
 import com.vknxworks.arrctrl.data.crypto.DataKeyStore
 import com.vknxworks.arrctrl.data.crypto.KeystoreWrapper
 import com.vknxworks.arrctrl.data.notify.NotifyChecker
+import com.vknxworks.arrctrl.data.server.StorageBusyException
 import com.vknxworks.arrctrl.data.notify.SeenStore
 import com.vknxworks.arrctrl.ui.lock.AppLock
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -76,8 +77,20 @@ class AppContainer(val context: Context) {
         runCatching { servers.applySealing() }
     }
 
+    /**
+     * The PIN's key is lost and the phone's owner chose a new [pin]: it takes the place of the old one in one step.
+     * Servers and settings stay; keys and passwords sealed with the lost lock are asked for again.
+     */
+    suspend fun resetLostLock(pin: String) {
+        withContext(Dispatchers.Default) { vault.setUp(pin) }
+        // Locked while the PIN was being saved: the new PIN counts, and it is asked for now.
+        if (vault.isOpen) onUnlocked() else AppLock.lock()
+    }
+
     /** Turns the app lock off (after the PIN was confirmed): secrets go back to Keystore-only encryption. */
     suspend fun disableLock() {
+        // What the secure storage doesn't open just now may open later, but not without the lock's key: not now, then.
+        if (servers.anyBusy()) throw StorageBusyException()
         val sealed = servers.sealPolicy
         servers.sealPolicy = { false }
         try {
@@ -114,13 +127,17 @@ class AppContainer(val context: Context) {
     /** Locked: wipe the key from memory, and with sealed secrets drop them and every qBittorrent session too. */
     fun onLocked() {
         vault.close()
-        servers.reload()
+        servers.dropSealed()
         http.forgetAll()
+        appScope.launch { servers.refresh() }
     }
 
-    fun onUnlocked() {
+    /** The vault is open. The servers are read before the app shows, so that no page asks them without their login. */
+    suspend fun onUnlocked() {
+        servers.refresh()
+        // Locked again meanwhile.
+        if (!vault.isOpen) return
         AppLock.markUnlocked()
-        servers.reload()
         appScope.launch {
             // Notifications may have been turned on or off since the secrets were last sealed.
             runCatching { servers.applySealing() }
@@ -129,6 +146,8 @@ class AppContainer(val context: Context) {
 
     init {
         AppLock.onLocked = { onLocked() }
+        // Without the lock nothing else moves saved keys and passwords to the newest Keystore key.
+        if (!vault.enabled) appScope.launch { runCatching { servers.applySealing() } }
         // Turning notifications on unseals the secrets (background checks sign in while locked), and
         // turning them off seals them again. Only possible while unlocked.
         appScope.launch {

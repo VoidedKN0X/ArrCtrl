@@ -36,6 +36,9 @@ sealed interface TestResult {
     /** qBittorrent refused the username or password. */
     data object BadLogin : TestResult
 
+    /** The saved API key or password can't be opened on this phone, so nothing was sent. */
+    data object LoginLost : TestResult
+
     /** qBittorrent has banned this IP after too many failed sign-ins. */
     data object Banned : TestResult
 
@@ -176,6 +179,7 @@ object ConnectionTest {
             is UnknownHostException -> TestResult.HostNotFound
             is ConnectException, is NoRouteToHostException -> TestResult.Refused
             is SocketTimeoutException -> TestResult.Timeout
+            is LoginLostException -> TestResult.LoginLost
             is SSLException -> TestResult.TlsFailed(e.message.orEmpty())
             is IOException -> TestResult.Unreachable(e.message.orEmpty())
             else -> TestResult.Unreachable(e.message ?: e::class.simpleName.orEmpty())

@@ -29,6 +29,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
 import androidx.compose.material.icons.outlined.Download
+import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Movie
 import androidx.compose.material.icons.outlined.Tv
 import androidx.compose.material.icons.outlined.Widgets
@@ -104,6 +105,7 @@ import com.vknxworks.arrctrl.ui.music.AddArtistScreen
 import com.vknxworks.arrctrl.ui.music.ArtistScreen
 import com.vknxworks.arrctrl.ui.music.MusicScreen
 import com.vknxworks.arrctrl.ui.links.OpenLinkScreen
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.flow.first
 
 @Composable
@@ -126,6 +128,11 @@ private fun topDestinations(): List<TopDest> = listOf(
 
 @Composable
 private fun MainScaffold() {
+    val damaged by LocalContext.current.container.servers.damaged.collectAsStateWithLifecycle()
+    if (damaged) {
+        DamagedServersScreen()
+        return
+    }
     val navController = rememberNavController()
     val navigator = remember(navController) { Navigator(navController) }
     val backStack by navController.currentBackStackEntryAsState()
@@ -381,3 +388,30 @@ private fun AppNavHost(navController: NavHostController) {
 private fun sideInsets(): androidx.compose.foundation.layout.WindowInsets =
     androidx.compose.foundation.layout.WindowInsets.navigationBars.union(androidx.compose.foundation.layout.WindowInsets.displayCutout)
         .only(androidx.compose.foundation.layout.WindowInsetsSides.Horizontal)
+
+/** The saved list of servers can't be read. Not the "add your first server" pages: they would hide that. */
+@Composable
+private fun DamagedServersScreen() {
+    val c = LocalContext.current.container
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var asking by remember { androidx.compose.runtime.mutableStateOf(false) }
+    com.vknxworks.arrctrl.ui.components.MessageView(
+        Icons.Outlined.ErrorOutline,
+        stringResource(R.string.servers_damaged_title),
+        stringResource(R.string.servers_damaged_body),
+        Modifier.statusBarsPadding(),
+        actionLabel = stringResource(R.string.servers_damaged_action),
+        onAction = { asking = true },
+    )
+    if (asking) {
+        androidx.compose.material3.AlertDialog(
+            onDismissRequest = { asking = false },
+            title = { Text(stringResource(R.string.servers_damaged_action)) },
+            text = { Text(stringResource(R.string.servers_damaged_confirm)) },
+            confirmButton = {
+                androidx.compose.material3.TextButton(onClick = { asking = false; scope.launch { c.servers.setAside() } }) { Text(stringResource(R.string.servers_damaged_action)) }
+            },
+            dismissButton = { androidx.compose.material3.TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) } },
+        )
+    }
+}

@@ -777,6 +777,22 @@
     <string name="lock_pin_required">Geef je pincode in. Die is nodig na een herstart en om de 72 uur.</string>
     <string name="lock_wrong_pin">Verkeerde pincode</string>
     <string name="lock_too_many">Te veel pogingen. Probeer opnieuw over %1$d s</string>
+    <string name="lock_no_answer">De beveiligde opslag van de telefoon antwoordde niet, dus je pincode kon niet worden gecontroleerd. Dit telt niet als een foute poging. Probeer het zo meteen opnieuw. Blijft dit gebeuren, start de telefoon dan opnieuw op.</string>
+    <string name="lock_key_lost">Je pincode is niet fout: deze telefoon kan de beveiligde sleutel erachter niet meer gebruiken. Dat kan gebeuren na een update van de telefoon. Er is niets veranderd op je servers.</string>
+    <string name="lock_key_lost_fingerprint">Ontgrendel met je vingerafdruk en kies daarna opnieuw een pincode. Het mag dezelfde zijn.</string>
+    <string name="lock_key_lost_forgot">Een latere update van de telefoon kan de sleutel terugbrengen. Zonder sleutel kom je er alleen in met \"Pincode vergeten?\", en dat wist wat ArrCtrl op deze telefoon bewaart.</string>
+    <string name="lock_key_lost_reset">Je kunt de vergrendeling opnieuw instellen en je servers en instellingen houden.</string>
+    <string name="lock_reset_keep">Vergrendeling opnieuw instellen, instellingen houden</string>
+    <string name="lock_reset_keep_body">Je servers en instellingen blijven op deze telefoon. Verloren: de API-sleutels en wachtwoorden die de vergrendeling beschermde; ArrCtrl vraagt ze opnieuw. Je kiest eerst een nieuwe pincode; tot dat klaar is, verandert er niets. Je telefoon vraagt nu zijn schermvergrendeling, zodat alleen jij dit kunt.</string>
+    <string name="lock_reset_keep_confirm">Opnieuw instellen</string>
+    <string name="lock_key_still_lost">De sleutel is nog altijd niet bruikbaar.</string>
+    <string name="lock_try_again">Opnieuw proberen</string>
+    <string name="lock_try_pin">Toch de pincode invoeren</string>
+    <string name="lock_lost_fingerprint_changed">Er is een vingerafdruk toegevoegd of verwijderd op deze telefoon, dus de vingerafdruk kan de vergrendeling ook niet openen.</string>
+    <string name="lock_lost_fingerprint_failed">Je vingerafdruk kon de vergrendeling niet openen. Er is niets veranderd. Probeer het opnieuw, of herstart eerst de telefoon.</string>
+    <string name="lock_renew_title">Kies je pincode opnieuw</string>
+    <string name="lock_renew_intro">De vingerafdruk heeft de vergrendeling geopend en er is niets verloren. Kies een pincode van minstens %1$d cijfers; dezelfde als voorheen mag.</string>
+    <string name="test_login_lost">De bewaarde API-sleutel of het wachtwoord kan op deze telefoon niet meer worden geopend. Bewerk de server en voer het opnieuw in.</string>
     <string name="lock_forgot">Pincode vergeten?</string>
     <string name="lock_forgot_title">Je pincode vergeten?</string>
     <string name="lock_forgot_body">De pincode kan niet worden hersteld. De app-vergrendeling kan alleen weg samen met alles wat ze beschermt. Op deze telefoon wist ArrCtrl:\n\n• elke server met zijn API-sleutel of wachtwoord\n• bewaarde afbeeldingen en wat de meldingen onthielden\n• de instellingen voor meldingen en het pushadres\n• de andere instellingen van ArrCtrl\n\nEr verandert niets op je servers. ArrCtrl sluit als het klaar is; open het opnieuw om te herbeginnen. Heeft je telefoon een schermvergrendeling, dan bevestig je eerst daarmee.</string>
@@ -1100,4 +1116,8 @@
     <string name="island_reduce_transparency_subtitle">Effen panelen in plaats van glas, niets wazig</string>
     <!-- Easter eggs -->
     <string name="egg_pirate">Arr, maatje! 🏴‍☠️</string>
+    <string name="servers_damaged_title">Je bewaarde servers kunnen niet worden gelezen</string>
+    <string name="servers_damaged_body">De lijst met servers op deze telefoon is beschadigd of komt van een nieuwere versie van ArrCtrl. Ze is er nog en er is niets verwijderd. Heb je een oudere versie geïnstalleerd, werk ArrCtrl dan eerst bij.</string>
+    <string name="servers_damaged_action">Nieuwe lijst beginnen</string>
+    <string name="servers_damaged_confirm">Je voegt je servers opnieuw toe. De oude lijst blijft op deze telefoon bewaard, maar ArrCtrl gebruikt ze niet meer.</string>
 </resources>

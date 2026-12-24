@@ -124,6 +124,8 @@ private class AuthInterceptor(private val server: Server) : Interceptor {
         val req = chain.request()
         val base = server.httpUrl ?: return chain.proceed(req)
         if (!sameServer(base, req.url)) throw RedirectBlockedException()
+        // Without it a server counts failed sign-ins, and qBittorrent bans the phone for them.
+        if (server.loginLost) throw LoginLostException()
         val key = server.apiKey
         if (key.isBlank()) return chain.proceed(req)
         return chain.proceed(req.newBuilder().header(server.type.authHeader, server.type.authValue(key)).build())
@@ -159,6 +161,9 @@ private class SessionJar(private val base: HttpUrl?) : CookieJar {
         return cookies.values.filter { it.matches(url) }
     }
 }
+
+/** The saved API key or password can't be opened, so nothing was sent. */
+class LoginLostException : IOException("saved login can't be opened")
 
 /** A request was redirected to another address; it was stopped before anything was sent there. */
 class RedirectBlockedException : IOException("redirect to another host blocked")

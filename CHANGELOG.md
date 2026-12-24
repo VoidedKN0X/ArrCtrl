@@ -4,6 +4,24 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.3 (2026-12-24)
+
+Checked before this release was published, with test builds on a Samsung Galaxy S9, a made-up Radarr and made-up failures of the secure key: updating from 1.20.2 with the app lock on keeps the PIN and the API key; secure storage that fails at one start changes nothing (in 1.20.2 the same failure lost the API key for good); with every old key failing the fingerprint opens the lock, a new PIN is chosen, and Radarr is still listed, asks for its API key and gets no calls without it; once the keys worked again, so did Radarr. The fingerprint was a stand-in. Not tried: a real fingerprint, a phone with a separate security chip, the reset with the phone's screen lock, qBittorrent, and the new pages in all languages.
+
+### Fixed
+- **A saved API key or password is never lost because the phone's secure storage failed for a moment.** ArrCtrl wrote back what it couldn't read as empty, at every start and unlock. Now the saved text stays exactly as it is until you type a new key or password for that server.
+- **A server whose saved login can't be opened stays in the list and says so.** Nothing is sent to it until its login opens again or you enter it again. Before, it looked like a refused API key, and a qBittorrent server got sign-ins with an empty password.
+- You can rename such a server without entering its key again. If you change its address to another host, ArrCtrl asks for the key or password, and the old one never goes there.
+- **A damaged list of servers no longer looks like an empty one.** ArrCtrl says that the list can't be read and keeps it as it is; you choose whether to start a new one.
+- **"Wrong PIN" for the right PIN after a phone update.** The PIN is checked with a key in the phone's secure hardware, and after a system update some phones can't use that key any more. ArrCtrl now asks the hardware itself. If the key is lost, the lock screen says so, your fingerprint opens it, and you choose a PIN again. Without a fingerprint, the phone's screen lock lets you reset the lock and keep your servers and settings. If the secure storage only didn't answer, it says that instead of counting a wrong try.
+- After a fingerprint was added on the phone, fingerprint unlock turns itself off once the PIN has opened the app, instead of saying so at every lock. Turn it on again in Settings.
+- With the phone on its side, the PIN digits are next to the dots instead of below the edge of the screen.
+
+### Security
+- New keys for the PIN, API keys and passwords are no longer made in the separate security chip but in the phone's ordinary secure hardware, and a key that still works moves over by itself. This gives up some protection against someone who takes the phone apart, for keys that survive a phone update.
+- What the notification checks remember (names of downloads, for example) is no longer saved unencrypted when its key is lost. It gets a new key and starts afresh.
+- The PIN's key is only replaced after the new copy was read back and opened, and nothing is deleted before that.
+
 ## v1.20.2 (2026-12-23)
 
 Checked on a phone before this release was published: a test build of this version with a made-up Radarr and qBittorrent, not real ones. After the update from 1.20.1 with an app lock, the movies from Radarr were still there. "Forgot PIN?", with the app stopped right after confirming, left none of the app's files behind. Not tried on a phone: confirming the reset with the phone's screen lock, and giving up a real push address at ntfy.
