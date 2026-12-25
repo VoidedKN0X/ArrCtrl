@@ -113,6 +113,7 @@
     <string name="test_unreachable">Impossible de joindre le serveur</string>
     <string name="error_no_answer">Le serveur n\'a pas répondu, on ne sait donc pas si cela a été fait. Regardez d\'abord sur le serveur lui-même.</string>
     <string name="error_web_page">Une page web est arrivée à la place de la réponse du serveur, cela n\'a donc probablement pas été fait. Un proxy demande-t-il une connexion ?</string>
+    <string name="error_sent_on">Le serveur a renvoyé cette modification vers une autre adresse (%1$s), elle n\'a donc pas été effectuée. Vérifiez l\'adresse du serveur dans ArrCtrl.</string>
     <string name="test_http_error">Le serveur a répondu avec une erreur (HTTP %1$d)</string>
     <string name="cert_section">Certificat</string>
     <string name="cert_pinned">Certificat auto-signé approuvé</string>

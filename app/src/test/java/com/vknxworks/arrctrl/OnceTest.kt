@@ -3,6 +3,7 @@ package com.vknxworks.arrctrl
 import com.vknxworks.arrctrl.data.api.Api
 import com.vknxworks.arrctrl.data.api.NoAnswerException
 import com.vknxworks.arrctrl.data.api.QbitApi
+import com.vknxworks.arrctrl.data.api.SentOnException
 import com.vknxworks.arrctrl.data.api.WebPageException
 import com.vknxworks.arrctrl.data.net.Http
 import com.vknxworks.arrctrl.data.server.Server
@@ -78,6 +79,25 @@ class OnceTest {
         for (answer in listOf("fine", "empty", "word")) Api.send(client, Api.delete("$url/$answer"))
     }
 
+    /** A 301, 302 or 303 turns the change into a GET. That it's answered with "200 OK" says nothing about the change. */
+    @Test fun aChangeThatIsSentOnIsNotDone() = runBlocking {
+        val client = http.client(Server(id = "r", type = ServiceType.RADARR, name = "Films", url = url, apiKey = "made-up"))
+        for (code in listOf("301", "302", "303")) {
+            for (change in listOf(Api.postJson("$url/$code", JsonObject(emptyMap())), Request.Builder().url("$url/$code").put("{}".toRequestBody()).build(), Api.delete("$url/$code"))) {
+                taken.clear()
+                val e = runCatching { Api.send(client, change) }.exceptionOrNull()
+                assertEquals("${change.method} $code: $e", "127.0.0.1", (e as? SentOnException)?.host)
+                assertEquals("never sent again", listOf("${change.method} $code"), taken)
+            }
+            // Reading follows it, as before.
+            assertEquals(JsonObject(emptyMap()), Api.json(client, Api.get("$url/$code")))
+        }
+        // Sent on by the next address too, with a 307 this time: the change still doesn't go out again.
+        taken.clear()
+        assertTrue(runCatching { Api.send(client, Api.delete("$url/twice")) }.exceptionOrNull() != null)
+        assertEquals(listOf("DELETE twice"), taken)
+    }
+
     private fun qbit() = QbitApi(http, Server(id = "q", type = ServiceType.QBITTORRENT, name = "Torrents", url = url, apiKey = "made-up"))
 
     @Test fun theSpeedSwitchReadsTheStateInsteadOfSendingAgain() = runBlocking {
@@ -107,12 +127,15 @@ class OnceTest {
             val method = "$head".substringBefore(" ")
             val last = "$head".substringBefore(" HTTP/").substringBefore('?').substringAfterLast("/")
             var first = "HTTP/1.1 200 OK"
+            if (last in setOf("301", "302", "303")) first = "HTTP/1.1 $last Moved\r\nLocation: /fine"
+            if (last == "hop") first = "HTTP/1.1 307 Moved\r\nLocation: /fine"
             if (method != "GET") {
                 taken += "$method $last"
                 when (last) {
                     "moved" -> first = "HTTP/1.1 307 Moved\r\nLocation: /fine"
                     "away" -> first = "HTTP/1.1 302 Found\r\nLocation: /page"
-                    "fine", "page", "empty", "word" -> {}
+                    "twice" -> first = "HTTP/1.1 302 Found\r\nLocation: /hop"
+                    "fine", "page", "empty", "word", "301", "302", "303" -> {}
                     else -> {
                         if (does && last == "toggleSpeedLimitsMode") alt = !alt
                         if (does && last == "increasePrio") place--

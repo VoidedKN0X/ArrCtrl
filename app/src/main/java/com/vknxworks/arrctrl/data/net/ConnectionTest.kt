@@ -1,6 +1,7 @@
 package com.vknxworks.arrctrl.data.net
 
 import com.vknxworks.arrctrl.data.api.NoAnswerException
+import com.vknxworks.arrctrl.data.api.SentOnException
 import com.vknxworks.arrctrl.data.api.WebPageException
 import com.vknxworks.arrctrl.data.api.once
 import com.vknxworks.arrctrl.data.server.Server
@@ -60,6 +61,9 @@ sealed interface TestResult {
 
     /** A change was answered with a web page: something in front of the server answered. */
     data object WebPage : TestResult
+
+    /** A change was sent on to another address ([host]) and not carried out. */
+    data class SentOn(val host: String) : TestResult
     data class Unreachable(val detail: String) : TestResult
     data class HttpError(val code: Int) : TestResult
 }
@@ -195,6 +199,7 @@ object ConnectionTest {
         return when (e) {
             is NoAnswerException -> TestResult.NoAnswer
             is WebPageException -> TestResult.WebPage
+            is SentOnException -> TestResult.SentOn(e.host)
             is UnknownHostException -> TestResult.HostNotFound
             is ConnectException, is NoRouteToHostException -> TestResult.Refused
             is SocketTimeoutException -> TestResult.Timeout

@@ -28,6 +28,12 @@ class NoAnswerException(cause: IOException) : IOException("no answer", cause)
  */
 class WebPageException : Exception("a web page instead of an answer")
 
+/**
+ * The server sent a change on to [host] with a 301, 302 or 303, and OkHttp asked there with a GET: the change itself
+ * went nowhere, whatever that address answers.
+ */
+class SentOnException(val host: String) : Exception("the change was sent on to another address")
+
 private fun isWebPage(r: Response): Boolean =
     r.isSuccessful && (r.body?.contentType()?.subtype?.contains("html") == true || r.peekBody(64).string().trimStart().startsWith("<"))
 
@@ -44,8 +50,13 @@ internal fun <T> OkHttpClient.once(request: Request, read: (Response) -> T): T {
         val once = Once(request.body ?: ByteArray(0).toRequestBody())
         try {
             newCall(next.newBuilder().method(request.method, once).build()).execute().use { r ->
-                val to = if (r.code == 307 || r.code == 308) r.header("Location")?.let { r.request.url.resolve(it) } else null
-                if (to == null || moves == MAX_MOVES) return if (isWebPage(r)) throw WebPageException() else read(r)
+                val asked = r.request.method == request.method
+                val to = if (asked && (r.code == 307 || r.code == 308)) r.header("Location")?.let { r.request.url.resolve(it) } else null
+                if (to == null || moves == MAX_MOVES) {
+                    if (isWebPage(r)) throw WebPageException()
+                    if (!asked) throw SentOnException(r.request.url.host)
+                    return read(r)
+                }
                 next = next.newBuilder().url(to).build()
                 moves++
             }

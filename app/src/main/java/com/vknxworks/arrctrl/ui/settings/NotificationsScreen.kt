@@ -356,7 +356,7 @@ private fun PushRows(s: AppSettings, tick: Int, update: ((AppSettings) -> AppSet
                     runCatching {
                         // The shared connection pool and threads (no server's keys or certificate pin), not a new client each time.
                         val client = context.container.http.base.newBuilder().callTimeout(15, TimeUnit.SECONDS).build()
-                        client.newCall(Request.Builder().url(endpoint).post(context.getString(R.string.notify_push_test_message).toRequestBody("text/plain".toMediaType())).build()).execute().use { it.isSuccessful }
+                        client.newCall(Request.Builder().url(endpoint).post(context.getString(R.string.notify_push_test_message).toRequestBody("text/plain".toMediaType())).build()).execute().use { it.isSuccessful && it.request.method == "POST" }
                     }.getOrDefault(false)
                 }
                 Toast.makeText(context, context.getString(if (ok) R.string.notify_push_test_sent else R.string.notify_push_test_failed), Toast.LENGTH_LONG).show()

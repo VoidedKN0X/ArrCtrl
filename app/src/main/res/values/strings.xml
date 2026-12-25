@@ -148,6 +148,7 @@
     <string name="test_unreachable">Can\'t reach the server</string>
     <string name="error_no_answer">The server gave no answer, so it isn\'t known whether this was done. Look on the server itself first.</string>
     <string name="error_web_page">A web page came back instead of the server\'s answer, so this probably wasn\'t done. Is a proxy asking you to sign in?</string>
+    <string name="error_sent_on">The server sent this change on to another address (%1$s), so it wasn\'t carried out. Check the server address in ArrCtrl.</string>
     <string name="test_http_error">The server answered with an error (HTTP %1$d)</string>
 
     <!-- Certificates -->
