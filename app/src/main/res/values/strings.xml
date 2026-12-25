@@ -1241,4 +1241,13 @@
     <string name="servers_damaged_body">The list of servers saved on this phone is damaged, or was written by a newer version of ArrCtrl. It is still there and nothing was deleted. If you installed an older version, update ArrCtrl first.</string>
     <string name="servers_damaged_action">Start a new list</string>
     <string name="servers_damaged_confirm">You add your servers again. The old list stays saved on this phone, but ArrCtrl won\'t use it any more.</string>
+    <string name="settings_unreadable">Your settings can\'t be read</string>
+    <string name="settings_unreadable_body">The file with your settings is damaged or empty. Nothing was changed. Until it can be read, the standard settings count, with everything that hides or protects something turned on, and changes to settings aren\'t saved.</string>
+    <string name="settings_unreadable_try_again">Try again</string>
+    <string name="settings_unreadable_start_over">Start over</string>
+    <string name="settings_unreadable_still">The settings still can\'t be read.</string>
+    <string name="settings_unreadable_sure">Start over with the standard settings?</string>
+    <string name="settings_unreadable_sure_body">Your own settings have to be made again. Options such as \"Hide in screenshots\" will be off. The damaged file is kept. Your servers are in the same file, so you add them again, with their addresses and logins.</string>
+    <string name="settings_unreadable_back">Back</string>
+    <string name="settings_unreadable_failed">That didn\'t work.</string>
 </resources>

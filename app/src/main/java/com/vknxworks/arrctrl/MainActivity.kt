@@ -13,6 +13,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.core.content.IntentCompat
 import androidx.compose.runtime.LaunchedEffect
 import com.vknxworks.arrctrl.ui.components.ScreenPrivacy
+import com.vknxworks.arrctrl.ui.components.SettingsNotice
 import com.vknxworks.arrctrl.ui.components.shield
 import com.vknxworks.arrctrl.ui.lock.AppLockGate
 import com.vknxworks.arrctrl.ui.lock.lockCovering
@@ -79,7 +80,10 @@ class MainActivity : ComponentActivity() {
             }
             ArrCtrlTheme(settings.theme, settings.dynamicColor) {
                 // Nothing of the app is shown (or kept on screen) while the app lock is locked.
-                AppLockGate { AppRoot() }
+                AppLockGate {
+                    AppRoot()
+                    SettingsNotice(c.settings.safe)
+                }
             }
         }
     }

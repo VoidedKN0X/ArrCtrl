@@ -87,7 +87,7 @@ fun BackupGroup() {
         busy = true
         scope.launch {
             val ok = runCatching {
-                val plain = ConfigBackups.export(c.settings.current(), c.servers.servers.value, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
+                val plain = ConfigBackups.export(c.settings.saved() ?: throw IOException("can't be read"), c.servers.servers.value, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 // Stretching the password takes a moment: off the main thread.
                 val file = withContext(Dispatchers.Default) { BackupCrypto.seal(plain.toByteArray(Charsets.UTF_8), password.toCharArray()) }
                 withContext(Dispatchers.IO) {
@@ -241,7 +241,7 @@ fun BackupGroup() {
                 TextButton(onClick = {
                     preview = null
                     scope.launch {
-                        val ok = runCatching { c.settings.update { ConfigBackups.apply(it, b.settings) } }.isSuccess
+                        val ok = c.settings.update { ConfigBackups.apply(it, b.settings) }
                         if (ok) c.restoreOffers.value = b.servers
                         toast(if (ok) R.string.backup_restored else R.string.backup_restore_failed)
                     }

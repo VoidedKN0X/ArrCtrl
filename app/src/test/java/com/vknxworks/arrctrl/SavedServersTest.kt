@@ -148,6 +148,7 @@ class SavedServersTest {
     @Test
     fun aListThatCannotBeReadIsSaidSo() {
         assertTrue(saved.reading("[{broken").damaged)
+        assertTrue("what ServerStore passes while the whole file can't be read", saved.reading("\u0000").damaged)
         for (empty in listOf(null, "", "[]", text())) assertFalse(saved.reading(empty).damaged)
         assertEquals(setOf("1", "2"), saved.reading(text(seal = true)).sealed)
         assertEquals(emptySet<String>(), saved.reading(text()).sealed)

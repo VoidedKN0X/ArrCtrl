@@ -1122,4 +1122,13 @@
     <string name="servers_damaged_body">De lijst met servers op deze telefoon is beschadigd of komt van een nieuwere versie van ArrCtrl. Ze is er nog en er is niets verwijderd. Heb je een oudere versie geïnstalleerd, werk ArrCtrl dan eerst bij.</string>
     <string name="servers_damaged_action">Nieuwe lijst beginnen</string>
     <string name="servers_damaged_confirm">Je voegt je servers opnieuw toe. De oude lijst blijft op deze telefoon bewaard, maar ArrCtrl gebruikt ze niet meer.</string>
+    <string name="settings_unreadable">Je instellingen kunnen niet gelezen worden</string>
+    <string name="settings_unreadable_body">Het bestand met je instellingen is beschadigd of leeg. Er is niets gewijzigd. Zolang het niet gelezen kan worden, gelden de standaardinstellingen, met alles wat iets verbergt of beschermt ingeschakeld, en worden wijzigingen van instellingen niet bewaard.</string>
+    <string name="settings_unreadable_try_again">Opnieuw proberen</string>
+    <string name="settings_unreadable_start_over">Opnieuw beginnen</string>
+    <string name="settings_unreadable_still">De instellingen kunnen nog steeds niet gelezen worden.</string>
+    <string name="settings_unreadable_sure">Opnieuw beginnen met de standaardinstellingen?</string>
+    <string name="settings_unreadable_sure_body">Je moet je eigen instellingen opnieuw maken. Opties zoals \"Verbergen in screenshots\" staan dan uit. Het beschadigde bestand wordt bewaard. Je servers staan in hetzelfde bestand, dus die voeg je opnieuw toe, met hun adressen en aanmeldgegevens.</string>
+    <string name="settings_unreadable_back">Terug</string>
+    <string name="settings_unreadable_failed">Dat is niet gelukt.</string>
 </resources>

@@ -395,21 +395,27 @@ private fun DamagedServersScreen() {
     val c = LocalContext.current.container
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     var asking by remember { androidx.compose.runtime.mutableStateOf(false) }
+    // The whole file: the settings are in it too, and "Start over" is about both.
+    val safe = c.settings.safe
+    val unread by safe.unreadable.collectAsStateWithLifecycle()
     com.vknxworks.arrctrl.ui.components.MessageView(
         Icons.Outlined.ErrorOutline,
         stringResource(R.string.servers_damaged_title),
         stringResource(R.string.servers_damaged_body),
         Modifier.statusBarsPadding(),
-        actionLabel = stringResource(R.string.servers_damaged_action),
+        actionLabel = stringResource(if (unread) R.string.settings_unreadable_try_again else R.string.servers_damaged_action),
         onAction = { asking = true },
     )
-    if (asking) {
+    if (asking && unread) {
+        LaunchedEffect(Unit) { if (safe.tryAgain()) asking = false }
+        com.vknxworks.arrctrl.ui.components.SettingsNotice({ asking = false }, safe::tryAgain) { safe.startOver() }
+    } else if (asking) {
         androidx.compose.material3.AlertDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(R.string.servers_damaged_action)) },
             text = { Text(stringResource(R.string.servers_damaged_confirm)) },
             confirmButton = {
-                androidx.compose.material3.TextButton(onClick = { asking = false; scope.launch { c.servers.setAside() } }) { Text(stringResource(R.string.servers_damaged_action)) }
+                androidx.compose.material3.TextButton(onClick = { asking = false; scope.launch { runCatching { c.servers.setAside() } } }) { Text(stringResource(R.string.servers_damaged_action)) }
             },
             dismissButton = { androidx.compose.material3.TextButton(onClick = { asking = false }) { Text(stringResource(R.string.cancel)) } },
         )

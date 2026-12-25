@@ -5,7 +5,6 @@ import androidx.annotation.StringRes
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.core.stringSetPreferencesKey
@@ -18,8 +17,10 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
+import java.io.File
+import java.io.IOException
 
-val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "arrctrl")
+private val Context.appDataStore: DataStore<Preferences> by preferencesDataStore(name = "arrctrl")
 
 enum class ThemeChoice(@StringRes val label: Int) {
     SYSTEM(R.string.theme_system),
@@ -114,27 +115,37 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         val legacyHide = booleanPreferencesKey("hide_content")
     }
 
+    /**
+     * The file with the settings and the servers ([com.vknxworks.arrctrl.data.server.ServerStore]). While it can't be read:
+     * hidden in screenshots and recent apps, and no notifications, background checks or push.
+     */
+    val safe = SafePrefs(context.appDataStore, File(context.filesDir, "datastore/arrctrl.preferences_pb")) {
+        it[K.hideScreenshots] = true
+        it[K.hideRecents] = true
+    }
+
     init {
         // ArrCtrl 1.0.4 removed the optional anonymous stats. Delete the two settings they used (their
         // keys start with "usage_"), so nothing from them stays on the phone after the update.
         scope.launch {
             runCatching {
-                context.appDataStore.edit { p ->
+                // Only when they are there: a change that is refused would ask about the settings again.
+                if (safe.data.first().asMap().keys.any { it.name.startsWith("usage_") }) safe.edit { p ->
                     p.asMap().keys.filter { it.name.startsWith("usage_") }.forEach { p.remove(booleanPreferencesKey(it.name)) }
                 }
             }
         }
     }
 
-    val settings: StateFlow<AppSettings> = context.appDataStore.data
+    val settings: StateFlow<AppSettings> = safe.dataOrCautious
         .map { it.toSettings() }
-        .stateIn(scope, SharingStarted.Eagerly, AppSettings())
+        .stateIn(scope, SharingStarted.Eagerly, safe.cautious.toSettings())
 
     /**
-     * True once [settings] holds the saved settings instead of the placeholder defaults. Until then the window
+     * True once [settings] holds the saved settings, or the careful ones when those can't be read. Until then the window
      * stays hidden from screenshots and Recents, so "Hide in…" can't lapse for a moment at start-up.
      */
-    val loaded: StateFlow<Boolean> = context.appDataStore.data
+    val loaded: StateFlow<Boolean> = safe.dataOrCautious
         .map { true }
         .stateIn(scope, SharingStarted.Eagerly, false)
 
@@ -164,14 +175,25 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
         hideRecents = this[K.hideRecents] ?: this[K.legacyHide] ?: false,
     )
 
-    /** Every stored change, without the placeholder value [settings] starts with. */
-    val changes: kotlinx.coroutines.flow.Flow<AppSettings> = context.appDataStore.data.map { it.toSettings() }
+    /** Every stored change, without the value [settings] starts with. It waits while they can't be read: nothing is switched off for that. */
+    val changes: kotlinx.coroutines.flow.Flow<AppSettings> = safe.data.map { it.toSettings() }
 
-    /** Reads the stored settings directly; for background work, where [settings] may not have loaded yet. */
-    suspend fun current(): AppSettings = context.appDataStore.data.first().toSettings()
+    /** Reads the stored settings directly; for background work, where [settings] may not have loaded yet. Unreadable: the careful ones. */
+    suspend fun current(): AppSettings = safe.dataOrCautious.first().toSettings()
 
-    suspend fun update(transform: (AppSettings) -> AppSettings) {
-        context.appDataStore.edit { p ->
+    /** The saved settings, or null while they can't be read. */
+    suspend fun saved(): AppSettings? = safe.dataOrCautious.first().takeIf { it !== safe.cautious }?.toSettings()
+
+    /** Saves a change. False when that isn't possible: the settings stay as they were. */
+    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean = try {
+        write(transform)
+        true
+    } catch (e: IOException) {
+        false
+    }
+
+    private suspend fun write(transform: (AppSettings) -> AppSettings) {
+        safe.edit { p ->
             val s = transform(p.toSettings())
             p[K.theme] = s.theme.name
             p[K.dynamic] = s.dynamicColor

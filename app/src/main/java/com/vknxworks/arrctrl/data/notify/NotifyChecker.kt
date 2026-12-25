@@ -52,7 +52,7 @@ class NotifyChecker(private val c: AppContainer) {
         val all = c.servers.current()
         // Forget servers that were removed.
         val ids = all.map { it.id }.toSet()
-        store.retain(ids)
+        if (!c.servers.damaged.value) store.retain(ids)
 
         val servers = all.filter { it.id !in settings.notifyMuted }
         val health = checkHealth(c, servers.filter { it.type != ServiceType.QBITTORRENT }).associateBy { it.server.id }

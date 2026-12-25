@@ -1,10 +1,8 @@
 package com.vknxworks.arrctrl.data.server
 
-import android.content.Context
-import androidx.datastore.preferences.core.edit
 import androidx.datastore.preferences.core.stringPreferencesKey
 import com.vknxworks.arrctrl.data.lock.LockVault
-import com.vknxworks.arrctrl.data.settings.appDataStore
+import com.vknxworks.arrctrl.data.settings.SafePrefs
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -25,7 +23,7 @@ import kotlinx.coroutines.withContext
  * and passwords read as empty: they can only be decrypted again after unlocking. A server whose saved
  * login can't be opened at all is still listed, with [Server.loginLost].
  */
-class ServerStore(private val context: Context, scope: CoroutineScope, private val vault: LockVault) {
+class ServerStore(private val safe: SafePrefs, scope: CoroutineScope, private val vault: LockVault) {
     private val key = stringPreferencesKey("servers_v1")
     private val saved = SavedServers(
         KeystoreCrypto,
@@ -61,7 +59,8 @@ class ServerStore(private val context: Context, scope: CoroutineScope, private v
     init {
         scope.launch {
             try {
-                context.appDataStore.data.map { it[key] }.distinctUntilChanged().collect { raw ->
+                // While the file can't be read there is a list, damaged like one whose text is no list.
+                safe.dataOrCautious.map { (if (it === safe.cautious) UNREAD else it[key]) }.distinctUntilChanged().collect { raw ->
                     lastRaw = raw
                     refresh()
                     _loaded.value = true
@@ -109,7 +108,7 @@ class ServerStore(private val context: Context, scope: CoroutineScope, private v
 
     /** Puts a list that can't be read aside, still as it is, so that servers can be added again. */
     suspend fun setAside() {
-        context.appDataStore.edit { p ->
+        safe.edit { p ->
             val raw = p[key] ?: return@edit
             if (!saved.reading(raw).damaged) return@edit
             p[stringPreferencesKey("servers_v1_unreadable_" + System.currentTimeMillis())] = raw
@@ -118,10 +117,10 @@ class ServerStore(private val context: Context, scope: CoroutineScope, private v
     }
 
     /** Whether any saved secret is sealed with the app lock, so it can't be read while locked. */
-    suspend fun anySealed(): Boolean = withContext(Dispatchers.IO) { saved.anySealed(context.appDataStore.data.first()[key]) }
+    suspend fun anySealed(): Boolean = withContext(Dispatchers.IO) { saved.anySealed(safe.dataOrCautious.first()[key]) }
 
     /** Whether the secure storage doesn't answer for a saved secret right now, though it may later. */
-    suspend fun anyBusy(): Boolean = withContext(Dispatchers.IO) { saved.anyBusy(context.appDataStore.data.first()[key]) }
+    suspend fun anyBusy(): Boolean = withContext(Dispatchers.IO) { saved.anyBusy(safe.dataOrCautious.first()[key]) }
 
     /**
      * Seals or unseals every saved secret to match [sealPolicy], and moves it to the newest Keystore key. Only while
@@ -131,14 +130,14 @@ class ServerStore(private val context: Context, scope: CoroutineScope, private v
 
     /** Removes every server and its secrets ("Forgot PIN?"). */
     suspend fun removeAll() {
-        context.appDataStore.edit { it.remove(key) }
+        safe.edit { it.remove(key) }
         lastRaw = null
         _servers.value = emptyList()
         _loaded.value = true
     }
 
     /** Reads the stored list directly; for background work, where [servers] may not have loaded yet. */
-    suspend fun current(): List<Server> = withContext(Dispatchers.IO) { saved.read(context.appDataStore.data.first()[key]) }
+    suspend fun current(): List<Server> = withContext(Dispatchers.IO) { saved.read(safe.dataOrCautious.first()[key]) }
 
     fun byId(id: String): Server? = servers.value.firstOrNull { it.id == id }
     fun ofType(type: ServiceType): List<Server> = servers.value.filter { it.type == type }
@@ -167,7 +166,7 @@ class ServerStore(private val context: Context, scope: CoroutineScope, private v
 
     private suspend fun edit(transform: (List<Server>) -> List<Server>) {
         val seal = sealPolicy()
-        context.appDataStore.edit { p ->
+        safe.edit { p ->
             val before = p[key]
             val after = saved.edit(before, seal, transform)
             if (before != null || after != "[]") p[key] = after
@@ -175,6 +174,8 @@ class ServerStore(private val context: Context, scope: CoroutineScope, private v
     }
 
     private companion object {
+        /** No JSON, so [SavedServers] takes it for a damaged list. Never saved. */
+        const val UNREAD = "\u0000"
         val RETRY_MS = longArrayOf(2_000, 10_000, 60_000)
     }
 }

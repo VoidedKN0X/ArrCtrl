@@ -13,6 +13,9 @@ Not checked on a phone yet.
 - **No answer is no longer shown as "Can't reach the server".** When a change went out and no answer came, ArrCtrl says that it isn't known whether it was done, and to look on the server first.
 - **A web page is no longer taken for "done".** When a proxy in front of a server answered a change with its sign-in page, ArrCtrl showed it as done, and a deleted item left the list. Now it says that a web page came back.
 - **Alternative speed limits and queue moves in qBittorrent.** A second "switch" undoes the first, and a second "up" moves a torrent too far. After a lost answer ArrCtrl now reads the state or the place in the queue instead. The switch also looks at the state just before it changes it.
+- **A damaged file can no longer turn the app lock off.** Android reads such a file as empty, and ArrCtrl then took it for "no PIN was ever set". The lock now has a second copy. If neither can be read, ArrCtrl stays locked and offers the reset with the phone's own screen lock.
+- **Settings and servers that can't be read are no longer taken for the standard ones.** They are in one file. ArrCtrl says that it can't be read, keeps it, and lets you try again or start over. Until then "Hide in screenshots" and "Hide in recent apps" count as on, and notifications and background checks pause.
+- A setting that can't be saved, for example because the phone is full, no longer closes the app.
 - When saving a file fails, the last one that was saved stays.
 
 ## v1.20.3 (2026-12-24)

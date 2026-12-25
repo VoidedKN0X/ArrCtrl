@@ -1124,4 +1124,13 @@
     <string name="servers_damaged_body">La liste des serveurs enregistrée sur ce téléphone est endommagée ou a été écrite par une version plus récente d\'ArrCtrl. Elle est toujours là et rien n\'a été supprimé. Si vous avez installé une version plus ancienne, mettez d\'abord ArrCtrl à jour.</string>
     <string name="servers_damaged_action">Commencer une nouvelle liste</string>
     <string name="servers_damaged_confirm">Vous ajoutez vos serveurs à nouveau. L\'ancienne liste reste enregistrée sur ce téléphone, mais ArrCtrl ne l\'utilise plus.</string>
+    <string name="settings_unreadable">Vos réglages ne peuvent pas être lus</string>
+    <string name="settings_unreadable_body">Le fichier de vos réglages est endommagé ou vide. Rien n\'a été modifié. Tant qu\'il ne peut pas être lu, les réglages par défaut s\'appliquent, avec tout ce qui masque ou protège activé, et les changements de réglages ne sont pas enregistrés.</string>
+    <string name="settings_unreadable_try_again">Réessayer</string>
+    <string name="settings_unreadable_start_over">Recommencer</string>
+    <string name="settings_unreadable_still">Les réglages ne peuvent toujours pas être lus.</string>
+    <string name="settings_unreadable_sure">Recommencer avec les réglages par défaut ?</string>
+    <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé. Vos serveurs sont dans le même fichier : vous les ajoutez de nouveau, avec leurs adresses et identifiants.</string>
+    <string name="settings_unreadable_back">Retour</string>
+    <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
 </resources>

@@ -47,7 +47,7 @@ class AppContainer(val context: Context) {
     /** The app lock's PIN, fingerprint key and the key that seals API keys and passwords while locked. */
     val vault = LockVault(context, "arrctrl")
 
-    val servers = ServerStore(context, appScope, vault).apply {
+    val servers = ServerStore(settings.safe, appScope, vault).apply {
         // Background checks and push sign in while the app is locked, so with notifications on the
         // secrets stay encrypted with the Keystore only (as without the app lock).
         sealPolicy = { vault.enabled && settings.current().let { !it.notifyEnabled && !it.pushEnabled } }
