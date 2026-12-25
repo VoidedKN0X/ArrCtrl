@@ -3,6 +3,7 @@ package com.vknxworks.arrctrl
 import com.vknxworks.arrctrl.data.api.Api
 import com.vknxworks.arrctrl.data.api.NoAnswerException
 import com.vknxworks.arrctrl.data.api.QbitApi
+import com.vknxworks.arrctrl.data.api.WebPageException
 import com.vknxworks.arrctrl.data.net.Http
 import com.vknxworks.arrctrl.data.server.Server
 import com.vknxworks.arrctrl.data.server.ServiceType
@@ -69,6 +70,14 @@ class OnceTest {
         assertEquals(listOf("POST moved", "POST fine"), taken)
     }
 
+    @Test fun aWebPageIsNotAnAnswerToAChange() = runBlocking {
+        val client = http.client(Server(id = "r", type = ServiceType.RADARR, name = "Films", url = url, apiKey = "made-up"))
+        assertTrue(runCatching { Api.send(client, Api.delete("$url/page")) }.exceptionOrNull() is WebPageException)
+        // A sign-in page behind a redirect: the library fetches it with a GET, so the delete is gone.
+        assertTrue(runCatching { Api.send(client, Api.delete("$url/away")) }.exceptionOrNull() is WebPageException)
+        for (answer in listOf("fine", "empty", "word")) Api.send(client, Api.delete("$url/$answer"))
+    }
+
     private fun qbit() = QbitApi(http, Server(id = "q", type = ServiceType.QBITTORRENT, name = "Torrents", url = url, apiKey = "made-up"))
 
     @Test fun theSpeedSwitchReadsTheStateInsteadOfSendingAgain() = runBlocking {
@@ -102,7 +111,8 @@ class OnceTest {
                 taken += "$method $last"
                 when (last) {
                     "moved" -> first = "HTTP/1.1 307 Moved\r\nLocation: /fine"
-                    "fine" -> {}
+                    "away" -> first = "HTTP/1.1 302 Found\r\nLocation: /page"
+                    "fine", "page", "empty", "word" -> {}
                     else -> {
                         if (does && last == "toggleSpeedLimitsMode") alt = !alt
                         if (does && last == "increasePrio") place--
@@ -113,6 +123,9 @@ class OnceTest {
             val body = when (last) {
                 "speedLimitsMode" -> if (alt) "1" else "0"
                 "info" -> """[{"hash":"abc","priority":$place}]"""
+                "page" -> "<!DOCTYPE html><html>Sign in</html>"
+                "empty" -> ""
+                "word" -> "Ok."
                 else -> "{}"
             }
             s.getOutputStream().apply { write("$first\r\nContent-Length: ${body.length}\r\n\r\n$body".toByteArray()); flush() }

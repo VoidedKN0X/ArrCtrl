@@ -23,6 +23,15 @@ class ApiException(val code: Int, message: String) : Exception(message)
 class NoAnswerException(cause: IOException) : IOException("no answer", cause)
 
 /**
+ * A change was answered with a web page, such as the sign-in page of a proxy in front of the server: the server itself
+ * most likely never got it. None of these servers answers a change with a page.
+ */
+class WebPageException : Exception("a web page instead of an answer")
+
+private fun isWebPage(r: Response): Boolean =
+    r.isSuccessful && (r.body?.contentType()?.subtype?.contains("html") == true || r.peekBody(64).string().trimStart().startsWith("<"))
+
+/**
  * Sends [request] and reads its answer. Everything but a GET goes out once ([Once]); when no answer comes after
  * that, [NoAnswerException] says that it isn't known whether it was done. A server that answers that it moved
  * (307 or 308, e.g. from http to https) did nothing yet, so the change goes to the new address, once as well.
@@ -36,7 +45,7 @@ internal fun <T> OkHttpClient.once(request: Request, read: (Response) -> T): T {
         try {
             newCall(next.newBuilder().method(request.method, once).build()).execute().use { r ->
                 val to = if (r.code == 307 || r.code == 308) r.header("Location")?.let { r.request.url.resolve(it) } else null
-                if (to == null || moves == MAX_MOVES) return read(r)
+                if (to == null || moves == MAX_MOVES) return if (isWebPage(r)) throw WebPageException() else read(r)
                 next = next.newBuilder().url(to).build()
                 moves++
             }

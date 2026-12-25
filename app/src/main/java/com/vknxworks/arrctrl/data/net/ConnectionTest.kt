@@ -1,6 +1,7 @@
 package com.vknxworks.arrctrl.data.net
 
 import com.vknxworks.arrctrl.data.api.NoAnswerException
+import com.vknxworks.arrctrl.data.api.WebPageException
 import com.vknxworks.arrctrl.data.api.once
 import com.vknxworks.arrctrl.data.server.Server
 import com.vknxworks.arrctrl.data.server.ServiceType
@@ -56,6 +57,9 @@ sealed interface TestResult {
 
     /** A change went out and no answer came: it may have been carried out. */
     data object NoAnswer : TestResult
+
+    /** A change was answered with a web page: something in front of the server answered. */
+    data object WebPage : TestResult
     data class Unreachable(val detail: String) : TestResult
     data class HttpError(val code: Int) : TestResult
 }
@@ -172,7 +176,11 @@ object ConnectionTest {
 
     /** A sign-in changes nothing: without an answer the server is simply not reachable. */
     private fun <T> signIn(client: OkHttpClient, request: Request, read: (Response) -> T): T =
-        try { client.once(request, read) } catch (e: NoAnswerException) { throw e.cause ?: e }
+        try {
+            client.once(request, read)
+        } catch (e: NoAnswerException) {
+            throw e.cause ?: e
+        }
 
     private fun obj(r: Response): JsonObject? {
         val text = r.body?.string() ?: return null
@@ -186,6 +194,7 @@ object ConnectionTest {
         if (isCertError(e)) return TestResult.Untrusted(changed = causes(e).any { it is PinMismatchException })
         return when (e) {
             is NoAnswerException -> TestResult.NoAnswer
+            is WebPageException -> TestResult.WebPage
             is UnknownHostException -> TestResult.HostNotFound
             is ConnectException, is NoRouteToHostException -> TestResult.Refused
             is SocketTimeoutException -> TestResult.Timeout

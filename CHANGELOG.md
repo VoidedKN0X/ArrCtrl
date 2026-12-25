@@ -11,6 +11,7 @@ Not checked on a phone yet.
 ### Fixed
 - **A change is sent once.** When a server had taken a request and the connection broke before its answer, ArrCtrl's network library sent the request again by itself, so a search, a grab or another command could be started several times. Now every change goes out once.
 - **No answer is no longer shown as "Can't reach the server".** When a change went out and no answer came, ArrCtrl says that it isn't known whether it was done, and to look on the server first.
+- **A web page is no longer taken for "done".** When a proxy in front of a server answered a change with its sign-in page, ArrCtrl showed it as done, and a deleted item left the list. Now it says that a web page came back.
 - **Alternative speed limits and queue moves in qBittorrent.** A second "switch" undoes the first, and a second "up" moves a torrent too far. After a lost answer ArrCtrl now reads the state or the place in the queue instead. The switch also looks at the state just before it changes it.
 - When saving a file fails, the last one that was saved stays.
 
