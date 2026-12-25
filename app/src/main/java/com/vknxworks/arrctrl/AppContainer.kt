@@ -30,6 +30,7 @@ import kotlinx.coroutines.withContext
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -95,10 +96,15 @@ class AppContainer(val context: Context) {
         servers.sealPolicy = { false }
         try {
             servers.applySealing()
+            vault.disable()
+        } catch (e: Exception) {
+            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
+            servers.sealPolicy = sealed
+            withContext(NonCancellable) { runCatching { servers.applySealing() } }
+            throw e
         } finally {
             servers.sealPolicy = sealed
         }
-        vault.disable()
     }
 
     /**
