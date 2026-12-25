@@ -47,7 +47,7 @@ class AppContainer(val context: Context) {
     /** The app lock's PIN, fingerprint key and the key that seals API keys and passwords while locked. */
     val vault = LockVault(context, "arrctrl")
 
-    val servers = ServerStore(settings.safe, appScope, vault).apply {
+    val servers = ServerStore(settings.safe, appScope, vault, settings::dropAsides).apply {
         // Background checks and push sign in while the app is locked, so with notifications on the
         // secrets stay encrypted with the Keystore only (as without the app lock).
         sealPolicy = { vault.enabled && settings.current().let { !it.notifyEnabled && !it.pushEnabled } }
@@ -118,7 +118,8 @@ class AppContainer(val context: Context) {
 
     private suspend fun runReset() {
         // The push address stops working before it's forgotten here.
-        vault.startReset(LockReset.ERASE)
+        // Can't be written down (a full phone): nothing is touched, and the lock stays on.
+        if (runCatching { vault.startReset(LockReset.ERASE) }.isFailure) return LockReset.tellFailed(context)
         runCatching { com.vknxworks.arrctrl.data.notify.UnifiedPush.unregister(context) }
         val ok = LockReset.run(vault, LockReset.ERASE, eraseAll = { LockReset.eraseApp(context) }) { error("ArrCtrl erases everything") }
         if (!ok) LockReset.tellFailed(context)

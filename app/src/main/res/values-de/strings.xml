@@ -67,6 +67,8 @@
     <string name="remove_server">Server entfernen</string>
     <string name="remove_server_title">%1$s entfernen?</string>
     <string name="remove_server_body">Adresse und Schlüssel werden von diesem Smartphone gelöscht. Auf dem Server ändert sich nichts.</string>
+    <string name="remove_not_saved">%1$s konnte nicht entfernt werden: Dieses Telefon konnte das nicht speichern. Es wurde nichts geändert. Prüfe, ob der Speicher voll ist.</string>
+    <string name="remove_aside_left">%1$s wurde entfernt. Eine beschädigte Datei, die frühere Anmeldungen enthalten kann, konnte nicht gelöscht werden. Sie ist noch auf diesem Telefon, die Anmeldungen darin sind verschlüsselt.</string>
     <string name="status_checking">Wird geprüft…</string>
     <string name="status_connected">Verbunden</string>
     <string name="status_problem">Problem</string>

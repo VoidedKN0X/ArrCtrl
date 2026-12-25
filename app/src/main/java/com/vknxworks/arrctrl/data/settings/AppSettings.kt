@@ -181,6 +181,9 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     /** Reads the stored settings directly; for background work, where [settings] may not have loaded yet. Unreadable: the careful ones. */
     suspend fun current(): AppSettings = safe.dataOrCautious.first().toSettings()
 
+    /** Deletes the settings files that were set aside: the servers are in them too. False when one is left. */
+    fun dropAsides(): Boolean = File(context.filesDir, "datastore").listFiles().orEmpty().filter { ".unreadable-" in it.name }.filterNot { it.delete() }.isEmpty()
+
     /** The saved settings, or null while they can't be read. */
     suspend fun saved(): AppSettings? = safe.dataOrCautious.first().takeIf { it !== safe.cautious }?.toSettings()
 

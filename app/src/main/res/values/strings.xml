@@ -97,6 +97,8 @@
     <string name="remove_server">Remove server</string>
     <string name="remove_server_title">Remove %1$s?</string>
     <string name="remove_server_body">Its address and key are deleted from this phone. Nothing changes on the server.</string>
+    <string name="remove_not_saved">%1$s couldn\'t be removed: this phone couldn\'t save that. Nothing was changed. Check whether the storage is full.</string>
+    <string name="remove_aside_left">%1$s was removed. A damaged file that may hold earlier logins couldn\'t be deleted. It\'s still on this phone, with the logins encrypted.</string>
     <string name="status_checking">Checking…</string>
     <string name="status_connected">Connected</string>
     <string name="status_problem">Problem</string>

@@ -478,14 +478,17 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
                     confirmDelete = false
                     scope.launch {
                         try {
+                            val all = c.servers.remove(existing.id)
                             c.http.forget(existing)
-                            c.servers.remove(existing.id)
                             com.vknxworks.arrctrl.data.settings.RecentPaths.prune(context, c.servers.current().map { it.id }.toSet())
                             // Posters and fanart from that server shouldn't stay on the phone.
                             runCatching { clearImageCaches(context) }
+                            if (!all) android.widget.Toast.makeText(context, context.getString(R.string.remove_aside_left, existing.name), android.widget.Toast.LENGTH_LONG).show()
                             onDone()
                         } catch (e: kotlinx.coroutines.CancellationException) {
                             throw e
+                        } catch (e: java.io.IOException) {
+                            android.widget.Toast.makeText(context, context.getString(R.string.remove_not_saved, existing.name), android.widget.Toast.LENGTH_LONG).show()
                         } catch (e: Throwable) {
                             android.widget.Toast.makeText(context, failureText(context, e), android.widget.Toast.LENGTH_LONG).show()
                         }

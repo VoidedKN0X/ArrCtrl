@@ -23,7 +23,7 @@ import kotlinx.coroutines.withContext
  * and passwords read as empty: they can only be decrypted again after unlocking. A server whose saved
  * login can't be opened at all is still listed, with [Server.loginLost].
  */
-class ServerStore(private val safe: SafePrefs, scope: CoroutineScope, private val vault: LockVault) {
+class ServerStore(private val safe: SafePrefs, scope: CoroutineScope, private val vault: LockVault, private val dropFiles: () -> Boolean) {
     private val key = stringPreferencesKey("servers_v1")
     private val saved = SavedServers(
         KeystoreCrypto,
@@ -148,7 +148,19 @@ class ServerStore(private val safe: SafePrefs, scope: CoroutineScope, private va
         if (i >= 0) list.toMutableList().also { it[i] = server } else list + server
     }
 
-    suspend fun remove(id: String) = edit { list -> list.filterNot { it.id == id } }
+    /**
+     * Throws when that can't be saved; the server is still there then. With the last one everything that was set aside goes
+     * too ([dropFiles]: whole settings files), because its key may be in there. False when some of that is left.
+     */
+    suspend fun remove(id: String): Boolean {
+        var last = false
+        edit { list -> list.filterNot { it.id == id }.also { last = it.isEmpty() } }
+        if (!last) return true
+        val entries = runCatching {
+            safe.edit { p -> p.asMap().keys.filter { it.name.startsWith("servers_v1_unreadable_") }.forEach { p.remove(it) } }
+        }.isSuccess
+        return withContext(Dispatchers.IO) { dropFiles() } && entries
+    }
 
     /**
      * Adds imported servers. One that points at the same service and address as an existing
