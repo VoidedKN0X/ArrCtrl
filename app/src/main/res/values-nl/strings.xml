@@ -111,9 +111,9 @@
     <string name="test_refused">Verbinding geweigerd. Draait de dienst op die poort?</string>
     <string name="test_timeout">De server antwoordde niet op tijd</string>
     <string name="test_unreachable">De server is niet bereikbaar</string>
-    <string name="error_no_answer">De server gaf geen antwoord, dus het is niet bekend of dit gedaan is. Kijk eerst op de server zelf.</string>
-    <string name="error_web_page">Er kwam een webpagina terug in plaats van het antwoord van de server, dus dit is waarschijnlijk niet gedaan. Vraagt een proxy om in te loggen?</string>
-    <string name="error_sent_on">De server stuurde deze wijziging door naar een ander adres (%1$s), dus ze is niet uitgevoerd. Controleer het serveradres in ArrCtrl.</string>
+    <string name="error_no_answer">Het is niet bekend of dit gedaan is: de server gaf geen antwoord. Kijk eerst op de server zelf.</string>
+    <string name="error_web_page">Dit is waarschijnlijk niet gedaan: er kwam een webpagina terug in plaats van het antwoord van de server. Vraagt een proxy om in te loggen?</string>
+    <string name="error_sent_on">Dit is niet uitgevoerd: de server stuurde het door naar een ander adres (%1$s). Controleer het serveradres in ArrCtrl.</string>
     <string name="test_http_error">De server antwoordde met een fout (HTTP %1$d)</string>
     <string name="cert_section">Certificaat</string>
     <string name="cert_pinned">Vertrouwd zelfondertekend certificaat</string>

@@ -146,9 +146,9 @@
     <string name="test_refused">Connection refused. Is the service running on that port?</string>
     <string name="test_timeout">The server didn\'t answer in time</string>
     <string name="test_unreachable">Can\'t reach the server</string>
-    <string name="error_no_answer">The server gave no answer, so it isn\'t known whether this was done. Look on the server itself first.</string>
-    <string name="error_web_page">A web page came back instead of the server\'s answer, so this probably wasn\'t done. Is a proxy asking you to sign in?</string>
-    <string name="error_sent_on">The server sent this change on to another address (%1$s), so it wasn\'t carried out. Check the server address in ArrCtrl.</string>
+    <string name="error_no_answer">It isn\'t known whether this was done: the server gave no answer. Look on the server itself first.</string>
+    <string name="error_web_page">This probably wasn\'t done: a web page came back instead of the server\'s answer. Is a proxy asking you to sign in?</string>
+    <string name="error_sent_on">This wasn\'t carried out: the server sent it on to another address (%1$s). Check the server address in ArrCtrl.</string>
     <string name="test_http_error">The server answered with an error (HTTP %1$d)</string>
 
     <!-- Certificates -->

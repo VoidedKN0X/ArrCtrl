@@ -111,9 +111,9 @@
     <string name="test_refused">Verbindung abgelehnt. Läuft der Dienst auf diesem Port?</string>
     <string name="test_timeout">Der Server hat nicht rechtzeitig geantwortet</string>
     <string name="test_unreachable">Server nicht erreichbar</string>
-    <string name="error_no_answer">Der Server hat nicht geantwortet. Ob das ausgeführt wurde, ist nicht bekannt. Sieh zuerst auf dem Server selbst nach.</string>
-    <string name="error_web_page">Statt der Antwort des Servers kam eine Webseite zurück, das wurde also wahrscheinlich nicht ausgeführt. Verlangt ein Proxy eine Anmeldung?</string>
-    <string name="error_sent_on">Der Server hat diese Änderung an eine andere Adresse weitergeleitet (%1$s), sie wurde also nicht ausgeführt. Prüfe die Serveradresse in ArrCtrl.</string>
+    <string name="error_no_answer">Ob das ausgeführt wurde, ist nicht bekannt: Der Server hat nicht geantwortet. Sieh zuerst auf dem Server selbst nach.</string>
+    <string name="error_web_page">Das wurde wahrscheinlich nicht ausgeführt: Statt der Antwort des Servers kam eine Webseite zurück. Verlangt ein Proxy eine Anmeldung?</string>
+    <string name="error_sent_on">Das wurde nicht ausgeführt: Der Server hat es an eine andere Adresse weitergeleitet (%1$s). Prüfe die Serveradresse in ArrCtrl.</string>
     <string name="test_http_error">Der Server hat mit einem Fehler geantwortet (HTTP %1$d)</string>
     <string name="cert_section">Zertifikat</string>
     <string name="cert_pinned">Vertrautes selbstsigniertes Zertifikat</string>
