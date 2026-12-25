@@ -49,10 +49,11 @@ class NotifyChecker(private val c: AppContainer) {
         val settings = c.settings.current()
         prefs.edit().putLong(KEY_LAST_CHECK, System.currentTimeMillis()).apply()
         if (!settings.notifyEnabled) return emptyList()
-        val all = c.servers.current()
+        val read = c.servers.readNow()
+        val all = read.servers
         // Forget servers that were removed.
         val ids = all.map { it.id }.toSet()
-        if (!c.servers.damaged.value) store.retain(ids)
+        if (!read.damaged) store.retain(ids)
 
         val servers = all.filter { it.id !in settings.notifyMuted }
         val health = checkHealth(c, servers.filter { it.type != ServiceType.QBITTORRENT }).associateBy { it.server.id }

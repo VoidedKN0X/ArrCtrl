@@ -86,6 +86,9 @@ data class AppSettings(
 /** Events notified out of the box; see NotifyEvent. */
 val DEFAULT_NOTIFY_EVENTS = setOf("IMPORTED", "FAILED", "ATTENTION", "HEALTH", "DISK")
 
+/** Deletes the files in [dir] that [SafePrefs] set aside. False when one is left. */
+internal fun dropAsides(dir: File): Boolean = dir.listFiles().orEmpty().filter { ".unreadable-" in it.name }.filterNot { it.delete() }.isEmpty()
+
 class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     private object K {
         val theme = stringPreferencesKey("theme")
@@ -182,7 +185,7 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     suspend fun current(): AppSettings = safe.dataOrCautious.first().toSettings()
 
     /** Deletes the settings files that were set aside: the servers are in them too. False when one is left. */
-    fun dropAsides(): Boolean = File(context.filesDir, "datastore").listFiles().orEmpty().filter { ".unreadable-" in it.name }.filterNot { it.delete() }.isEmpty()
+    fun dropAsides(): Boolean = dropAsides(File(context.filesDir, "datastore"))
 
     /** The saved settings, or null while they can't be read. */
     suspend fun saved(): AppSettings? = safe.dataOrCautious.first().takeIf { it !== safe.cautious }?.toSettings()

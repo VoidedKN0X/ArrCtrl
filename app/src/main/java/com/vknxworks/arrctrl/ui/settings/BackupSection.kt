@@ -87,7 +87,9 @@ fun BackupGroup() {
         busy = true
         scope.launch {
             val ok = runCatching {
-                val plain = ConfigBackups.export(c.settings.saved() ?: throw IOException("can't be read"), c.servers.servers.value, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
+                val list = c.servers.readNow()
+                if (list.damaged) throw IOException("can't be read")
+                val plain = ConfigBackups.export(c.settings.saved() ?: throw IOException("can't be read"), list.servers, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 // Stretching the password takes a moment: off the main thread.
                 val file = withContext(Dispatchers.Default) { BackupCrypto.seal(plain.toByteArray(Charsets.UTF_8), password.toCharArray()) }
                 withContext(Dispatchers.IO) {
@@ -135,7 +137,16 @@ fun BackupGroup() {
             stringResource(R.string.backup_save_sub),
             Icons.Outlined.FileDownload,
             enabled = !busy,
-            onClick = { askNewPassword = true },
+            onClick = {
+                scope.launch {
+                    // A file with less in it than there is would look whole.
+                    when {
+                        c.settings.saved() == null -> toast(R.string.settings_unreadable)
+                        c.servers.readNow().damaged -> toast(R.string.servers_damaged_title)
+                        else -> askNewPassword = true
+                    }
+                }
+            },
         )
         GroupRow(
             stringResource(R.string.backup_restore),

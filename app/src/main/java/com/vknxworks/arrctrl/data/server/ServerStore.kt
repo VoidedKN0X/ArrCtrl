@@ -18,14 +18,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 
-/**
- * All configured servers, in the order they were added. While the app lock is locked, sealed API keys
- * and passwords read as empty: they can only be decrypted again after unlocking. A server whose saved
- * login can't be opened at all is still listed, with [Server.loginLost].
- */
-class ServerStore(private val safe: SafePrefs, scope: CoroutineScope, private val vault: LockVault, private val dropFiles: () -> Boolean) {
-    private val key = stringPreferencesKey("servers_v1")
-    private val saved = SavedServers(
+/** The [ServerStore] on the phone. */
+fun ServerStore(safe: SafePrefs, scope: CoroutineScope, vault: LockVault, dropFiles: () -> Boolean) = ServerStore(
+    safe,
+    scope,
+    SavedServers(
         KeystoreCrypto,
         object : Sealer {
             override val isOpen get() = vault.isOpen
@@ -33,8 +30,17 @@ class ServerStore(private val safe: SafePrefs, scope: CoroutineScope, private va
             override fun seal(plain: String) = vault.seal(plain)
             override fun open(sealed: String) = vault.open(sealed)
         },
-    )
+    ),
+    dropFiles,
+)
 
+/**
+ * All configured servers, in the order they were added. While the app lock is locked, sealed API keys
+ * and passwords read as empty: they can only be decrypted again after unlocking. A server whose saved
+ * login can't be opened at all is still listed, with [Server.loginLost].
+ */
+class ServerStore(private val safe: SafePrefs, scope: CoroutineScope, private val saved: SavedServers, private val dropFiles: () -> Boolean) {
+    private val key = stringPreferencesKey("servers_v1")
     /** Whether secrets are sealed with the app lock's vault key when they're saved (set by AppContainer). */
     @Volatile
     var sealPolicy: suspend () -> Boolean = { false }
@@ -137,7 +143,13 @@ class ServerStore(private val safe: SafePrefs, scope: CoroutineScope, private va
     }
 
     /** Reads the stored list directly; for background work, where [servers] may not have loaded yet. */
-    suspend fun current(): List<Server> = withContext(Dispatchers.IO) { saved.read(safe.dataOrCautious.first()[key]) }
+    suspend fun current(): List<Server> = readNow().servers
+
+    /** The same, with whether the list could be read at all: an empty one that couldn't says nothing about the servers. */
+    suspend fun readNow(): SavedServers.Reading = withContext(Dispatchers.IO) {
+        val p = safe.dataOrCautious.first()
+        saved.reading(if (p === safe.cautious) UNREAD else p[key])
+    }
 
     fun byId(id: String): Server? = servers.value.firstOrNull { it.id == id }
     fun ofType(type: ServiceType): List<Server> = servers.value.filter { it.type == type }
