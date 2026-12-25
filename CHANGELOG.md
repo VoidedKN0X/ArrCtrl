@@ -6,7 +6,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.4 (2026-12-25)
 
-Not checked on a phone yet.
+Checked before this release was published, on a Samsung Galaxy S9 with made-up Sonarr and qBittorrent servers: updating from 1.20.3 with a PIN, a wrong PIN, and the lock off and on again with a restart after each; the settings file damaged, and "Try again"; the list of servers damaged; the speed switch, a queue move, a search and a refresh whose answers never came: each went out once. **Only read in the code or covered by tests on a computer, not tried on a phone:** a damaged app lock file, a lock that can't be turned off because nothing can be saved, a full phone, the web page and the redirect instead of an answer, and the check behind the backup button (with a damaged list that button can't be reached). **Not tried at all:** real servers, a real fingerprint and a real screen lock.
 
 ### Fixed
 - **A change is sent once.** When a server had taken a request and the connection broke before its answer, ArrCtrl's network library sent the request again by itself, so a search, a grab or another command could be started several times. Now every change goes out once.
