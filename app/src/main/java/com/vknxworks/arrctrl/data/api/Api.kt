@@ -1,6 +1,8 @@
 package com.vknxworks.arrctrl.data.api
 
 import com.vknxworks.arrctrl.data.net.ConnectionTest
+import com.vknxworks.arrctrl.data.net.LoginLostException
+import com.vknxworks.arrctrl.data.net.RedirectBlockedException
 import com.vknxworks.arrctrl.data.net.TestResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -12,16 +14,47 @@ import okhttp3.Request
 import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
 import okhttp3.Response
+import java.io.IOException
 
 /** A server answered with an HTTP error. */
 class ApiException(val code: Int, message: String) : Exception(message)
+
+/** A change went out and no answer came: the server may have carried it out, or not. */
+class NoAnswerException(cause: IOException) : IOException("no answer", cause)
+
+/**
+ * Sends [request] and reads its answer. Everything but a GET goes out once ([Once]); when no answer comes after
+ * that, [NoAnswerException] says that it isn't known whether it was done. A server that answers that it moved
+ * (307 or 308, e.g. from http to https) did nothing yet, so the change goes to the new address, once as well.
+ */
+internal fun <T> OkHttpClient.once(request: Request, read: (Response) -> T): T {
+    if (request.method == "GET" || request.method == "HEAD") return newCall(request).execute().use(read)
+    var next = request
+    var moves = 0
+    while (true) {
+        val once = Once(request.body ?: ByteArray(0).toRequestBody())
+        try {
+            newCall(next.newBuilder().method(request.method, once).build()).execute().use { r ->
+                val to = if (r.code == 307 || r.code == 308) r.header("Location")?.let { r.request.url.resolve(it) } else null
+                if (to == null || moves == MAX_MOVES) return read(r)
+                next = next.newBuilder().url(to).build()
+                moves++
+            }
+        } catch (e: IOException) {
+            // The next address was refused before anything went there.
+            throw if (once.sent && e !is RedirectBlockedException && e !is LoginLostException) NoAnswerException(e) else e
+        }
+    }
+}
+
+private const val MAX_MOVES = 5
 
 private val JSON_TYPE = "application/json; charset=utf-8".toMediaType()
 
 /** Small helpers over OkHttp for JSON APIs. All run on the IO dispatcher. */
 object Api {
     suspend fun json(client: OkHttpClient, request: Request): JsonElement? = withContext(Dispatchers.IO) {
-        client.newCall(request).execute().use { r ->
+        client.once(request) { r ->
             check(r)
             val text = r.body?.string().orEmpty()
             if (text.isBlank()) null else runCatching { ApiJson.parseToJsonElement(text) }.getOrNull()
@@ -35,7 +68,7 @@ object Api {
      * set, a byte order mark, leading blanks, an empty or non-JSON answer) goes exactly the way [json] does.
      */
     suspend fun jsonLarge(client: OkHttpClient, request: Request): JsonElement? = withContext(Dispatchers.IO) {
-        client.newCall(request).execute().use { r ->
+        client.once(request) { r ->
             check(r)
             val body = r.body
             if (body == null) {
@@ -57,14 +90,14 @@ object Api {
     }
 
     suspend fun text(client: OkHttpClient, request: Request): String = withContext(Dispatchers.IO) {
-        client.newCall(request).execute().use { r ->
+        client.once(request) { r ->
             check(r)
             r.body?.string().orEmpty()
         }
     }
 
     suspend fun send(client: OkHttpClient, request: Request) {
-        withContext(Dispatchers.IO) { client.newCall(request).execute().use { check(it) } }
+        withContext(Dispatchers.IO) { client.once(request) { check(it) } }
     }
 
     fun get(url: String): Request = Request.Builder().url(url).header("Accept", "application/json").get().build()

@@ -4,6 +4,16 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.4 (2026-12-25)
+
+Not checked on a phone yet.
+
+### Fixed
+- **A change is sent once.** When a server had taken a request and the connection broke before its answer, ArrCtrl's network library sent the request again by itself, so a search, a grab or another command could be started several times. Now every change goes out once.
+- **No answer is no longer shown as "Can't reach the server".** When a change went out and no answer came, ArrCtrl says that it isn't known whether it was done, and to look on the server first.
+- **Alternative speed limits and queue moves in qBittorrent.** A second "switch" undoes the first, and a second "up" moves a torrent too far. After a lost answer ArrCtrl now reads the state or the place in the queue instead. The switch also looks at the state just before it changes it.
+- When saving a file fails, the last one that was saved stays.
+
 ## v1.20.3 (2026-12-24)
 
 Checked before this release was published, on a Samsung Galaxy S9 with a made-up Radarr. A build like the released one, updated from 1.20.2 with the app lock on: the PIN, the server and its API key were kept, also after a restart; wrong tries were counted; the PIN could be changed. A test build with made-up failures of the secure keys and a made-up fingerprint: with every old key failing, the lock screen said the PIN isn't wrong, the fingerprint opened it and a new PIN was chosen; ten servers stayed listed, asked for their API key and got no calls without it, and worked again once the keys did. With the fingerprint failing too, nothing was deleted, and the reset kept the server, which worked after its key was typed again. This repair, as released in MemoCtrl 0.16.1, brought one phone with this fault back in. Not tried with ArrCtrl: a phone that really lost its key, a real fingerprint, the reset with a real screen lock, qBittorrent, and the new pages in Dutch, German and French.

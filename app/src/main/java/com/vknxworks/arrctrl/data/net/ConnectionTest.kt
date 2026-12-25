@@ -1,5 +1,7 @@
 package com.vknxworks.arrctrl.data.net
 
+import com.vknxworks.arrctrl.data.api.NoAnswerException
+import com.vknxworks.arrctrl.data.api.once
 import com.vknxworks.arrctrl.data.server.Server
 import com.vknxworks.arrctrl.data.server.ServiceType
 import kotlinx.coroutines.Dispatchers
@@ -51,6 +53,9 @@ sealed interface TestResult {
     data object HostNotFound : TestResult
     data object Refused : TestResult
     data object Timeout : TestResult
+
+    /** A change went out and no answer came: it may have been carried out. */
+    data object NoAnswer : TestResult
     data class Unreachable(val detail: String) : TestResult
     data class HttpError(val code: Int) : TestResult
 }
@@ -131,7 +136,7 @@ object ConnectionTest {
         if (s.usesLogin) {
             val form = FormBody.Builder().add("username", s.username).add("password", s.password).build()
             val login = Request.Builder().url(s.api("/auth/login")).post(form).build()
-            val result: TestResult? = client.newCall(login).execute().use { r ->
+            val result: TestResult? = signIn(client, login) { r ->
                 val body = r.body?.string().orEmpty().trim()
                 when {
                     r.code == 403 -> TestResult.Banned
@@ -165,6 +170,10 @@ object ConnectionTest {
         return client.newCall(req).execute().use(read)
     }
 
+    /** A sign-in changes nothing: without an answer the server is simply not reachable. */
+    private fun <T> signIn(client: OkHttpClient, request: Request, read: (Response) -> T): T =
+        try { client.once(request, read) } catch (e: NoAnswerException) { throw e.cause ?: e }
+
     private fun obj(r: Response): JsonObject? {
         val text = r.body?.string() ?: return null
         return runCatching { json.parseToJsonElement(text) as? JsonObject }.getOrNull()
@@ -176,6 +185,7 @@ object ConnectionTest {
     fun classify(e: Throwable): TestResult {
         if (isCertError(e)) return TestResult.Untrusted(changed = causes(e).any { it is PinMismatchException })
         return when (e) {
+            is NoAnswerException -> TestResult.NoAnswer
             is UnknownHostException -> TestResult.HostNotFound
             is ConnectException, is NoRouteToHostException -> TestResult.Refused
             is SocketTimeoutException -> TestResult.Timeout

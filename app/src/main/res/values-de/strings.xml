@@ -109,6 +109,7 @@
     <string name="test_refused">Verbindung abgelehnt. Läuft der Dienst auf diesem Port?</string>
     <string name="test_timeout">Der Server hat nicht rechtzeitig geantwortet</string>
     <string name="test_unreachable">Server nicht erreichbar</string>
+    <string name="error_no_answer">Der Server hat nicht geantwortet. Ob das ausgeführt wurde, ist nicht bekannt. Sieh zuerst auf dem Server selbst nach.</string>
     <string name="test_http_error">Der Server hat mit einem Fehler geantwortet (HTTP %1$d)</string>
     <string name="cert_section">Zertifikat</string>
     <string name="cert_pinned">Vertrautes selbstsigniertes Zertifikat</string>

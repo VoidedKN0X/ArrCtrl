@@ -56,7 +56,7 @@ class ArrProfilesApi(private val http: Http, val server: Server) {
      * `errorMessage`s), those messages are passed on instead of a bare "HTTP 400".
      */
     private suspend fun write(request: Request): JsonObject? = withContext(Dispatchers.IO) {
-        client.newCall(request).execute().use { r ->
+        client.once(request) { r ->
             val text = r.body?.string().orEmpty()
             val json = if (text.isBlank()) null else runCatching { ApiJson.parseToJsonElement(text) }.getOrNull()
             if (!r.isSuccessful) {

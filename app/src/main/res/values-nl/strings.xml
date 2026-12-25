@@ -109,6 +109,7 @@
     <string name="test_refused">Verbinding geweigerd. Draait de dienst op die poort?</string>
     <string name="test_timeout">De server antwoordde niet op tijd</string>
     <string name="test_unreachable">De server is niet bereikbaar</string>
+    <string name="error_no_answer">De server gaf geen antwoord, dus het is niet bekend of dit gedaan is. Kijk eerst op de server zelf.</string>
     <string name="test_http_error">De server antwoordde met een fout (HTTP %1$d)</string>
     <string name="cert_section">Certificaat</string>
     <string name="cert_pinned">Vertrouwd zelfondertekend certificaat</string>

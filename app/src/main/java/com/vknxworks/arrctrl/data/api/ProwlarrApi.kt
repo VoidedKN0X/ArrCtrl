@@ -126,8 +126,8 @@ class ProwlarrApi(private val http: Http, val server: Server) {
         val req = Request.Builder().url(url("/indexer/test")).post(i.raw.toString().toRequestBody(JSON)).build()
         val slow = client.newBuilder().readTimeout(90, TimeUnit.SECONDS).build()
         return kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
-            slow.newCall(req).execute().use { r ->
-                if (r.isSuccessful) return@use null
+            slow.once(req) { r ->
+                if (r.isSuccessful) return@once null
                 val text = r.body?.string().orEmpty()
                 val reasons = runCatching { ApiJson.parseToJsonElement(text).objects().mapNotNull { it.str("errorMessage") } }.getOrDefault(emptyList())
                 reasons.joinToString("\n").ifBlank { "HTTP ${r.code}" }

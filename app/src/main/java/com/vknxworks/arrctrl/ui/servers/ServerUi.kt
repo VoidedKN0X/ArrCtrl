@@ -84,6 +84,7 @@ fun resultText(context: Context, result: TestResult, type: ServiceType): String 
         TestResult.HostNotFound -> context.getString(R.string.test_host_not_found)
         TestResult.Refused -> context.getString(R.string.test_refused)
         TestResult.Timeout -> context.getString(R.string.test_timeout)
+        TestResult.NoAnswer -> context.getString(R.string.error_no_answer)
         is TestResult.Unreachable -> context.getString(R.string.test_unreachable)
         is TestResult.HttpError -> context.getString(R.string.test_http_error, result.code)
     }

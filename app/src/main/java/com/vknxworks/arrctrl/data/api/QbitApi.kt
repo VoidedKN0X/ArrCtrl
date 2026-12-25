@@ -2,6 +2,7 @@ package com.vknxworks.arrctrl.data.api
 
 import com.vknxworks.arrctrl.data.net.Http
 import com.vknxworks.arrctrl.data.server.Server
+import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.buildJsonObject
@@ -107,7 +108,9 @@ class QbitApi(private val http: Http, val server: Server) {
     private suspend fun login() {
         if (!server.usesLogin) return
         val form = FormBody.Builder().add("username", server.username).add("password", server.password).build()
-        val body = Api.text(client, Api.post(url("/auth/login"), form)).trim()
+        // A sign-in changes nothing: without an answer it only failed.
+        val answer = try { Api.text(client, Api.post(url("/auth/login"), form)) } catch (e: NoAnswerException) { throw e.cause ?: e }
+        val body = answer.trim()
         if (body.startsWith("Fails", ignoreCase = true)) throw ApiException(401, "Login failed")
     }
 
@@ -249,7 +252,25 @@ class QbitApi(private val http: Http, val server: Server) {
     enum class Move(val path: String) { TOP("/torrents/topPrio"), UP("/torrents/increasePrio"), DOWN("/torrents/decreasePrio"), BOTTOM("/torrents/bottomPrio") }
 
     /** Queue position. qBittorrent answers 409 when queueing is turned off. */
-    suspend fun move(hashes: List<String>, move: Move) = postForm(move.path, "hashes" to hashes.joinToString("|"))
+    suspend fun move(hashes: List<String>, move: Move) {
+        val before = places(hashes)
+        try {
+            postForm(move.path, "hashes" to hashes.joinToString("|"))
+        } catch (e: NoAnswerException) {
+            // One place up or down a second time is one too many: look where they are now instead of sending it again.
+            if (before == null || (places(hashes) ?: before) == before) throw e
+        }
+    }
+
+    /** The places in the queue, or null when they can't be read. */
+    private suspend fun places(hashes: List<String>): Map<String, Int>? = try {
+        getJson("/torrents/info?hashes=" + hashes.joinToString("%7C")).objects()
+            .mapNotNull { o -> o.str("hash")?.let { h -> o.int("priority")?.let { h to it } } }.toMap()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        null
+    }
 
     /** Bytes per second; 0 = unlimited. */
     suspend fun setDownloadLimit(hashes: List<String>, limit: Long) =
@@ -258,7 +279,17 @@ class QbitApi(private val http: Http, val server: Server) {
     suspend fun setUploadLimit(hashes: List<String>, limit: Long) =
         postForm("/torrents/setUploadLimit", "hashes" to hashes.joinToString("|"), "limit" to limit.coerceAtLeast(0).toString())
 
-    suspend fun toggleAltSpeed() = postForm("/transfer/toggleSpeedLimitsMode")
+    /** Turns the alternative speed limits [on] or off. qBittorrent only knows "the other way round", so the state is read first. */
+    suspend fun setAltSpeed(on: Boolean) {
+        if (altSpeedActive() == on) return
+        try {
+            postForm("/transfer/toggleSpeedLimitsMode")
+        } catch (e: NoAnswerException) {
+            // A second one would undo the first: read the state instead.
+            val now = try { altSpeedActive() } catch (c: CancellationException) { throw c } catch (_: Exception) { throw e }
+            if (now != on) throw e
+        }
+    }
 
     /**
      * Moves the torrents' files to [location] (POST /torrents/setLocation). qBittorrent creates the folder if

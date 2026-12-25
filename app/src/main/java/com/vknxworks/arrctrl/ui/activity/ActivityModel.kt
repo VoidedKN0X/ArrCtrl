@@ -92,14 +92,12 @@ class ActivityModel(private val c: AppContainer) : ViewModel() {
     /** Turns alternative speed limits on (or off) everywhere, based on the combined state. */
     suspend fun toggleAltSpeed() {
         val target = transfer?.altSpeed != true
-        syncLock.withLock {
-            for (s in qbitServers) {
-                val state = sync[s.id + s.url]
-                val current = state?.let { c.qbit(s).transfer(it).altSpeed } ?: false
-                if (current != target) c.qbit(s).toggleAltSpeed()
-            }
+        try {
+            syncLock.withLock { for (s in qbitServers) c.qbit(s).setAltSpeed(target) }
+        } finally {
+            // Also after a failure: the button must show what the servers say, not what it was before.
+            refreshTorrents()
         }
-        refreshTorrents()
     }
 
     // ---------- History ----------
