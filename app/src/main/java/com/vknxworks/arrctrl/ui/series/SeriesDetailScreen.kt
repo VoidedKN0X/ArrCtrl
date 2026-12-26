@@ -1,5 +1,9 @@
 package com.vknxworks.arrctrl.ui.series
 
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.Role
 import com.vknxworks.arrctrl.ui.components.CtrlBackButton
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
@@ -44,7 +48,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -394,14 +397,19 @@ private fun SeriesHeader(s: Series, api: SonarrApi) {
     }
 }
 
+/** A round button with its word underneath; the word is part of the button. */
 @Composable
 fun ActionButton(icon: ImageVector, label: String, danger: Boolean = false, onClick: () -> Unit) {
     val tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    Column(Modifier.width(84.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-        IconButton(
-            onClick = onClick,
-            colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = tint),
-        ) { Icon(icon, label) }
+    Column(
+        Modifier.width(84.dp).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick),
+        horizontalAlignment = Alignment.CenterHorizontally,
+    ) {
+        Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).background(MaterialTheme.colorScheme.surfaceContainerHigh, CircleShape), contentAlignment = Alignment.Center) {
+                Icon(icon, null, tint = tint)
+            }
+        }
         com.vknxworks.arrctrl.ui.components.FitWords(label, MaterialTheme.typography.labelSmall, tint, textAlign = TextAlign.Center)
     }
 }

@@ -111,7 +111,7 @@
     <string name="test_refused">Connexion refusée. Le service tourne-t-il sur ce port ?</string>
     <string name="test_timeout">Le serveur n\'a pas répondu à temps</string>
     <string name="test_unreachable">Impossible de joindre le serveur</string>
-    <string name="error_no_answer">On ne sait pas si cela a été fait : le serveur n\'a pas répondu. Regardez d\'abord sur le serveur lui-même.</string>
+    <string name="error_no_answer">Résultat inconnu : pas de réponse. Vérifiez d\'abord sur le serveur.</string>
     <string name="error_web_page">Cela n\'a probablement pas été fait : une page web est arrivée à la place de la réponse du serveur. Un proxy demande-t-il une connexion ?</string>
     <string name="error_sent_on">Cela n\'a pas été effectué : le serveur l\'a renvoyé vers une autre adresse (%1$s). Vérifiez l\'adresse du serveur dans ArrCtrl.</string>
     <string name="test_http_error">Le serveur a répondu avec une erreur (HTTP %1$d)</string>
