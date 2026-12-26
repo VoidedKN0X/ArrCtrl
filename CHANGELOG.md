@@ -4,6 +4,17 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.5 (2026-12-26)
+
+Not checked on a phone yet.
+
+### Fixed
+- **Notes about what ArrCtrl already told you are encrypted at the start of the app.** An earlier version kept them readable on the phone, and with notifications off they stayed that way.
+- **The backup says when it isn't complete.** Servers of a kind this version doesn't know can't be in the file, and ArrCtrl now says how many are missing. A backup that can't be made leaves no empty file, and never deletes one that was there before with something in it.
+- **Maintenance and Quality profiles stay where you were** after Android ended the app in the background.
+- On a series or film page, the words under the round buttons react to a tap too, not only the circles.
+- The message for a change that got no answer fits on the screen: it isn't known whether it was done, so check on the server first.
+
 ## v1.20.4 (2026-12-25)
 
 Checked before this release was published, on a Samsung Galaxy S9 with made-up Sonarr and qBittorrent servers: updating from 1.20.3 with a PIN, a wrong PIN, and the lock off and on again with a restart after each; the settings file damaged, and "Try again"; the list of servers damaged; the speed switch, a queue move, a search and a refresh whose answers never came: each went out once. **Only read in the code or covered by tests on a computer, not tried on a phone:** a damaged app lock file, a lock that can't be turned off because nothing can be saved, a full phone, the web page and the redirect instead of an answer, and the check behind the backup button (with a damaged list that button can't be reached). **Not tried at all:** real servers, a real fingerprint and a real screen lock.
