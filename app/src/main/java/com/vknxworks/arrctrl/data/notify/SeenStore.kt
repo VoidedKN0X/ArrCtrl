@@ -1,6 +1,7 @@
 package com.vknxworks.arrctrl.data.notify
 
 import android.content.Context
+import android.content.SharedPreferences
 import com.vknxworks.arrctrl.data.crypto.DataKeyStore
 import com.vknxworks.arrctrl.data.crypto.SealedFile
 import kotlinx.serialization.builtins.MapSerializer
@@ -11,8 +12,8 @@ import java.io.File
 /**
  * What the notification checks saw on each server last time ([NotifyChecker.Seen]): torrent hashes, download
  * ids, health messages and disk paths. Kept in one file, `notify_seen.json`, encrypted at rest with the app's
- * data key ([SealedFile]). An ordinary file from before that is read too, but never written: while there is no key to
- * be had, the file is left alone and what a check sees is only remembered until the app ends.
+ * data key ([SealedFile]). An ordinary file from before that is encrypted at the start of the app ([sealOld]). While
+ * there is no key to be had, the file is left alone and what a check sees is only remembered until the app ends.
  *
  * Earlier versions kept the same data as `seen_<server id>` entries in the `notify_state` preferences. Those
  * are read once, and only removed after the file holding them was written, read back and compared.
@@ -24,9 +25,12 @@ import java.io.File
  * Loading and saving ask the secure hardware for the key the first time, so they belong on a background
  * thread (the checks run in WorkManager). [clear] never does, and is safe on the main thread.
  */
-class SeenStore(private val context: Context, private val keys: DataKeyStore) {
-    private val file = File(context.filesDir, FILE)
-    private val tmp = File(context.filesDir, "$FILE.tmp")
+class SeenStore(dir: File, private val keys: DataKeyStore, private val prefs: () -> SharedPreferences) {
+    constructor(context: Context, keys: DataKeyStore) :
+        this(context.filesDir, keys, { context.getSharedPreferences(NotifyChecker.PREFS, Context.MODE_PRIVATE) })
+
+    private val file = File(dir, FILE)
+    private val tmp = File(dir, "$FILE.tmp")
     private val json = Json { ignoreUnknownKeys = true; encodeDefaults = true }
     private val serializer = MapSerializer(String.serializer(), NotifyChecker.Seen.serializer())
     private val lock = Any()
@@ -39,8 +43,6 @@ class SeenStore(private val context: Context, private val keys: DataKeyStore) {
 
     /** The old preference entries may still be there; they go once the file is known to be good. */
     private var legacyPending = true
-
-    private fun prefs() = context.getSharedPreferences(NotifyChecker.PREFS, Context.MODE_PRIVATE)
 
     /** What was seen on server [id] at the last check, or null when it was never checked. */
     fun load(id: String): NotifyChecker.Seen? {
@@ -58,6 +60,35 @@ class SeenStore(private val context: Context, private val keys: DataKeyStore) {
             all(key)[id] = seen
             persist(key)
         }
+    }
+
+    /**
+     * At the start of the app, also with notifications off: what a version from before left readable (an ordinary file,
+     * entries in the preferences) is written encrypted now, instead of at the next check, which may never come. When
+     * that can't be saved, everything stays as it was and the next start tries again.
+     */
+    fun sealOld() {
+        val readable = synchronized(lock) { (file.exists() && !startsSealed()) || hasLegacy() }
+        if (!readable) return
+        val key = key() ?: return
+        synchronized(lock) {
+            all(key)
+            // A check may have sealed it in the meantime.
+            if ((file.exists() && !startsSealed()) || hasLegacy()) persist(key, outOfDate = false)
+        }
+    }
+
+    private fun startsSealed(): Boolean = try {
+        SealedFile.isSealed(file.readBytes())
+    } catch (e: Exception) {
+        // Not to be read now: left alone.
+        true
+    }
+
+    private fun hasLegacy(): Boolean = legacyPending && try {
+        prefs().all.keys.any { it.startsWith(LEGACY_PREFIX) }
+    } catch (e: Exception) {
+        false
     }
 
     /** Forgets every server that isn't in [ids] (servers that were removed). */
@@ -146,9 +177,9 @@ class SeenStore(private val context: Context, private val keys: DataKeyStore) {
     /**
      * Writes everything to the file in one step (temp file, synced, then renamed over the old one). The old
      * preference entries are removed only after the new file was read back and holds exactly what was written.
-     * If the file can't be written, the old one goes: it would report old events again.
+     * If the file can't be written and is [outOfDate], the old one goes: it would report old events again.
      */
-    private fun persist(key: ByteArray) {
+    private fun persist(key: ByteArray, outOfDate: Boolean = true) {
         val m = map ?: return
         val plain = try {
             json.encodeToString(serializer, m).toByteArray(Charsets.UTF_8)
@@ -166,6 +197,7 @@ class SeenStore(private val context: Context, private val keys: DataKeyStore) {
                 }
             }
         } catch (e: Exception) {
+            if (!outOfDate) return
             // The file is out of date now, and so are entries from before: with them, old events would be reported again.
             try {
                 file.delete()

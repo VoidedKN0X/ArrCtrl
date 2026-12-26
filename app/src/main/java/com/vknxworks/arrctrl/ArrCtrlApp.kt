@@ -48,6 +48,8 @@ class ArrCtrlApp : Application(), SingletonImageLoader.Factory {
                 java.io.File(filesDir, "widgets.json.tmp").delete()
             }
         }
+        // What an earlier version left readable is encrypted now, also when no check will come.
+        container.appScope.launch(kotlinx.coroutines.Dispatchers.IO) { runCatching { container.seen.sealOld() } }
         // Keep background checks, ongoing updates and the registration with ntfy in line with the settings.
         container.appScope.launch {
             container.settings.changes
