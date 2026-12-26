@@ -11,7 +11,7 @@ Not checked on a phone yet.
 ### Fixed
 - **Notes about what ArrCtrl already told you are encrypted at the start of the app.** An earlier version kept them readable on the phone, and with notifications off they stayed that way.
 - **The backup says when it isn't complete.** Servers of a kind this version doesn't know can't be in the file, and ArrCtrl now says how many are missing. A backup that can't be made leaves no empty file, and never deletes one that was there before with something in it.
-- **Maintenance and Quality profiles stay where you were** after Android ended the app in the background.
+- **"Backups, updates and logs" and "Profiles and custom formats" stay where you were** after Android ended the app in the background.
 - On a series or film page, the words under the round buttons react to a tap too, not only the circles.
 - The message for a change that got no answer fits on the screen: it isn't known whether it was done, so check on the server first.
 
