@@ -32,6 +32,8 @@ class OnceTest {
 
     /** Whether the stand-in does what it takes before it hangs up. */
     @Volatile private var does = true
+    /** Whether it ends the connection after every answer, without having said so. */
+    @Volatile private var ends = false
     @Volatile private var alt = false
     @Volatile private var place = 5
 
@@ -63,6 +65,18 @@ class OnceTest {
             assertTrue("$name: $e", e is NoAnswerException)
         }
         assertEquals(changes.keys.toList(), taken)
+    }
+
+    /** Many servers end a kept connection after a few idle seconds without a word: a change must not get lost on it. */
+    @Test fun aChangeDoesNotGoOutOnAConnectionTheServerHasEnded() = runBlocking {
+        ends = true
+        val client = http.client(Server(id = "r", type = ServiceType.RADARR, name = "Films", url = url, apiKey = "made-up"))
+        for (change in listOf(Api.postJson("$url/fine", JsonObject(emptyMap())), Request.Builder().url("$url/fine").put("{}".toRequestBody()).build(), Api.delete("$url/fine"))) {
+            Api.json(client, Api.get("$url/status"))
+            Thread.sleep(200)
+            Api.send(client, change)
+        }
+        assertEquals(listOf("POST fine", "PUT fine", "DELETE fine"), taken)
     }
 
     @Test fun aChangeFollowsAServerThatMoved() = runBlocking {
@@ -152,6 +166,7 @@ class OnceTest {
                 else -> "{}"
             }
             s.getOutputStream().apply { write("$first\r\nContent-Length: ${body.length}\r\n\r\n$body".toByteArray()); flush() }
+            if (ends) return
         }
     }
 }

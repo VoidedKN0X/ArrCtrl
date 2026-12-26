@@ -9,6 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
+- **A change no longer gets lost on a connection the server has already ended.** Many servers end an unused connection after a few seconds. In 1.20.4, a change right after that could fail, also several times in a row, although the server could be reached and never got it. Now every change gets a new connection. It still goes out only once.
 - **Notes about what ArrCtrl already told you are encrypted at the start of the app.** An earlier version kept them readable on the phone, and with notifications off they stayed that way.
 - **The backup says when it isn't complete.** Servers of a kind this version doesn't know can't be in the file, and ArrCtrl now says how many are missing. A backup that can't be made leaves no empty file, and never deletes one that was there before with something in it.
 - **"Backups, updates and logs" and "Profiles and custom formats" stay where you were** after Android ended the app in the background.

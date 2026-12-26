@@ -44,12 +44,13 @@ private fun isWebPage(r: Response): Boolean =
  */
 internal fun <T> OkHttpClient.once(request: Request, read: (Response) -> T): T {
     if (request.method == "GET" || request.method == "HEAD") return newCall(request).execute().use(read)
+    val client = forChanges()
     var next = request
     var moves = 0
     while (true) {
         val once = Once(request.body ?: ByteArray(0).toRequestBody())
         try {
-            newCall(next.newBuilder().method(request.method, once).build()).execute().use { r ->
+            client.newCall(next.newBuilder().method(request.method, once).build()).execute().use { r ->
                 val asked = r.request.method == request.method
                 val to = if (asked && (r.code == 307 || r.code == 308)) r.header("Location")?.let { r.request.url.resolve(it) } else null
                 if (to == null || moves == MAX_MOVES) {
