@@ -399,10 +399,10 @@ private fun SeriesHeader(s: Series, api: SonarrApi) {
 
 /** A round button with its word underneath; the word is part of the button. */
 @Composable
-fun ActionButton(icon: ImageVector, label: String, danger: Boolean = false, onClick: () -> Unit) {
+fun ActionButton(icon: ImageVector, label: String, danger: Boolean = false, width: androidx.compose.ui.unit.Dp = 84.dp, onClick: () -> Unit) {
     val tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     Column(
-        Modifier.width(84.dp).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick),
+        Modifier.width(width).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {

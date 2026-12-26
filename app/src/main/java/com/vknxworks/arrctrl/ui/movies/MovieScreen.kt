@@ -41,8 +41,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -413,19 +411,8 @@ private fun Header(m: Movie, api: RadarrApi) {
 }
 
 @Composable
-private fun Action(icon: ImageVector, label: String, danger: Boolean = false, onClick: () -> Unit) {
-    val tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
-    Column(
-        Modifier.width(76.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        IconButton(
-            onClick = onClick,
-            colors = IconButtonDefaults.iconButtonColors(containerColor = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = tint),
-        ) { Icon(icon, label) }
-        com.vknxworks.arrctrl.ui.components.FitWords(label, MaterialTheme.typography.labelSmall, tint, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
-    }
-}
+private fun Action(icon: ImageVector, label: String, danger: Boolean = false, onClick: () -> Unit) =
+    com.vknxworks.arrctrl.ui.series.ActionButton(icon, label, danger, width = 76.dp, onClick = onClick)
 
 @Composable
 fun availabilityLabel(v: String): String = stringResource(
