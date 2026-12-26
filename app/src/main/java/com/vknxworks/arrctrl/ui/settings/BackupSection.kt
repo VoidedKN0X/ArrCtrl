@@ -36,6 +36,7 @@ import com.vknxworks.arrctrl.container
 import com.vknxworks.arrctrl.data.server.ServiceType
 import com.vknxworks.arrctrl.data.settings.BackupCrypto
 import com.vknxworks.arrctrl.data.settings.BackupFormatException
+import com.vknxworks.arrctrl.data.settings.ChosenFile
 import com.vknxworks.arrctrl.data.settings.ConfigBackup
 import com.vknxworks.arrctrl.data.settings.ConfigBackups
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
@@ -47,6 +48,7 @@ import com.vknxworks.arrctrl.ui.lock.AppLock
 import com.vknxworks.arrctrl.ui.nav.LocalNavigator
 import com.vknxworks.arrctrl.ui.nav.ServerEditRoute
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.ByteArrayOutputStream
@@ -64,6 +66,7 @@ import java.time.OffsetDateTime
 @Composable
 fun BackupGroup() {
     val context = LocalContext.current
+    val app = context.applicationContext
     val c = context.container
     val nav = LocalNavigator.current
     val scope = rememberCoroutineScope()
@@ -86,18 +89,30 @@ fun BackupGroup() {
         if (uri == null || password == null) return@rememberLauncherForActivityResult
         busy = true
         scope.launch {
-            val ok = runCatching {
+            var unknown = 0
+            var sealed: ByteArray? = null
+            runCatching {
                 val list = c.servers.readNow()
                 if (list.damaged) throw IOException("can't be read")
+                unknown = list.unknown
                 val plain = ConfigBackups.export(c.settings.saved() ?: throw IOException("can't be read"), list.servers, BuildConfig.VERSION_NAME, OffsetDateTime.now().toString())
                 // Stretching the password takes a moment: off the main thread.
                 val file = withContext(Dispatchers.Default) { BackupCrypto.seal(plain.toByteArray(Charsets.UTF_8), password.toCharArray()) }
-                withContext(Dispatchers.IO) {
-                    context.contentResolver.openOutputStream(uri, "wt")?.use { it.write(file.toByteArray(Charsets.US_ASCII)) } ?: throw IOException("no stream")
-                }
-            }.isSuccess
+                sealed = file.toByteArray(Charsets.US_ASCII)
+            }
+            // Also when you left the page in the meantime: no unfinished or empty file stays behind.
+            val ok = withContext(NonCancellable + Dispatchers.IO) {
+                // Nothing to write: the file page made an empty file for it.
+                val bytes = sealed ?: return@withContext false.also { ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
+                runCatching { ChosenFile.write(app.contentResolver, uri) { it.write(bytes) } }.isSuccess
+            }
             busy = false
-            toast(if (ok) R.string.backup_saved else R.string.backup_save_failed)
+            when {
+                !ok -> toast(R.string.backup_save_failed)
+                // These can't be in the file: the backup shouldn't look whole.
+                unknown > 0 -> Toast.makeText(context, context.resources.getQuantityString(R.plurals.backup_saved_without, unknown, unknown), Toast.LENGTH_LONG).show()
+                else -> toast(R.string.backup_saved)
+            }
         }
     }
 

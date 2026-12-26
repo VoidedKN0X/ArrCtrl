@@ -955,6 +955,10 @@
     <string name="backup_password_mismatch">De wachtwoorden zijn niet hetzelfde</string>
     <string name="backup_password_next">Kiezen waar je bewaart</string>
     <string name="backup_saved">Back-up bewaard</string>
+    <plurals name="backup_saved_without">
+        <item quantity="one">Back-up bewaard, zonder %1$d server die deze versie niet kent</item>
+        <item quantity="other">Back-up bewaard, zonder %1$d servers die deze versie niet kent</item>
+    </plurals>
     <string name="backup_save_failed">De back-up opslaan is niet gelukt</string>
     <string name="backup_read_failed">Het bestand lezen is niet gelukt</string>
     <string name="backup_not_valid">Dat is geen back-up van ArrCtrl</string>

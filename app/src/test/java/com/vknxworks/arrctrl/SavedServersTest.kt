@@ -115,6 +115,7 @@ class SavedServersTest {
     fun oldTextsMoveAndUnknownOnesStay() {
         val old = "[{\"id\":\"1\",\"type\":\"radarr\",\"name\":\"Movies\",\"url\":\"http://10.0.0.2:7878\",\"apiKeyEnc\":\"old:key-one\"}," +
             "{\"id\":\"9\",\"type\":\"not-yet-known\",\"name\":\"Later\",\"url\":\"http://10.0.0.2:1\",\"apiKeyEnc\":\"old:key-nine\"}]"
+        assertEquals("the backup says that one isn't in it", 1, saved.reading(old).unknown)
         val moved = saved.edit(old, false) { it }
         assertNotEquals(old, moved)
         assertEquals(listOf("new1:key-one", "old:key-nine"), enc(moved, "apiKeyEnc"))
@@ -152,5 +153,6 @@ class SavedServersTest {
         for (empty in listOf(null, "", "[]", text())) assertFalse(saved.reading(empty).damaged)
         assertEquals(setOf("1", "2"), saved.reading(text(seal = true)).sealed)
         assertEquals(emptySet<String>(), saved.reading(text()).sealed)
+        assertEquals(0, saved.reading(text()).unknown)
     }
 }

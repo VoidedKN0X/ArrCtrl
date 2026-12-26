@@ -961,6 +961,10 @@
     <string name="backup_password_mismatch">Les mots de passe ne sont pas identiques</string>
     <string name="backup_password_next">Choisir où enregistrer</string>
     <string name="backup_saved">Sauvegarde enregistrée</string>
+    <plurals name="backup_saved_without">
+        <item quantity="one">Sauvegarde enregistrée, sans %1$d serveur inconnu de cette version</item>
+        <item quantity="other">Sauvegarde enregistrée, sans %1$d serveurs inconnus de cette version</item>
+    </plurals>
     <string name="backup_save_failed">Impossible d\'enregistrer la sauvegarde</string>
     <string name="backup_read_failed">Impossible de lire le fichier</string>
     <string name="backup_not_valid">Ce n\'est pas une sauvegarde ArrCtrl</string>

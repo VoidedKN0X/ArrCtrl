@@ -113,13 +113,13 @@ class SavedServers(private val box: SecretBox, private val lock: Sealer) {
         return first.map { if (it.unreadable) Entry(it.stored, it) else it }
     }
 
-    /** [sealed]: the ids of the servers sealed with the app lock. [damaged]: there is a saved list, but it can't be read. */
-    class Reading(val servers: List<Server>, val sealed: Set<String>, val damaged: Boolean)
+    /** [sealed]: the ids of the servers sealed with the app lock. [damaged]: there is a saved list, but it can't be read. [unknown]: how many are of a kind this version doesn't know. */
+    class Reading(val servers: List<Server>, val sealed: Set<String>, val damaged: Boolean, val unknown: Int = 0)
 
     /** Asks the secure storage, and waits when it doesn't answer: off the main thread. */
     fun reading(raw: String?): Reading {
         val all = runCatching { entries(raw) }.getOrElse { return Reading(emptyList(), emptySet(), damaged = true) }
-        return Reading(all.mapNotNull { it.server }, all.filter { it.sealed }.map { it.stored.id }.toSet(), damaged = false)
+        return Reading(all.mapNotNull { it.server }, all.filter { it.sealed }.map { it.stored.id }.toSet(), damaged = false, unknown = all.count { it.server == null })
     }
 
     fun read(raw: String?): List<Server> = reading(raw).servers

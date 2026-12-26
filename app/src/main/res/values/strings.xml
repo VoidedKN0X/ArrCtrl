@@ -1083,6 +1083,10 @@
     <string name="backup_password_mismatch">The passwords aren\'t the same</string>
     <string name="backup_password_next">Choose where to save</string>
     <string name="backup_saved">Backup saved</string>
+    <plurals name="backup_saved_without">
+        <item quantity="one">Backup saved, without %1$d server this version doesn\'t know</item>
+        <item quantity="other">Backup saved, without %1$d servers this version doesn\'t know</item>
+    </plurals>
     <string name="backup_save_failed">Couldn\'t save the backup</string>
     <string name="backup_read_failed">Couldn\'t read the file</string>
     <string name="backup_not_valid">That isn\'t an ArrCtrl backup</string>
