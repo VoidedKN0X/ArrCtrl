@@ -106,7 +106,7 @@ fun MaintenanceScreen() {
         Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = Gutter, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             MaintenanceTab.entries.forEach { t -> CtrlFilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(stringResource(t.label)) }) }
         }
-        key(server.id, tab) {
+        key(server.id, tab.name) {
             when (tab) {
                 MaintenanceTab.BACKUPS -> BackupsTab(server)
                 MaintenanceTab.UPDATES -> UpdatesTab(server)

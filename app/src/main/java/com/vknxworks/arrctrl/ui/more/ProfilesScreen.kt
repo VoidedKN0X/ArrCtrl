@@ -124,7 +124,7 @@ fun ProfilesScreen() {
         Row(Modifier.fillMaxWidth().horizontalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = Gutter, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             ProfilesTab.entries.forEach { t -> CtrlFilterChip(selected = tab == t, onClick = { tab = t }, label = { Text(stringResource(t.label)) }) }
         }
-        key(server.id, tab) {
+        key(server.id, tab.name) {
             when (tab) {
                 ProfilesTab.QUALITY -> QualityProfilesTab(server)
                 ProfilesTab.FORMATS -> CustomFormatsTab(server)
