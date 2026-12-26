@@ -127,9 +127,19 @@ class SavedServers(private val box: SecretBox, private val lock: Sealer) {
     /** Whether a secret in [raw] is sealed with the app lock. */
     fun anySealed(raw: String?): Boolean = runCatching { entries(raw) }.getOrDefault(emptyList()).any { it.sealed }
 
-    /** Whether the secure storage doesn't answer for a secret in [raw], though it may later. */
-    fun anyBusy(raw: String?): Boolean = runCatching { entries(raw) }.getOrDefault(emptyList())
-        .any { e -> e.fields.any { (it.secret as? Secret.Unreadable)?.busy == true } }
+    /**
+     * [raw] without the app lock's seal, before the lock and its key go for good: also for servers of a type this version doesn't
+     * know. Throws when a secret can't be opened just now: it might be later, but not without the lock. What nothing opens any
+     * more, such as a secret from a lock whose key was lost, stays as it is.
+     */
+    fun unseal(raw: String): String {
+        fun open(field: Field): String = when (val now = field.secret) {
+            Secret.Locked -> throw LockedException()
+            is Secret.Unreadable -> if (now.busy) throw StorageBusyException() else field.saved
+            is Secret.Text -> if (field.sealed) box.encrypt(now.value) else field.saved
+        }
+        return json.encodeToString(serializer, entries(raw).map { it.stored.copy(apiKeyEnc = open(it.key), passwordEnc = open(it.password)) })
+    }
 
     /** The new text after [transform], with the secrets sealed or not as [seal] says. Throws rather than losing something. */
     fun edit(raw: String?, seal: Boolean, transform: (List<Server>) -> List<Server>): String {

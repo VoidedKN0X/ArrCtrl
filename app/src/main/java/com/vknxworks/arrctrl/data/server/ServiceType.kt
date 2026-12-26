@@ -39,6 +39,14 @@ enum class ServiceType(
     /** Radarr, Sonarr and Lidarr: a download queue, history and calendar (the shared *arr API). */
     val isMediaArr: Boolean get() = this == RADARR || this == SONARR || this == LIDARR
 
+    /** A page that is always there, answers fast and needs the key. */
+    val smallPath: String get() = when (this) {
+        AUTOBRR -> "/config"
+        CLEANUPARR -> "/v2/stats?hours=1"
+        QBITTORRENT -> "/app/version"
+        else -> "/system/status"
+    }
+
     /** The header value carrying [key]: qBittorrent wants "Bearer <key>", the others the bare key. */
     fun authValue(key: String): String = if (auth == AuthKind.QBITTORRENT) "Bearer $key" else key
 

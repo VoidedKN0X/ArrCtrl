@@ -15,6 +15,11 @@ Not checked on a phone yet.
 - **"Backups, updates and logs" and "Profiles and custom formats" stay where you were** after Android ended the app in the background.
 - On a film, series or artist page, the words under the round buttons react to a tap too, not only the circles.
 - The message for a change that got no answer fits on the screen: it isn't known whether it was done, so check on the server first.
+- **A key or password the server refused isn't sent again by itself.** ArrCtrl's pages and background checks kept sending it, and qBittorrent, for example, bans your phone after a few wrong tries. Now ArrCtrl stops, says why, and offers "Sign in again" and "Retry". Retry or pulling a page down asks once more, and so does opening the app. When a background check finds it, one notification says that the checks have stopped. A sign-in page of a proxy or VPN in between doesn't count as the server's answer, so after that everything goes on by itself.
+- **Turning on fingerprint unlock asks for your app PIN first.** Before, somebody who got hold of the unlocked phone and could add a fingerprint to it could keep a way into ArrCtrl.
+- **A key or password can't stay locked when you turn the app lock off.** They were read twice; if the phone's secure storage failed just at the second reading, one could stay encrypted with the lock that was going. So did those of servers of a kind this version doesn't know. Found by reading the code, not seen on a phone.
+- A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
+- On the PIN page, the keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 
 ## v1.20.4 (2026-12-25)
 

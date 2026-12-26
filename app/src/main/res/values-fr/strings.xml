@@ -309,6 +309,7 @@
     <string name="history_empty">Pas encore d\'historique</string>
     <string name="history_load_more">Charger plus</string>
     <string name="retry">Réessayer</string>
+    <string name="sign_in_again">Se reconnecter</string>
     <string name="clear">Effacer</string>
     <string name="none">Aucun</string>
     <string name="saved">Enregistré</string>
@@ -757,6 +758,8 @@
     <string name="notify_health_title">%1$s a un avertissement</string>
     <string name="notify_disk_title">Espace disque faible sur %1$s</string>
     <string name="notify_disk_text">%1$s libres sur %2$s · %3$s</string>
+    <string name="notify_refused_title">Les vérifications de %1$s sont arrêtées</string>
+    <string name="notify_refused_text">La connexion enregistrée a été refusée. Ouvrez ArrCtrl pour vous reconnecter.</string>
     <string name="notify_offline_title">Impossible de joindre %1$s</string>
     <plurals name="notify_ongoing_title">
         <item quantity="one">%1$d téléchargement</item>
@@ -808,7 +811,7 @@
     <string name="lock_erase_continue">Continuer</string>
     <string name="lock_erase_sure_title">Effacer définitivement ?</string>
     <string name="lock_erase_sure_body">C\'est irréversible. ArrCtrl se ferme et redémarre comme après l\'installation.</string>
-    <string name="lock_erase_failed">Le verrouillage est toujours actif : un élément n\'a pas pu être supprimé. Réessayez, ou effacez le stockage de ArrCtrl dans les paramètres Android.</string>
+    <string name="lock_erase_failed">Verrouillage toujours actif : tout n\'a pas été supprimé. Réessayez.</string>
     <string name="lock_choose_pin">Choisissez un code PIN</string>
     <string name="lock_enable_intro">Au moins %1$d chiffres, différent du code PIN de votre téléphone. Si vous l\'oubliez, tout ce que ArrCtrl conserve sur ce téléphone devra être effacé.</string>
     <string name="lock_change_pin">Modifier le code PIN</string>
@@ -820,6 +823,7 @@
     <string name="lock_repeat_pin">Saisissez à nouveau le même code PIN</string>
     <string name="lock_pin_too_easy">Trop facile à deviner. Essayez un code PIN moins évident.</string>
     <string name="lock_pin_mismatch">Les codes PIN ne correspondent pas. Recommencez.</string>
+    <string name="lock_saving">Enregistrement…</string>
     <string name="lock_save_failed">Impossible d\'enregistrer le code PIN. Réessayez.</string>
     <string name="lock_off_failed">Le verrouillage n\'a pas pu être désactivé et reste actif. Réessayez.</string>
     <string name="lock_next">Suivant</string>
@@ -1141,4 +1145,5 @@
     <string name="settings_unreadable_sure_body">Vous devrez refaire vos propres réglages. Les options comme « Masquer dans les captures d\'écran » seront désactivées. Le fichier endommagé est conservé. Vos serveurs sont dans le même fichier : vous les ajoutez de nouveau, avec leurs adresses et identifiants.</string>
     <string name="settings_unreadable_back">Retour</string>
     <string name="settings_unreadable_failed">Cela n\'a pas fonctionné.</string>
+    <string name="setting_not_saved">Non enregistré : la mémoire est peut-être pleine.</string>
 </resources>

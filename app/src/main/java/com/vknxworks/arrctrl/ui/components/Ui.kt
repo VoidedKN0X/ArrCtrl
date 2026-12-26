@@ -49,6 +49,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vknxworks.arrctrl.R
+import com.vknxworks.arrctrl.container
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.theme.Gutter
@@ -242,6 +243,8 @@ fun MessageView(
     body: String? = null,
     modifier: Modifier = Modifier,
     actionLabel: String? = null,
+    /** The server that refused the saved sign-in: then the action is Retry, and "Sign in again" stands beside it. */
+    refusedBy: com.vknxworks.arrctrl.data.server.Server? = null,
     onAction: (() -> Unit)? = null,
 ) {
     // Clear of the floating bottom bar, and scrolling when large text or a short window doesn't fit it all.
@@ -283,7 +286,17 @@ fun MessageView(
                 )
             }
             if (actionLabel != null && onAction != null) {
-                CtrlPrimaryButton(actionLabel, onAction)
+                if (refusedBy == null) {
+                    CtrlPrimaryButton(actionLabel, onAction)
+                } else {
+                    val c = androidx.compose.ui.platform.LocalContext.current.container
+                    val nav = com.vknxworks.arrctrl.ui.nav.LocalNavigator.current
+                    CtrlPrimaryButton(androidx.compose.ui.res.stringResource(R.string.sign_in_again), { nav.navigate(com.vknxworks.arrctrl.ui.nav.ServerEditRoute(refusedBy.id)) })
+                    androidx.compose.material3.TextButton(onClick = {
+                        c.http.signIns.tryAgain(refusedBy.id)
+                        onAction()
+                    }) { Text(actionLabel) }
+                }
             }
         }
     }

@@ -12,6 +12,9 @@ import androidx.datastore.preferences.preferencesDataStore
 import com.vknxworks.arrctrl.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -190,11 +193,17 @@ class SettingsRepository(private val context: Context, scope: CoroutineScope) {
     /** The saved settings, or null while they can't be read. */
     suspend fun saved(): AppSettings? = safe.dataOrCautious.first().takeIf { it !== safe.cautious }?.toSettings()
 
+    private val _notSaved = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** A change that couldn't be saved although the settings can be read: the app says so ([com.vknxworks.arrctrl.ui.components.NotSavedNotice]). */
+    val notSaved: SharedFlow<Unit> = _notSaved
+
     /** Saves a change. False when that isn't possible: the settings stay as they were. */
-    suspend fun update(transform: (AppSettings) -> AppSettings): Boolean = try {
+    suspend fun update(quiet: Boolean = false, transform: (AppSettings) -> AppSettings): Boolean = try {
         write(transform)
         true
     } catch (e: IOException) {
+        if (!quiet && !safe.unreadable.value) _notSaved.tryEmit(Unit)
         false
     }
 

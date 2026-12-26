@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.series
 
+import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.CtrlDropdownMenu
 import com.vknxworks.arrctrl.ui.components.CtrlDropdownMenuItem
@@ -49,7 +50,6 @@ import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -185,7 +185,7 @@ fun SeasonScreen(serverId: String, seriesId: Int, season: Int) {
         ) {
             val list = episodes
             when {
-                list == null && error != null -> MessageView(Icons.Outlined.ErrorOutline, resultText(error!!, server.type), actionLabel = stringResource(R.string.retry), onAction = { reload++ })
+                list == null && error != null -> MessageView(Icons.Outlined.ErrorOutline, resultText(error!!, server.type), refusedBy = server.takeIf { error!!.refused }, actionLabel = stringResource(R.string.retry), onAction = { reload++ })
                 list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 list.isEmpty() -> MessageView(Icons.Outlined.ErrorOutline, stringResource(R.string.season_no_episodes))
                 else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {

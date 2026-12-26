@@ -7,54 +7,37 @@ import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.outlined.Add
-import androidx.compose.material.icons.outlined.Album as AlbumIcon
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
-import androidx.compose.material.icons.outlined.Close
 import androidx.compose.material.icons.outlined.Delete
 import androidx.compose.material.icons.outlined.ErrorOutline
 import androidx.compose.material.icons.outlined.Folder
 import androidx.compose.material.icons.outlined.HighQuality
 import androidx.compose.material.icons.outlined.Label
-import androidx.compose.material.icons.outlined.LibraryMusic
-import androidx.compose.material.icons.outlined.ManageSearch
 import androidx.compose.material.icons.outlined.NewReleases
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material.icons.outlined.SearchOff
 import androidx.compose.material.icons.outlined.Tune
-import androidx.compose.material.icons.outlined.Visibility
-import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -70,14 +53,11 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.repeatOnLifecycle
 import coil3.compose.AsyncImage
 import com.vknxworks.arrctrl.R
@@ -88,38 +68,26 @@ import com.vknxworks.arrctrl.data.api.Artist
 import com.vknxworks.arrctrl.data.api.Format
 import com.vknxworks.arrctrl.data.api.HistoryItem
 import com.vknxworks.arrctrl.data.api.LidarrApi
-import com.vknxworks.arrctrl.data.api.LookupArtist
 import com.vknxworks.arrctrl.data.api.Profile
-import com.vknxworks.arrctrl.data.api.RootFolder
 import com.vknxworks.arrctrl.data.api.Tag
 import com.vknxworks.arrctrl.data.api.toTestResult
 import com.vknxworks.arrctrl.data.net.TestResult
-import com.vknxworks.arrctrl.data.server.Server
-import com.vknxworks.arrctrl.data.server.ServiceType
 import com.vknxworks.arrctrl.ui.activity.CheckRow
 import com.vknxworks.arrctrl.ui.components.Chip
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.arrctrl.ui.components.CtrlBackButton
-import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
 import com.vknxworks.arrctrl.ui.components.CtrlProgressBar
 import com.vknxworks.arrctrl.ui.components.CtrlSheet
-import com.vknxworks.arrctrl.ui.components.CtrlTextField
 import com.vknxworks.arrctrl.ui.components.Group
 import com.vknxworks.arrctrl.ui.components.GroupChoice
 import com.vknxworks.arrctrl.ui.components.GroupRow
 import com.vknxworks.arrctrl.ui.components.GroupSwitch
 import com.vknxworks.arrctrl.ui.components.MessageView
 import com.vknxworks.arrctrl.ui.components.ScreenTopBar
-import com.vknxworks.arrctrl.ui.components.ServerErrorCard
-import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors
 import com.vknxworks.arrctrl.ui.components.topDivider
 import com.vknxworks.arrctrl.ui.movies.Poster
 import com.vknxworks.arrctrl.ui.movies.TagsPicker
-import com.vknxworks.arrctrl.ui.nav.AddArtistRoute
-import com.vknxworks.arrctrl.ui.nav.ArtistRoute
 import com.vknxworks.arrctrl.ui.nav.LocalNavigator
-import com.vknxworks.arrctrl.ui.nav.ServerEditRoute
-import com.vknxworks.arrctrl.ui.nav.WantedRoute
 import com.vknxworks.arrctrl.ui.series.ActionButton
 import com.vknxworks.arrctrl.ui.series.date
 import com.vknxworks.arrctrl.ui.series.historyLabel
@@ -127,7 +95,6 @@ import com.vknxworks.arrctrl.ui.series.relative
 import com.vknxworks.arrctrl.ui.servers.failureText
 import com.vknxworks.arrctrl.ui.servers.resultText
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
-import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.theme.CtrlType
 import com.vknxworks.arrctrl.ui.theme.Gutter
 import kotlinx.coroutines.async
@@ -135,7 +102,6 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonPrimitive
-import kotlin.coroutines.cancellation.CancellationException
 
 private val NEW_ITEMS = listOf("all", "new", "none")
 
@@ -213,7 +179,7 @@ fun ArtistScreen(serverId: String, artistId: Int) {
             ScreenTopBar("")
             when {
                 gone -> MessageView(Icons.Outlined.ErrorOutline, stringResource(R.string.artist_gone))
-                error != null -> MessageView(Icons.Outlined.ErrorOutline, resultText(error!!, server.type), actionLabel = stringResource(R.string.retry), onAction = { reload++ })
+                error != null -> MessageView(Icons.Outlined.ErrorOutline, resultText(error!!, server.type), refusedBy = server.takeIf { error!!.refused }, actionLabel = stringResource(R.string.retry), onAction = { reload++ })
                 else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
         }

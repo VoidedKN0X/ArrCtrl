@@ -125,8 +125,8 @@ class ServerStore(private val safe: SafePrefs, scope: CoroutineScope, private va
     /** Whether any saved secret is sealed with the app lock, so it can't be read while locked. */
     suspend fun anySealed(): Boolean = withContext(Dispatchers.IO) { saved.anySealed(safe.dataOrCautious.first()[key]) }
 
-    /** Whether the secure storage doesn't answer for a saved secret right now, though it may later. */
-    suspend fun anyBusy(): Boolean = withContext(Dispatchers.IO) { saved.anyBusy(safe.dataOrCautious.first()[key]) }
+    /** Before the app lock goes off: takes its seal off every saved secret, or changes nothing and throws. */
+    suspend fun unseal() = safe.edit { p -> p[key]?.let { p[key] = saved.unseal(it) } }
 
     /**
      * Seals or unseals every saved secret to match [sealPolicy], and moves it to the newest Keystore key. Only while

@@ -61,6 +61,7 @@ class NotifyChecker(private val c: AppContainer) {
         val wanted = settings.notifyEvents.mapNotNull { NotifyEvent.of(it) }.toSet()
         val out = alerts.filter { it.event in wanted }
         Notifications.post(context, out)
+        servers.forEach { s -> c.refusedNotice.tell(s.id) { Notifications.postRefused(context, s.id, s.name) } }
         return out
     }
 
@@ -72,12 +73,14 @@ class NotifyChecker(private val c: AppContainer) {
 
         // Health, disks and reachability (everything but qBittorrent comes from System health's check).
         if (h != null) {
-            val offline = h.failure != null
+            // A refused sign-in is an answer: RefusedNotice tells you.
+            val refused = c.refusedNotice.isRefused(s.id)
+            val offline = h.failure != null && !refused
             if (offline && !seen.offline) {
                 alerts += Alert(NotifyEvent.OFFLINE, s.id, context.getString(R.string.notify_offline_title, s.name), resultText(context, h.failure!!, s.type), "health")
             }
             seen = seen.copy(offline = offline)
-            if (!offline) {
+            if (h.failure == null) {
                 val problems = h.problems.filter { it.severity != Severity.NOTICE }
                 val keys = problems.associateBy { (it.source ?: "") + "|" + it.message }
                 keys.filterKeys { it !in seen.health }.values.forEach { p ->
@@ -144,11 +147,12 @@ class NotifyChecker(private val c: AppContainer) {
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Throwable) {
-                        if (!seen.offline) {
+                        val refused = c.refusedNotice.isRefused(s.id)
+                        if (!seen.offline && !refused) {
                             // A plain reason, never the raw error (it can contain the server's address).
                             alerts += Alert(NotifyEvent.OFFLINE, s.id, context.getString(R.string.notify_offline_title, s.name), resultText(context, e.toTestResult(), s.type), "activity")
                         }
-                        save(s.id, seen.copy(offline = true))
+                        save(s.id, seen.copy(offline = !refused))
                         return if (first) emptyList() else alerts
                     }
                     val done = torrents.filter { it.progress >= 1.0 && it.hash in seen.incomplete }

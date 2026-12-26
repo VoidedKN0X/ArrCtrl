@@ -22,12 +22,17 @@ import java.util.Collections
  * server is contacted. Checks the requests (path, query, API key), the merge and the date handling.
  */
 class CalendarLoaderTest {
+    private val small = Collections.synchronizedList(mutableListOf<FakeHttpServer.Request>())
     private val seen = Collections.synchronizedList(mutableListOf<FakeHttpServer.Request>())
     private lateinit var radarrHttp: FakeHttpServer
     private lateinit var sonarrHttp: FakeHttpServer
     private lateinit var otherHttp: FakeHttpServer
 
-    private fun serve(answer: (String) -> FakeHttpServer.Response) = FakeHttpServer { r -> seen += r; answer(r.path) }
+    private fun serve(answer: (String) -> FakeHttpServer.Response) = FakeHttpServer { r ->
+        // The small question that goes first when nothing is known about the key.
+        if (r.path == "/api/v3/system/status") small += r else seen += r
+        answer(r.path)
+    }
 
     private fun url(s: FakeHttpServer) = s.url
 
@@ -128,8 +133,9 @@ class CalendarLoaderTest {
             val (entries, errors) = loader("UTC").load(listOf(s), LocalDate.of(2026, 11, 13), LocalDate.of(2026, 11, 30), monitoredOnly = true)
             assertTrue(entries.isEmpty())
             assertTrue(errors.containsKey(s))
-            // Only the redirecting server was asked; the other port never saw a request (or the key).
-            assertEquals(1, seen.size)
+            // Only the redirecting server was asked, with the small question; the other port never saw a request (or the key).
+            assertEquals(1, small.size)
+            assertEquals(0, seen.size)
         } finally {
             redirecting.close()
         }

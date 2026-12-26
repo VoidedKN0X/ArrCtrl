@@ -209,6 +209,7 @@ fun ImportScreen() {
                             }
                             accepted.forEach { c.http.forget(it) }
                             c.servers.import(accepted)
+                            c.servers.current().filter { s -> accepted.any { it.sameEndpoint(s) } }.forEach { c.http.savedAnew(it) }
                             // The Servers list re-checks every server when the saved list changes.
                             nav.back()
                         } catch (e: kotlinx.coroutines.CancellationException) {

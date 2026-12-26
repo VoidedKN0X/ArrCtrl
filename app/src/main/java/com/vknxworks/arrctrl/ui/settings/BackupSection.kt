@@ -267,7 +267,7 @@ fun BackupGroup() {
                 TextButton(onClick = {
                     preview = null
                     scope.launch {
-                        val ok = c.settings.update { ConfigBackups.apply(it, b.settings) }
+                        val ok = c.settings.update(quiet = true) { ConfigBackups.apply(it, b.settings) }
                         if (ok) c.restoreOffers.value = b.servers
                         toast(if (ok) R.string.backup_restored else R.string.backup_restore_failed)
                     }

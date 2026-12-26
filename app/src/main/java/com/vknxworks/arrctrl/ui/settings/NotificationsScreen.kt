@@ -129,7 +129,7 @@ fun NotificationsScreen() {
     val scope = rememberCoroutineScope()
     val s by c.settings.settings.collectAsStateWithLifecycle()
     val servers by c.servers.servers.collectAsStateWithLifecycle()
-    fun update(t: (AppSettings) -> AppSettings) { scope.launch { c.settings.update(t) } }
+    fun update(t: (AppSettings) -> AppSettings) { scope.launch { c.settings.update(transform = t) } }
 
     // Re-checked after the permission dialog and whenever the screen comes back (from Android's settings).
     val access = rememberNotificationAccess()

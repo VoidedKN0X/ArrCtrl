@@ -28,6 +28,9 @@ import kotlin.coroutines.cancellation.CancellationException
 
 /** What a connection test found. */
 sealed interface TestResult {
+    /** The server said no to the saved key or password. */
+    val refused: Boolean get() = this == BadKey || this == BadLogin
+
     /** Connected and authenticated; [version] when the service reports one. */
     data class Ok(val version: String?) : TestResult
 

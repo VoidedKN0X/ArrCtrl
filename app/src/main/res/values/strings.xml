@@ -372,6 +372,7 @@
     <!-- Common (stage 4) -->
     <string name="ok">OK</string>
     <string name="retry">Retry</string>
+    <string name="sign_in_again">Sign in again</string>
     <string name="clear">Clear</string>
     <string name="none">None</string>
     <string name="saved">Saved</string>
@@ -855,6 +856,8 @@
     <string name="notify_health_title">%1$s has a warning</string>
     <string name="notify_disk_title">Low disk space on %1$s</string>
     <string name="notify_disk_text">%1$s free of %2$s · %3$s</string>
+    <string name="notify_refused_title">Checks of %1$s have stopped</string>
+    <string name="notify_refused_text">The saved sign-in was refused. Open ArrCtrl to sign in again.</string>
     <string name="notify_offline_title">Can\'t reach %1$s</string>
     <string name="notify_ongoing_line">%1$s · %2$d%%</string>
     <plurals name="notify_ongoing_title">
@@ -911,7 +914,7 @@
     <string name="lock_erase_continue">Continue</string>
     <string name="lock_erase_sure_title">Erase it for good?</string>
     <string name="lock_erase_sure_body">This can\'t be undone. ArrCtrl closes and starts as if it was just installed.</string>
-    <string name="lock_erase_failed">The app lock is still on: something couldn\'t be deleted. Try again, or clear ArrCtrl\'s storage in Android\'s settings.</string>
+    <string name="lock_erase_failed">The app lock is still on: not everything could be deleted. Try again.</string>
     <string name="lock_choose_pin">Choose an app PIN</string>
     <string name="lock_enable_intro">At least %1$d digits, different from your phone\'s PIN. If you forget it, everything ArrCtrl keeps on this phone has to be erased.</string>
     <string name="lock_change_pin">Change app PIN</string>
@@ -923,6 +926,7 @@
     <string name="lock_repeat_pin">Enter the same PIN again</string>
     <string name="lock_pin_too_easy">Too easy to guess. Try a less obvious PIN.</string>
     <string name="lock_pin_mismatch">The PINs didn\'t match. Start again.</string>
+    <string name="lock_saving">Saving…</string>
     <string name="lock_save_failed">Couldn\'t save the PIN. Try again.</string>
     <string name="lock_off_failed">The lock couldn\'t be turned off and is still on. Try again.</string>
     <string name="lock_ok">OK</string>
@@ -1258,4 +1262,5 @@
     <string name="settings_unreadable_sure_body">Your own settings have to be made again. Options such as \"Hide in screenshots\" will be off. The damaged file is kept. Your servers are in the same file, so you add them again, with their addresses and logins.</string>
     <string name="settings_unreadable_back">Back</string>
     <string name="settings_unreadable_failed">That didn\'t work.</string>
+    <string name="setting_not_saved">Not saved: your phone\'s storage may be full.</string>
 </resources>

@@ -2,6 +2,7 @@ package com.vknxworks.arrctrl.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -14,15 +15,21 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import com.vknxworks.arrctrl.R
+import com.vknxworks.arrctrl.container
 import com.vknxworks.arrctrl.data.net.TestResult
 import com.vknxworks.arrctrl.data.server.Server
+import com.vknxworks.arrctrl.ui.nav.LocalNavigator
+import com.vknxworks.arrctrl.ui.nav.ServerEditRoute
 import com.vknxworks.arrctrl.ui.servers.resultText
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.theme.CtrlType
@@ -41,6 +48,15 @@ fun ServerErrorCard(server: Server, result: TestResult, modifier: Modifier = Mod
             }
             Spacer(Modifier.width(8.dp))
             StatusDot(MaterialTheme.colorScheme.error)
+        }
+        if (result.refused) {
+            val c = LocalContext.current.container
+            val nav = LocalNavigator.current
+            val refresh = LocalRefresh.current
+            FlowRow {
+                TextButton(onClick = { nav.navigate(ServerEditRoute(server.id)) }) { Text(stringResource(R.string.sign_in_again)) }
+                if (refresh != null) TextButton(onClick = { c.http.signIns.tryAgain(server.id); refresh() }) { Text(stringResource(R.string.retry)) }
+            }
         }
     }
 }

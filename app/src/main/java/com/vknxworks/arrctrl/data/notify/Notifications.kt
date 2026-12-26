@@ -122,6 +122,18 @@ object Notifications {
         }
     }
 
+    /** The server refused the saved sign-in of [id]. False: notifications aren't allowed. */
+    fun postRefused(context: Context, id: String, name: String): Boolean {
+        if (!allowed(context)) return false
+        val title = context.getString(R.string.notify_refused_title, name)
+        post(context, listOf(Alert(NotifyEvent.OFFLINE, RefusedNotice.key(id), title, context.getString(R.string.notify_refused_text), "health")))
+        return true
+    }
+
+    /** The sign-in of [id] isn't refused any more, or the server was removed. */
+    fun signInWorks(context: Context, id: String) =
+        NotificationManagerCompat.from(context).cancel((NotifyEvent.OFFLINE.name + ":" + RefusedNotice.key(id)).hashCode())
+
     /** The ongoing "downloading" notification; quiet and not dismissable while something downloads. */
     fun ongoing(context: Context, title: String, lines: List<String>) {
         if (!allowed(context)) return

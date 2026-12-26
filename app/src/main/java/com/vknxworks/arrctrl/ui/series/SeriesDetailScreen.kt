@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.outlined.ArrowBack
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
 import androidx.compose.material.icons.outlined.Bookmark
 import androidx.compose.material.icons.outlined.BookmarkBorder
@@ -99,7 +98,6 @@ import com.vknxworks.arrctrl.ui.components.GroupSwitch
 import com.vknxworks.arrctrl.ui.components.MessageView
 import com.vknxworks.arrctrl.ui.components.ScreenTopBar
 import com.vknxworks.arrctrl.ui.movies.Poster
-import com.vknxworks.arrctrl.ui.movies.Scrim
 import com.vknxworks.arrctrl.ui.movies.TagsPicker
 import com.vknxworks.arrctrl.ui.nav.LocalNavigator
 import com.vknxworks.arrctrl.ui.nav.SeasonRoute
@@ -188,7 +186,7 @@ fun SeriesDetailScreen(serverId: String, seriesId: Int) {
             ScreenTopBar("")
             when {
                 gone -> MessageView(Icons.Outlined.ErrorOutline, stringResource(R.string.series_gone))
-                error != null -> MessageView(Icons.Outlined.ErrorOutline, resultText(error!!, server.type), actionLabel = stringResource(R.string.retry), onAction = { reload++ })
+                error != null -> MessageView(Icons.Outlined.ErrorOutline, resultText(error!!, server.type), refusedBy = server.takeIf { error!!.refused }, actionLabel = stringResource(R.string.retry), onAction = { reload++ })
                 else -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
         }

@@ -127,7 +127,10 @@ fun ReleasesScreen(title: String, type: ServiceType, load: suspend () -> List<Re
                     Icons.Outlined.ErrorOutline,
                     resultText(error!!, type),
                     actionLabel = stringResource(R.string.retry),
-                    onAction = { attempt++ },
+                    onAction = {
+                        context.container.http.signIns.newStart()
+                        attempt++
+                    },
                 )
                 list == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {

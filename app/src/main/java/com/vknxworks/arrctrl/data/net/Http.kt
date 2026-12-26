@@ -3,12 +3,17 @@ package com.vknxworks.arrctrl.data.net
 import com.vknxworks.arrctrl.BuildConfig
 import com.vknxworks.arrctrl.data.server.AuthKind
 import com.vknxworks.arrctrl.data.server.Server
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.runBlocking
 import okhttp3.Cookie
 import okhttp3.CookieJar
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.OkHttpClient
+import okhttp3.Protocol
+import okhttp3.Request
 import okhttp3.Response
+import okhttp3.ResponseBody.Companion.toResponseBody
 import java.io.IOException
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
@@ -18,7 +23,10 @@ import java.util.concurrent.atomic.AtomicLong
  * HTTP for every server. One shared connection pool; each server gets a light client on top with
  * its own certificate pin, credentials and (for qBittorrent) cookie session.
  */
-class Http {
+class Http(
+    /** Which saved API keys and passwords were refused: those aren't sent again by themselves. */
+    val signIns: SignIns = SignIns(),
+) {
     val base: OkHttpClient = OkHttpClient.Builder()
         .connectTimeout(10, TimeUnit.SECONDS)
         .readTimeout(30, TimeUnit.SECONDS)
@@ -61,7 +69,7 @@ class Http {
         val jar = jars.getOrPut(key) { SessionJar(server.httpUrl) }
         val cached = clients[key]
         if (cached != null && cached.jar === jar && cached.server == server) return cached.client
-        val client = build(server, jar)
+        val client = build(server, jar, signIns.of(server.id))
         clients[key] = Built(server, jar, client)
         // The session was forgotten (lock, edit, removal) while this client was being built: don't keep it.
         if (jars[key] !== jar) clients.remove(key)
@@ -77,14 +85,22 @@ class Http {
         clients.clear()
     }
 
+    /** Another key or password was saved for [server], or it was removed: what was refused before says nothing about it now. */
+    fun savedAnew(server: Server) {
+        signIns.savedAnew(server.id)
+        forget(server)
+    }
+
     /** Forgets a server's qBittorrent session and saved client, e.g. after its password changed or it was removed. */
     fun forget(server: Server) {
         jars.keys.filter { it.startsWith(server.id + "|") }.forEach { jars.remove(it) }
         clients.keys.filter { it.startsWith(server.id + "|") }.forEach { clients.remove(it) }
     }
 
-    private fun build(server: Server, jar: SessionJar): OkHttpClient {
+    private fun build(server: Server, jar: SessionJar, signIn: SignIns.SignIn? = null): OkHttpClient {
         val b = base.newBuilder().addNetworkInterceptor(AuthInterceptor(server))
+        // First, so that what isn't sent doesn't count as a change either.
+        if (signIn != null) b.addInterceptor(RefusedSignIn(server, signIn))
         // Counts the requests that can change something (see writeMark). The request itself is passed on untouched.
         val id = server.id
         b.addInterceptor { chain ->
@@ -130,6 +146,65 @@ private class AuthInterceptor(private val server: Server) : Interceptor {
         if (key.isBlank()) return chain.proceed(req)
         return chain.proceed(req.newBuilder().header(server.type.authHeader, server.type.authValue(key)).build())
     }
+}
+
+/**
+ * An API key or password this server refused isn't sent again by itself ([SignIns]): the request is answered here with
+ * the same 401, and nothing goes out. A qBittorrent password only goes along with its sign-in, everything else there
+ * uses the session.
+ */
+private class RefusedSignIn(private val server: Server, private val signIn: SignIns.SignIn) : Interceptor {
+    private class Refused(val answer: Response) : Exception()
+
+    override fun intercept(chain: Interceptor.Chain): Response {
+        val request = chain.request()
+        val login = server.type.auth == AuthKind.QBITTORRENT && request.url.encodedPath.endsWith("/auth/login")
+        if (!login && server.apiKey.isBlank()) return chain.proceed(request)
+        // A sign-in is a small request of its own, and there is only one at a time.
+        val first = if (login || request.header("Upgrade") != null) null else SignIns.First({ it is IOException }) {
+            try {
+                chain.proceed(Request.Builder().url(server.api(server.type.smallPath)).build()).use { if (refused(it, false)) throw Refused(it) }
+            } catch (e: IOException) {
+                // The page that asked was left: that says nothing to the others who wait, one of them asks now.
+                throw if (chain.call().isCanceled()) CancellationException() else e
+            }
+        }
+        return try {
+            runBlocking {
+                signIn.send(
+                    refusal = { Refused(notSent(request)) },
+                    isRefusal = { it is Refused },
+                    writes = !login && request.method != "GET" && request.method != "HEAD",
+                    first = first,
+                ) { chain.proceed(request).also { if (refused(it, login)) throw Refused(it) } }
+            }
+        } catch (e: Refused) {
+            e.answer
+        } catch (e: CancellationException) {
+            throw IOException("Canceled", e)
+        }
+    }
+
+    /** A 403 to a qBittorrent sign-in is a ban of this address: it says nothing about the password. Older versions refuse it with "Fails." and a 200. */
+    private fun refused(r: Response, login: Boolean): Boolean = when {
+        !fromServer(r) -> false
+        r.code == 401 -> true
+        login -> r.isSuccessful && r.peekBody(16).string().trimStart().startsWith("Fails", ignoreCase = true)
+        else -> r.code == 403 && server.type.auth == AuthKind.QBITTORRENT
+    }
+
+    /**
+     * A proxy or a VPN's sign-in page in between answers with a 401 as well, but says nothing about the key: that is a web
+     * page or asks for a name and password. None of these servers does so itself: they answer with JSON, a word or nothing.
+     */
+    private fun fromServer(r: Response): Boolean {
+        val asks = r.header("WWW-Authenticate")
+        if (asks != null && !asks.startsWith("Bearer", ignoreCase = true)) return false
+        return !r.peekBody(256).string().trimStart().startsWith("<")
+    }
+
+    private fun notSent(request: Request): Response =
+        Response.Builder().request(request).protocol(Protocol.HTTP_1_1).code(401).message("Refused before, not sent again").body(ByteArray(0).toResponseBody()).build()
 }
 
 /**

@@ -13,6 +13,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.core.content.IntentCompat
 import androidx.compose.runtime.LaunchedEffect
 import com.vknxworks.arrctrl.ui.components.ScreenPrivacy
+import com.vknxworks.arrctrl.ui.components.NotSavedNotice
 import com.vknxworks.arrctrl.ui.components.SettingsNotice
 import com.vknxworks.arrctrl.ui.components.shield
 import com.vknxworks.arrctrl.ui.lock.AppLockGate
@@ -41,6 +42,8 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         if (savedInstanceState == null) handleIntent(intent)
         val c = container
+        // The app was opened: a key or password that was refused may be sent once more.
+        if (savedInstanceState == null) c.http.signIns.newStart()
         setContent {
             val settings by c.settings.settings.collectAsStateWithLifecycle()
             // Signal follows the phone's dark theme: bars in the background colour, with light icons in
@@ -83,6 +86,7 @@ class MainActivity : ComponentActivity() {
                 AppLockGate {
                     AppRoot()
                     SettingsNotice(c.settings.safe)
+                    NotSavedNotice(c.settings.notSaved)
                 }
             }
         }

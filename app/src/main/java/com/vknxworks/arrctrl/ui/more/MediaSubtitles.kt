@@ -1,6 +1,7 @@
 package com.vknxworks.arrctrl.ui.more
 
 import androidx.compose.foundation.horizontalScroll
+import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
@@ -40,7 +41,6 @@ import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -261,7 +261,7 @@ fun MediaSubtitlesScreen(bazarrId: String, radarrId: Int?, seriesId: Int?, episo
             val m = media
             PullToRefreshBox(isRefreshing = refreshing, onRefresh = { scope.launch { refreshing = true; load(); refreshing = false } }, modifier = Modifier.fillMaxSize()) {
                 when {
-                    m == null && error != null -> MessageView(Icons.Outlined.ErrorOutline, resultText(error!!, server.type), actionLabel = stringResource(R.string.retry), onAction = { reload++ })
+                    m == null && error != null -> MessageView(Icons.Outlined.ErrorOutline, resultText(error!!, server.type), refusedBy = server.takeIf { error!!.refused }, actionLabel = stringResource(R.string.retry), onAction = { reload++ })
                     m == null && !loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                     m == null -> MessageView(Icons.Outlined.SubtitlesOff, stringResource(R.string.subs_not_in_bazarr))
                     else -> Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(vertical = 8.dp)) {

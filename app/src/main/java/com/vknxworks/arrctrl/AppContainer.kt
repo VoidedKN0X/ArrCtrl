@@ -10,6 +10,7 @@ import com.vknxworks.arrctrl.data.api.QbitApi
 import com.vknxworks.arrctrl.data.api.RadarrApi
 import com.vknxworks.arrctrl.data.api.SonarrApi
 import com.vknxworks.arrctrl.data.net.Http
+import com.vknxworks.arrctrl.data.net.SignIns
 import com.vknxworks.arrctrl.data.server.Server
 import com.vknxworks.arrctrl.data.server.ServerStatus
 import com.vknxworks.arrctrl.data.server.ServerStore
@@ -18,8 +19,8 @@ import com.vknxworks.arrctrl.data.lock.LockReset
 import com.vknxworks.arrctrl.data.lock.LockVault
 import com.vknxworks.arrctrl.data.crypto.DataKeyStore
 import com.vknxworks.arrctrl.data.crypto.KeystoreWrapper
-import com.vknxworks.arrctrl.data.notify.NotifyChecker
-import com.vknxworks.arrctrl.data.server.StorageBusyException
+import com.vknxworks.arrctrl.data.notify.Notifications
+import com.vknxworks.arrctrl.data.notify.RefusedNotice
 import com.vknxworks.arrctrl.data.notify.SeenStore
 import com.vknxworks.arrctrl.ui.lock.AppLock
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -43,7 +44,23 @@ class AppContainer(val context: Context) {
     val appScope = CoroutineScope(SupervisorJob() + Dispatchers.Default + CoroutineExceptionHandler { _, _ -> })
 
     val settings = SettingsRepository(context, appScope)
-    val http = Http()
+
+    private val refusals by lazy { context.getSharedPreferences(SignIns.PREFS, Context.MODE_PRIVATE) }
+    val refusedNotice = RefusedNotice(
+        refused = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+        told = { refusals.getStringSet(RefusedNotice.KEY, null).orEmpty() },
+        keep = { refusals.edit().putStringSet(RefusedNotice.KEY, it).apply() },
+        cancel = { Notifications.signInWorks(context, it) },
+    )
+    val http = Http(
+        SignIns(
+            load = { refusals.getStringSet(SignIns.KEY, null).orEmpty() },
+            save = {
+                refusals.edit().putStringSet(SignIns.KEY, it).apply()
+                refusedNotice.changed(it)
+            },
+        ),
+    )
 
     /** The app lock's PIN, fingerprint key and the key that seals API keys and passwords while locked. */
     val vault = LockVault(context, "arrctrl")
@@ -90,18 +107,22 @@ class AppContainer(val context: Context) {
 
     /** Turns the app lock off (after the PIN was confirmed): secrets go back to Keystore-only encryption. */
     suspend fun disableLock() {
-        // What the secure storage doesn't open just now may open later, but not without the lock's key: not now, then.
-        if (servers.anyBusy()) throw StorageBusyException()
         val sealed = servers.sealPolicy
-        servers.sealPolicy = { false }
         try {
-            servers.applySealing()
-            vault.disable()
-        } catch (e: Exception) {
-            // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
-            servers.sealPolicy = sealed
-            withContext(NonCancellable) { runCatching { servers.applySealing() } }
-            throw e
+            withContext(Dispatchers.Default) {
+                // What the secure storage doesn't open just now may open later, but not without the lock's key: then the lock stays on.
+                vault.turnOff(
+                    // Still on: sealed again at once. What can't be saved now either is sealed at the next unlock.
+                    sealAgain = {
+                        servers.sealPolicy = sealed
+                        withContext(NonCancellable) { runCatching { servers.applySealing() } }
+                    },
+                ) {
+                    // A server saved meanwhile isn't sealed again.
+                    servers.sealPolicy = { false }
+                    servers.unseal()
+                }
+            }
         } finally {
             servers.sealPolicy = sealed
         }

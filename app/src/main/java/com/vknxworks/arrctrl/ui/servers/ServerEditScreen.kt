@@ -216,6 +216,7 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
             try {
                 existing?.let { c.http.forget(it) }
                 c.servers.save(d)
+                c.http.savedAnew(d)
                 c.status.check(d)
                 onDone()
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -479,7 +480,7 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
                     scope.launch {
                         try {
                             val all = c.servers.remove(existing.id)
-                            c.http.forget(existing)
+                            c.http.savedAnew(existing)
                             com.vknxworks.arrctrl.data.settings.RecentPaths.prune(context, c.servers.current().map { it.id }.toSet())
                             // Posters and fanart from that server shouldn't stay on the phone.
                             runCatching { clearImageCaches(context) }
