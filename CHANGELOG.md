@@ -6,7 +6,13 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.5 (2026-12-27)
 
-Not checked on a phone yet.
+Checked before this release was published, with made-up servers on a computer and test builds of this version.
+
+On a Samsung Galaxy S9: the update from 1.20.4 with the app lock on, where the PIN and the servers were kept, also after a restart; a wrong PIN, the PIN page on its side, Cancel and Back while the lock is saved, and the lock off and on again. A refused API key and a refused qBittorrent password while ArrCtrl was closed: one sign-in and one notification each, then three more checks without a request; Retry asked once; with the right key the checks went on and the notification was gone; a proxy's sign-in page in between stopped nothing. The message about a refused key on Series, Calendar, Bazarr and Prowlarr, and Bazarr's history switched while the first list was loading. Changes on a connection the server had already ended: each arrived once. The words under the round buttons of a film, a series and an artist. The backup: written whole; with ArrCtrl ended behind the file page there was a message and no file; an earlier file stayed as it was. A server of a kind this version doesn't know: it stays saved, and the backup said that one is missing. Both pages that stay where you were after Android ended ArrCtrl. The settings in large text, in English and German.
+
+On an Android emulator: background checks without internet, and none behind a Wi-Fi's sign-in page, where "Check now" said so; the notes about earlier messages, encrypted at the start; and the dot on the You button.
+
+Not tried: real servers, a real fingerprint, and a phone whose storage is really full.
 
 ### Fixed
 - **Background checks also run while the internet is down.** They waited for a network that reaches the internet, so your servers at home weren't checked just then. The other side of it: on a Wi-Fi without internet, a server you reach through the internet can now be reported as not reachable. On a Wi-Fi with a sign-in page, such as in a hotel, no check runs until you have signed in there, and "Check now" says so.
