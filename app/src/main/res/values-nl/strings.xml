@@ -965,6 +965,7 @@
         <item quantity="other">Back-up bewaard, zonder %1$d servers die deze versie niet kent</item>
     </plurals>
     <string name="backup_save_failed">De back-up opslaan is niet gelukt</string>
+    <string name="backup_password_gone">Niets bewaard: het wachtwoord ging verloren. Start de back-up opnieuw.</string>
     <string name="backup_read_failed">Het bestand lezen is niet gelukt</string>
     <string name="backup_not_valid">Dat is geen back-up van ArrCtrl</string>
     <string name="backup_too_new">Deze back-up komt van een nieuwere ArrCtrl. Werk eerst de app bij.</string>

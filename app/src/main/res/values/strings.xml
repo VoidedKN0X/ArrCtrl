@@ -1093,6 +1093,7 @@
         <item quantity="other">Backup saved, without %1$d servers this version doesn\'t know</item>
     </plurals>
     <string name="backup_save_failed">Couldn\'t save the backup</string>
+    <string name="backup_password_gone">Nothing saved: the password was lost. Please start the backup again.</string>
     <string name="backup_read_failed">Couldn\'t read the file</string>
     <string name="backup_not_valid">That isn\'t an ArrCtrl backup</string>
     <string name="backup_too_new">This backup is from a newer ArrCtrl. Update the app first.</string>

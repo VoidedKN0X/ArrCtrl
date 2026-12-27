@@ -971,6 +971,7 @@
         <item quantity="other">Sauvegarde enregistrée, sans %1$d serveurs inconnus de cette version</item>
     </plurals>
     <string name="backup_save_failed">Impossible d\'enregistrer la sauvegarde</string>
+    <string name="backup_password_gone">Rien enregistré : le mot de passe a été perdu. Relancez la sauvegarde.</string>
     <string name="backup_read_failed">Impossible de lire le fichier</string>
     <string name="backup_not_valid">Ce n\'est pas une sauvegarde ArrCtrl</string>
     <string name="backup_too_new">Cette sauvegarde vient d\'une version plus récente d\'ArrCtrl. Mettez d\'abord l\'app à jour.</string>

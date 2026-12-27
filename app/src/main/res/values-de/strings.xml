@@ -971,6 +971,7 @@
         <item quantity="other">Sicherung gespeichert, ohne %1$d Server, die diese Version nicht kennt</item>
     </plurals>
     <string name="backup_save_failed">Sicherung konnte nicht gespeichert werden</string>
+    <string name="backup_password_gone">Nichts gespeichert: Das Passwort ging verloren. Starte die Sicherung erneut.</string>
     <string name="backup_read_failed">Datei konnte nicht gelesen werden</string>
     <string name="backup_not_valid">Das ist keine ArrCtrl-Sicherung</string>
     <string name="backup_too_new">Diese Sicherung stammt von einer neueren ArrCtrl-Version. Aktualisiere zuerst die App.</string>

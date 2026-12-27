@@ -22,6 +22,7 @@ Not checked on a phone yet.
 - A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
 - On the PIN page, the keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 - A long name of a setting isn't cut off after two lines any more with large text.
+- When Android ends ArrCtrl behind its file page, the backup's password is gone. ArrCtrl now says so, and leaves no empty file.
 
 ## v1.20.4 (2026-12-25)
 

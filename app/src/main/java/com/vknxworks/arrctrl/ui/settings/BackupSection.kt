@@ -86,7 +86,13 @@ fun BackupGroup() {
     val save = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri: Uri? ->
         val password = newPassword
         newPassword = null
-        if (uri == null || password == null) return@rememberLauncherForActivityResult
+        if (uri == null) return@rememberLauncherForActivityResult
+        if (password == null) {
+            // Android ended the app behind the file page, and the password with it. An older backup you picked stays; an empty new file goes.
+            c.appScope.launch(Dispatchers.IO) { ChosenFile.deleteIfEmpty(app.contentResolver, uri) }
+            toast(R.string.backup_password_gone)
+            return@rememberLauncherForActivityResult
+        }
         busy = true
         scope.launch {
             var unknown = 0
