@@ -34,6 +34,12 @@ private const val BAR_LIGHT = 0xFFF5F5F1.toInt()
 /** What a notification may open: a tab, System health, or one movie, series or artist. */
 private val OPEN_TARGET = Regex("^(activity|calendar|health|(movie|series|artist)/[A-Za-z0-9-]{1,64}/[1-9][0-9]{0,9})$")
 
+/**
+ * Whether this process has shown the app before. Opened from the recent apps after Android ended it, the app comes back
+ * with its saved state: that is opening it too, turning the phone isn't.
+ */
+private var openedBefore = false
+
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -43,7 +49,8 @@ class MainActivity : ComponentActivity() {
         if (savedInstanceState == null) handleIntent(intent)
         val c = container
         // The app was opened: a key or password that was refused may be sent once more.
-        if (savedInstanceState == null) c.http.signIns.newStart()
+        if (savedInstanceState == null || !openedBefore) c.http.signIns.newStart()
+        openedBefore = true
         setContent {
             val settings by c.settings.settings.collectAsStateWithLifecycle()
             // Signal follows the phone's dark theme: bars in the background colour, with light icons in
