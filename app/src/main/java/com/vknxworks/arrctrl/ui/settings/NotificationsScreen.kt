@@ -209,8 +209,7 @@ fun NotificationsScreen() {
                         ).joinToString(" · ").ifBlank { null },
                         Icons.Outlined.Refresh,
                         onClick = {
-                            NotifySchedule.checkNow(context, push = false)
-                            Toast.makeText(context, context.getString(R.string.notify_checking), Toast.LENGTH_SHORT).show()
+                            checkNow(context, R.string.notify_checking) { NotifySchedule.checkNow(context, push = false) }
                         },
                     )
                 }

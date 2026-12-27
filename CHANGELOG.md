@@ -9,6 +9,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 Not checked on a phone yet.
 
 ### Fixed
+- **Background checks also run while the internet is down.** They waited for a network that reaches the internet, so your servers at home weren't checked just then. The other side of it: on a Wi-Fi without internet, a server you reach through the internet can now be reported as not reachable. On a Wi-Fi with a sign-in page, such as in a hotel, no check runs until you have signed in there, and "Check now" says so.
 - **A change no longer gets lost on a connection the server has already ended.** Many servers end an unused connection after a few seconds. In 1.20.4, a change right after that could fail, also several times in a row, although the server could be reached and never got it. Now every change gets a new connection. It still goes out only once.
 - **Notes about what ArrCtrl already told you are encrypted at the start of the app.** An earlier version kept them readable on the phone, and with notifications off they stayed that way.
 - **The backup says when it isn't complete.** Servers of a kind this version doesn't know can't be in the file, and ArrCtrl now says how many are missing. A backup that can't be made leaves no empty file, and never deletes one that was there before with something in it.

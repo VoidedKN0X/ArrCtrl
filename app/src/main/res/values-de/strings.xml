@@ -699,6 +699,7 @@
     <string name="notify_last_check">letzte Prüfung %1$s</string>
     <string name="notify_last_push">zuletzt geweckt %1$s</string>
     <string name="notify_checking">Deine Server werden geprüft…</string>
+    <string name="check_sign_in_first">Nicht geprüft: Melde dich zuerst in diesem WLAN an.</string>
     <string name="notify_push">Sofort mit ntfy</string>
     <string name="notify_push_body">Deine Server wecken ArrCtrl über die ntfy-App</string>
     <string name="notify_push_none">Braucht die ntfy-App, die nicht installiert ist</string>

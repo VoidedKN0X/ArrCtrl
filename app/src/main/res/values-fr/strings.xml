@@ -699,6 +699,7 @@
     <string name="notify_last_check">dernière vérification %1$s</string>
     <string name="notify_last_push">dernier réveil %1$s</string>
     <string name="notify_checking">Vérification de vos serveurs…</string>
+    <string name="check_sign_in_first">Pas de vérification : connectez-vous d\'abord à ce Wi-Fi.</string>
     <string name="notify_push">Instantané avec ntfy</string>
     <string name="notify_push_body">Vos serveurs réveillent ArrCtrl via l\'app ntfy</string>
     <string name="notify_push_none">Nécessite l\'app ntfy, qui n\'est pas installée</string>

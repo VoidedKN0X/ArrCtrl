@@ -30,6 +30,8 @@ import kotlin.coroutines.cancellation.CancellationException
 /** One check of every server (periodic, after a push, or "Check now"). */
 class CheckWorker(context: Context, params: WorkerParameters) : CoroutineWorker(context, params) {
     override suspend fun doWork(): Result {
+        // Before you signed in there nothing can be reached, and that says nothing about the servers.
+        if (CheckNetwork.asksToSignIn(applicationContext)) return Result.success()
         val c = applicationContext.container
         try {
             // Sealed with the app lock and ArrCtrl is locked: nothing can sign in until it's unlocked.
@@ -131,7 +133,7 @@ object NotifySchedule {
         val wm = WorkManager.getInstance(context)
         if (s.notifyEnabled && s.notifyInterval > 0) {
             val req = PeriodicWorkRequestBuilder<CheckWorker>(s.notifyInterval.toLong(), TimeUnit.MINUTES)
-                .setConstraints(network)
+                .setConstraints(CheckNetwork.constraints)
                 .build()
             wm.enqueueUniquePeriodicWork(PERIODIC, ExistingPeriodicWorkPolicy.UPDATE, req)
         } else {
@@ -167,7 +169,7 @@ object NotifySchedule {
         val req = OneTimeWorkRequestBuilder<CheckWorker>()
             .setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
             .setInputData(workDataOf(CheckWorker.KEY_PUSH to push))
-            .setConstraints(network)
+            .setConstraints(CheckNetwork.constraints)
             .build()
         WorkManager.getInstance(context).enqueueUniqueWork(NOW, ExistingWorkPolicy.APPEND_OR_REPLACE, req)
     }

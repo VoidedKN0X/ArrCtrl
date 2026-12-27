@@ -696,6 +696,7 @@
     <string name="notify_last_check">laatste controle %1$s</string>
     <string name="notify_last_push">laatst gewekt %1$s</string>
     <string name="notify_checking">Je servers worden gecontroleerd…</string>
+    <string name="check_sign_in_first">Niet gecontroleerd: meld je eerst aan bij deze wifi.</string>
     <string name="notify_push">Meteen met ntfy</string>
     <string name="notify_push_body">Je servers wekken ArrCtrl via de ntfy-app</string>
     <string name="notify_push_none">Heeft de ntfy-app nodig, en die is niet geïnstalleerd</string>

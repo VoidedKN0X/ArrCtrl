@@ -796,6 +796,7 @@
     <string name="notify_last_check">last check %1$s</string>
     <string name="notify_last_push">last wake-up %1$s</string>
     <string name="notify_checking">Checking your servers…</string>
+    <string name="check_sign_in_first">Not checked: sign in to this Wi-Fi first.</string>
     <string name="notify_push">Instant with ntfy</string>
     <string name="notify_push_body">Your servers wake ArrCtrl through the ntfy app</string>
     <string name="notify_push_none">Needs the ntfy app, which isn\'t installed</string>
