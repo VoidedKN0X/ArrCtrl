@@ -23,7 +23,8 @@ Not checked on a phone yet.
 - On the PIN page, the keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
 - A long name of a setting isn't cut off after two lines any more with large text.
 - The dot on the You button comes back after you opened ArrCtrl without a connection. It stayed away until you opened the Servers page.
-- On the Calendar, the card that says a server can't be reached or refused the key shows below the first row. It came in above the part you see.
+- The card that says a server can't be reached or refused the key could come in above the part of a list you see, for example on the Calendar. Now it shows when you are at the top of the list.
+- A page that shows only such a card can be pulled down too.
 - When Android ends ArrCtrl behind its file page, the backup's password is gone. ArrCtrl now says so, and leaves no empty file.
 
 ## v1.20.4 (2026-12-25)

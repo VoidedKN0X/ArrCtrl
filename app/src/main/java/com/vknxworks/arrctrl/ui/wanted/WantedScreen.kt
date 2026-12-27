@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CheckCircle
@@ -67,6 +68,7 @@ import com.vknxworks.arrctrl.data.server.ServiceType
 import com.vknxworks.arrctrl.ui.components.Chip
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
+import com.vknxworks.arrctrl.ui.components.ErrorInView
 import com.vknxworks.arrctrl.ui.components.MessageView
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.components.ScreenTopBar
@@ -282,12 +284,14 @@ fun WantedScreen(initialServerId: String? = null) {
             }
         }
 
+        val list = rememberLazyListState()
+        ErrorInView(error != null, list)
         PullToRefreshBox(
             isRefreshing = refreshing,
             onRefresh = { scope.launch { refreshing = true; load(reset = true); refreshing = false } },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
-            LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
+            LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp)) {
                 error?.let { e -> item(key = "error") { ServerErrorCard(server, e) } }
                 if (page == 0 && loading) {
                     item(key = "loading") { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }

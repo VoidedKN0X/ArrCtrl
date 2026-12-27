@@ -1,6 +1,7 @@
 package com.vknxworks.arrctrl.ui.more
 
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
+import com.vknxworks.arrctrl.ui.components.ServerErrorPage
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.ctrlSegmentedColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
@@ -149,7 +150,7 @@ private fun WantedTab(server: Server, api: BazarrApi) {
         PullToRefreshBox(isRefreshing = refreshing, onRefresh = { scope.launch { refreshing = true; load(true); refreshing = false } }, modifier = Modifier.weight(1f).fillMaxWidth()) {
             val l = items
             when {
-                l == null && error != null -> Column { ServerErrorCard(server, error!!) }
+                l == null && error != null -> ServerErrorPage(server, error!!)
                 l == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 l.isEmpty() -> MessageView(Icons.Outlined.CheckCircle, stringResource(R.string.bazarr_nothing_wanted))
                 else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -268,9 +269,9 @@ private fun SubHistoryTab(server: Server, api: BazarrApi) {
     var episodes by rememberSaveable { mutableStateOf(false) }
     var items by remember(episodes) { mutableStateOf<List<SubHistory>?>(null) }
     var error by remember { mutableStateOf<TestResult?>(null) }
-    LaunchedEffect(episodes) {
-        runCatching { if (episodes) api.episodeHistory() else api.movieHistory() }.onSuccess { items = it; error = null }.onFailure { error = it.toTestResult() }
-    }
+    val scope = rememberCoroutineScope()
+    suspend fun load() { runCatching { if (episodes) api.episodeHistory() else api.movieHistory() }.onSuccess { items = it; error = null }.onFailure { error = it.toTestResult() } }
+    LaunchedEffect(episodes) { load() }
     Column(Modifier.fillMaxSize()) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
             SegmentedButton(selected = !episodes, onClick = { episodes = false }, shape = SegmentedButtonDefaults.itemShape(0, 2), colors = ctrlSegmentedColors()) { Text(stringResource(R.string.tab_movies)) }
@@ -278,7 +279,7 @@ private fun SubHistoryTab(server: Server, api: BazarrApi) {
         }
         val l = items
         when {
-            error != null && l == null -> ServerErrorCard(server, error!!)
+            error != null && l == null -> ServerErrorPage(server, error!!) { scope.launch { load() } }
             l == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             l.isEmpty() -> MessageView(Icons.Outlined.SubtitlesOff, stringResource(R.string.history_empty))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -313,7 +314,7 @@ private fun ProvidersTab(server: Server, api: BazarrApi) {
     val l = items
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = { scope.launch { refreshing = true; load(); refreshing = false } }, modifier = Modifier.fillMaxSize()) {
         when {
-            error != null && l == null -> Column { ServerErrorCard(server, error!!) }
+            error != null && l == null -> ServerErrorPage(server, error!!)
             l == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             l.isEmpty() -> MessageView(Icons.Outlined.SubtitlesOff, stringResource(R.string.bazarr_no_providers))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {

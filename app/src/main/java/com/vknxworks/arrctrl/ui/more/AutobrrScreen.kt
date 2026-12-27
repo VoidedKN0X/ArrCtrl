@@ -1,6 +1,7 @@
 package com.vknxworks.arrctrl.ui.more
 
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
+import com.vknxworks.arrctrl.ui.components.ServerErrorPage
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.components.CtrlSwitch
@@ -64,7 +65,6 @@ import com.vknxworks.arrctrl.data.server.Server
 import com.vknxworks.arrctrl.data.server.ServiceType
 import com.vknxworks.arrctrl.ui.components.Chip
 import com.vknxworks.arrctrl.ui.components.MessageView
-import com.vknxworks.arrctrl.ui.components.ServerErrorCard
 import com.vknxworks.arrctrl.ui.series.relative
 import com.vknxworks.arrctrl.ui.theme.Gutter
 import kotlinx.coroutines.launch
@@ -138,7 +138,7 @@ private fun ReleasesTab(server: Server, api: AutobrrApi) {
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = { scope.launch { refreshing = true; load(true); refreshing = false } }, modifier = Modifier.fillMaxSize()) {
         val l = items
         when {
-            l == null && error != null -> Column { ServerErrorCard(server, error!!) }
+            l == null && error != null -> ServerErrorPage(server, error!!)
             l == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             l.isEmpty() -> MessageView(Icons.Outlined.Inbox, stringResource(R.string.autobrr_no_releases))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -186,7 +186,7 @@ private fun FiltersTab(server: Server, api: AutobrrApi) {
     LaunchedEffect(Unit) { load() }
     val l = items
     when {
-        l == null && error != null -> ServerErrorCard(server, error!!)
+        l == null && error != null -> ServerErrorPage(server, error!!) { scope.launch { load() } }
         l == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         l.isEmpty() -> MessageView(Icons.Outlined.FilterAltOff, stringResource(R.string.autobrr_no_filters))
         else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
@@ -213,10 +213,12 @@ private fun FiltersTab(server: Server, api: AutobrrApi) {
 private fun IrcTab(server: Server, api: AutobrrApi) {
     var items by remember { mutableStateOf<List<IrcNetwork>?>(null) }
     var error by remember { mutableStateOf<TestResult?>(null) }
-    LaunchedEffect(Unit) { runCatching { api.irc() }.onSuccess { items = it }.onFailure { error = it.toTestResult() } }
+    val scope = rememberCoroutineScope()
+    suspend fun load() { runCatching { api.irc() }.onSuccess { items = it; error = null }.onFailure { error = it.toTestResult() } }
+    LaunchedEffect(Unit) { load() }
     val l = items
     when {
-        l == null && error != null -> ServerErrorCard(server, error!!)
+        l == null && error != null -> ServerErrorPage(server, error!!) { scope.launch { load() } }
         l == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         l.isEmpty() -> MessageView(Icons.Outlined.LinkOff, stringResource(R.string.autobrr_no_irc))
         else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp, horizontal = 0.dp)) {

@@ -1,6 +1,8 @@
 package com.vknxworks.arrctrl.ui.movies
 
+import com.vknxworks.arrctrl.ui.components.ErrorInView
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
+import com.vknxworks.arrctrl.ui.components.ServerErrorPage
 import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.arrctrl.ui.nav.MoviesRoute
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -200,6 +202,8 @@ fun MoviesScreen() {
         val listState = rememberLazyListState()
         ScrollToTopOnReselect(MoviesRoute, gridState)
         ScrollToTopOnReselect(MoviesRoute, listState)
+        ErrorInView(model.error != null, gridState)
+        ErrorInView(model.error != null, listState)
         PullToRefreshBox(
             isRefreshing = refreshing,
             onRefresh = { scope.launch { refreshing = true; runCatching { model.load() }; refreshing = false } },
@@ -207,9 +211,7 @@ fun MoviesScreen() {
         ) {
             val bottom = 24.dp + LocalBottomClearance.current
             when {
-                model.error != null && model.movies.isEmpty() -> Column {
-                    ServerErrorCard(server, model.error!!)
-                }
+                model.error != null && model.movies.isEmpty() -> ServerErrorPage(server, model.error!!)
                 !model.loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     androidx.compose.material3.CircularProgressIndicator()
                 }

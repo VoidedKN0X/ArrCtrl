@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
@@ -73,6 +74,7 @@ import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
 import com.vknxworks.arrctrl.ui.components.CtrlPrimaryButton
 import com.vknxworks.arrctrl.ui.components.CtrlSwitch
 import com.vknxworks.arrctrl.ui.components.CtrlTextField
+import com.vknxworks.arrctrl.ui.components.ErrorInView
 import com.vknxworks.arrctrl.ui.components.MessageView
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.components.ScreenTopBar
@@ -219,8 +221,10 @@ private fun QualityProfilesTab(server: Server) {
     }
     LaunchedEffect(Unit) { load() }
 
+    val listState = rememberLazyListState()
+    ErrorInView(error != null, listState)
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = { scope.launch { refreshing = true; load(); refreshing = false } }, modifier = Modifier.fillMaxSize()) {
-        LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+        LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(bottom = 32.dp)) {
             error?.let { e -> item { ServerErrorCard(server, e) } }
             val profiles = list
             if (profiles == null && error == null) item { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }

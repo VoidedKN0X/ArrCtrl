@@ -1,6 +1,7 @@
 package com.vknxworks.arrctrl.ui.more
 
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
+import com.vknxworks.arrctrl.ui.components.ServerErrorPage
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.arrctrl.ui.components.CtrlSheet
@@ -108,7 +109,7 @@ private fun IndexersTab(server: Server, api: ProwlarrApi) {
     PullToRefreshBox(isRefreshing = refreshing, onRefresh = { scope.launch { refreshing = true; load(); refreshing = false } }, modifier = Modifier.fillMaxSize()) {
         val l = list
         when {
-            l == null && error != null -> Column { ServerErrorCard(server, error!!) }
+            l == null && error != null -> ServerErrorPage(server, error!!)
             l == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             l.isEmpty() -> MessageView(Icons.Outlined.SearchOff, stringResource(R.string.prowlarr_no_indexers))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -232,7 +233,7 @@ private fun SearchTab(server: Server, api: ProwlarrApi) {
         val r = results
         when {
             searching -> Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-            error != null -> ServerErrorCard(server, error!!)
+            error != null -> ServerErrorPage(server, error!!, ::search)
             r == null -> MessageView(Icons.Outlined.Search, stringResource(R.string.prowlarr_search_intro), stringResource(R.string.prowlarr_search_intro_body))
             r.isEmpty() -> MessageView(Icons.Outlined.SearchOff, stringResource(R.string.release_none))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
@@ -288,10 +289,12 @@ private fun SearchTab(server: Server, api: ProwlarrApi) {
 private fun StatsTab(server: Server, api: ProwlarrApi) {
     var stats by remember { mutableStateOf<List<IndexerStat>?>(null) }
     var error by remember { mutableStateOf<TestResult?>(null) }
-    LaunchedEffect(Unit) { runCatching { api.stats() }.onSuccess { stats = it }.onFailure { error = it.toTestResult() } }
+    val scope = rememberCoroutineScope()
+    suspend fun load() { runCatching { api.stats() }.onSuccess { stats = it; error = null }.onFailure { error = it.toTestResult() } }
+    LaunchedEffect(Unit) { load() }
     val s = stats
     when {
-        error != null -> ServerErrorCard(server, error!!)
+        error != null -> ServerErrorPage(server, error!!) { scope.launch { load() } }
         s == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         s.isEmpty() -> MessageView(Icons.Outlined.ErrorOutline, stringResource(R.string.prowlarr_no_stats))
         else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {

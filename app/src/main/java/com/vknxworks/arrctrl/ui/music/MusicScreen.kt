@@ -23,6 +23,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -103,6 +104,7 @@ import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
 import com.vknxworks.arrctrl.ui.components.CtrlProgressBar
 import com.vknxworks.arrctrl.ui.components.CtrlSheet
 import com.vknxworks.arrctrl.ui.components.CtrlTextField
+import com.vknxworks.arrctrl.ui.components.ErrorInView
 import com.vknxworks.arrctrl.ui.components.Group
 import com.vknxworks.arrctrl.ui.components.GroupChoice
 import com.vknxworks.arrctrl.ui.components.GroupRow
@@ -111,6 +113,7 @@ import com.vknxworks.arrctrl.ui.components.MessageView
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.components.ScreenTopBar
 import com.vknxworks.arrctrl.ui.components.ServerErrorCard
+import com.vknxworks.arrctrl.ui.components.ServerErrorPage
 import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors
 import com.vknxworks.arrctrl.ui.components.topDivider
 import com.vknxworks.arrctrl.ui.movies.Poster
@@ -236,19 +239,21 @@ fun MusicScreen() {
                 CtrlFilterChip(selected = f == filter, onClick = { filterName = f.name }, label = { Text(stringResource(f.label)) })
             }
         }
+        val listState = rememberLazyListState()
+        ErrorInView(error != null, listState)
         PullToRefreshBox(
             isRefreshing = refreshing,
             onRefresh = { scope.launch { refreshing = true; runCatching { load() }; refreshing = false } },
             modifier = Modifier.weight(1f).fillMaxWidth(),
         ) {
             when {
-                error != null && artists.isEmpty() -> Column { ServerErrorCard(server, error!!) }
+                error != null && artists.isEmpty() -> ServerErrorPage(server, error!!)
                 !loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 visible.isEmpty() -> MessageView(
                     Icons.Outlined.LibraryMusic,
                     stringResource(if (artists.isEmpty()) R.string.artists_none else R.string.movies_no_match),
                 )
-                else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
+                else -> LazyColumn(Modifier.fillMaxSize(), state = listState, contentPadding = PaddingValues(top = 4.dp, bottom = 24.dp)) {
                     error?.let { e -> item { ServerErrorCard(server, e) } }
                     items(visible, key = { it.key }) { a ->
                         ArtistRow(a, api, a.id in downloading) { nav.navigate(ArtistRoute(server.id, a.id)) }

@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.components.ErrorInView
 import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.arrctrl.ui.nav.ActivityRoute
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -80,6 +81,7 @@ fun QueueTab(model: ActivityModel) {
 
     val list = rememberLazyListState()
     ScrollToTopOnReselect(ActivityRoute, list)
+    ErrorInView(model.queueErrors.isNotEmpty(), list)
     LazyColumn(
         Modifier.fillMaxSize(),
         state = list,

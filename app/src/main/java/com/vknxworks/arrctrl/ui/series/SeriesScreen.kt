@@ -1,6 +1,8 @@
 package com.vknxworks.arrctrl.ui.series
 
+import com.vknxworks.arrctrl.ui.components.ErrorInView
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
+import com.vknxworks.arrctrl.ui.components.ServerErrorPage
 import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.arrctrl.ui.nav.SeriesRoute
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -202,6 +204,8 @@ fun SeriesScreen() {
         val listState = rememberLazyListState()
         ScrollToTopOnReselect(SeriesRoute, gridState)
         ScrollToTopOnReselect(SeriesRoute, listState)
+        ErrorInView(model.error != null, gridState)
+        ErrorInView(model.error != null, listState)
         PullToRefreshBox(
             isRefreshing = refreshing,
             onRefresh = { scope.launch { refreshing = true; runCatching { model.load() }; refreshing = false } },
@@ -209,7 +213,7 @@ fun SeriesScreen() {
         ) {
             val bottom = 24.dp + LocalBottomClearance.current
             when {
-                model.error != null && model.series.isEmpty() -> Column { ServerErrorCard(server, model.error!!) }
+                model.error != null && model.series.isEmpty() -> ServerErrorPage(server, model.error!!)
                 !model.loaded -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 visible.isEmpty() -> MessageView(
                     Icons.Outlined.Tv,
