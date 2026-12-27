@@ -4,7 +4,7 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
-## v1.20.5 (2026-12-26)
+## v1.20.5 (2026-12-27)
 
 Not checked on a phone yet.
 
@@ -21,6 +21,7 @@ Not checked on a phone yet.
 - **A key or password can't stay locked when you turn the app lock off.** They were read twice; if the phone's secure storage failed just at the second reading, one could stay encrypted with the lock that was going. So did those of servers of a kind this version doesn't know. Found by reading the code, not seen on a phone.
 - A setting that can't be saved, for example on a full phone, says so. The switch only jumped back.
 - On the PIN page, the keys no longer lose their background after a wrong PIN, and a long message that goes away doesn't move them. While a PIN is being saved the page says so, and Cancel and Back wait for it.
+- A long name of a setting isn't cut off after two lines any more with large text.
 
 ## v1.20.4 (2026-12-25)
 
