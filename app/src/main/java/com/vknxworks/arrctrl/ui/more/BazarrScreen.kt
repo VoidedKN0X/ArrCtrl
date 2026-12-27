@@ -93,6 +93,7 @@ import com.vknxworks.arrctrl.ui.servers.resultText
 import com.vknxworks.arrctrl.ui.theme.Gutter
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 private const val PAGE = 50
@@ -135,7 +136,7 @@ private fun WantedTab(server: Server, api: BazarrApi) {
         val start = if (reset) 0 else items.orEmpty().size
         runCatching { if (episodes) api.wantedEpisodes(start, PAGE) else api.wantedMovies(start, PAGE) }
             .onSuccess { (page, t) -> items = if (reset) page else items.orEmpty() + page; total = t; error = null }
-            .onFailure { error = it.toTestResult() }
+            .onFailure { if (it is CancellationException) throw it; error = it.toTestResult() } // Switched meanwhile
     }
     LaunchedEffect(episodes) { load(reset = true) }
 
@@ -270,7 +271,7 @@ private fun SubHistoryTab(server: Server, api: BazarrApi) {
     var items by remember(episodes) { mutableStateOf<List<SubHistory>?>(null) }
     var error by remember { mutableStateOf<TestResult?>(null) }
     val scope = rememberCoroutineScope()
-    suspend fun load() { runCatching { if (episodes) api.episodeHistory() else api.movieHistory() }.onSuccess { items = it; error = null }.onFailure { error = it.toTestResult() } }
+    suspend fun load() { runCatching { if (episodes) api.episodeHistory() else api.movieHistory() }.onSuccess { items = it; error = null }.onFailure { if (it is CancellationException) throw it; error = it.toTestResult() } }
     LaunchedEffect(episodes) { load() }
     Column(Modifier.fillMaxSize()) {
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp)) {
