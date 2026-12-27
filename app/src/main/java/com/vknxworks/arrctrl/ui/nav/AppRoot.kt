@@ -52,7 +52,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.repeatOnLifecycle
 import com.vknxworks.arrctrl.container
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
@@ -164,6 +167,9 @@ private fun MainScaffold() {
     // Connection status for the profile picture's "connected" badge, checked whenever the server list changes.
     val savedServers by c.servers.servers.collectAsStateWithLifecycle()
     LaunchedEffect(savedServers) { c.status.refresh(savedServers) }
+    // Opened without a connection: looked at again when the app comes to the front, after the PIN.
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    LaunchedEffect(covered) { if (!covered) lifecycle.repeatOnLifecycle(Lifecycle.State.RESUMED) { c.status.again(c.servers.servers.value) } }
 
     val incoming by c.pendingTorrent.collectAsStateWithLifecycle()
     LaunchedEffect(incoming) {

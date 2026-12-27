@@ -10,6 +10,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+/** Whether [check] ended without an answer, so that asking again can help. */
+fun noAnswer(check: ServerStatus.Check?): Boolean = when ((check as? ServerStatus.Check.Done)?.result) {
+    is TestResult.Unreachable, TestResult.HostNotFound, TestResult.Refused, TestResult.Timeout -> true
+    else -> false
+}
+
 /** Last connection check for each saved server, shown in the Servers list. */
 class ServerStatus(private val http: Http, private val scope: CoroutineScope) {
     sealed interface Check {
@@ -29,6 +35,10 @@ class ServerStatus(private val http: Http, private val scope: CoroutineScope) {
         _state.update { old -> old.filterKeys { it in ids } }
         servers.forEach(::check)
     }
+
+    /** The app came to the front: once more for each of [servers] that couldn't be reached at its last check, nothing for the others. */
+    @Synchronized
+    fun again(servers: List<Server>) = servers.filter { noAnswer(_state.value[it.id]) }.forEach(::check)
 
     @Synchronized
     fun check(server: Server) {
