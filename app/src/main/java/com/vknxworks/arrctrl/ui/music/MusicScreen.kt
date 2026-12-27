@@ -54,7 +54,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -109,6 +108,7 @@ import com.vknxworks.arrctrl.ui.components.GroupChoice
 import com.vknxworks.arrctrl.ui.components.GroupRow
 import com.vknxworks.arrctrl.ui.components.GroupSwitch
 import com.vknxworks.arrctrl.ui.components.MessageView
+import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.components.ScreenTopBar
 import com.vknxworks.arrctrl.ui.components.ServerErrorCard
 import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors

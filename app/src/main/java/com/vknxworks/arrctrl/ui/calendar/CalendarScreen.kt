@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.calendar
 
+import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.arrctrl.ui.nav.CalendarRoute
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -44,7 +45,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -325,7 +325,6 @@ private fun AgendaView(
     val list = rememberLazyListState()
     ScrollToTopOnReselect(CalendarRoute, list)
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current)) {
-        items(model.errors.entries.toList(), key = { "err-" + it.key.id }) { (s, r) -> ServerErrorCard(s, r) }
         item(key = "earlier") {
             Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
                 OutlinedButton(onClick = onEarlier, shape = CtrlShapes.Button) {
@@ -333,6 +332,8 @@ private fun AgendaView(
                 }
             }
         }
+        // After the first row: the list keeps that one in place, so what comes in above it would stay out of sight.
+        items(model.errors.entries.toList(), key = { "err-" + it.key.id }) { (s, r) -> ServerErrorCard(s, r) }
         if (!model.loaded) {
             item(key = "loading") { Box(Modifier.fillMaxWidth().padding(32.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() } }
         } else if (byDay.isEmpty()) {
@@ -436,7 +437,6 @@ private fun MonthView(
     val list = rememberLazyListState()
     ScrollToTopOnReselect(CalendarRoute, list)
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current)) {
-        items(model.errors.entries.toList(), key = { "err-" + it.key.id }) { (s, r) -> ServerErrorCard(s, r) }
         item(key = "nav") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onPrev) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(R.string.calendar_previous_month)) }
@@ -450,6 +450,7 @@ private fun MonthView(
                 IconButton(onClick = onNext) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowRight, stringResource(R.string.calendar_next_month)) }
             }
         }
+        items(model.errors.entries.toList(), key = { "err-" + it.key.id }) { (s, r) -> ServerErrorCard(s, r) }
         item(key = "weekdays") {
             Row(Modifier.fillMaxWidth().padding(horizontal = Gutter - 4.dp)) {
                 (0 until 7).forEach { i ->
