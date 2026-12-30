@@ -6,7 +6,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.6 (2026-12-30)
 
-CHECKED
+Checked before this release was published, with made-up servers on a computer and without a crash of ArrCtrl. On a Samsung Galaxy S9, with test copies shrunk like the released one that can only reach the made-up Radarr: updated from 1.20.5 with the app lock on, the PIN and the server were kept; a film's page, also after a new start; the lock was turned off and on again, each with a restart; a film, Activity and Calendar at the largest text upright, and on its side at the largest and at the normal text. On an Android emulator, with such copies: the made-up Radarr was added and a film opened, also after a new start. On an Android emulator, with copies that measure every page and eight made-up servers: German and French at the largest text upright, German on its side at the largest and at the normal text, with questions, menus and the sheets of the queue and of Bazarr open. **Not tried:** real servers, a real finger, and the page of a single torrent.
 
 ### Fixed
 - A film's subtitles no longer show an error when the page loads again before the first load is done. Found by reading the code.
