@@ -6,7 +6,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.7 (2026-12-30)
 
-CHECKED
+Checked before this release was published, with made-up servers on a computer and without a crash of ArrCtrl. **On a Samsung Galaxy S9,** with a test copy shrunk like the released one that can only reach the made-up Radarr: updated from 1.20.6 with the app lock on, where the PIN and the server were kept; a film's page, Activity and Calendar; the app lock turned off and on again. **On an Android emulator,** with a copy that measures the pages: both rows named below to their last word at the largest text, in German upright and on its side and in French upright. **Not tried:** the button that opens ntfy's page, and a real certificate.
 
 ### Fixed
 - With large text, the row under Notifications that says that ntfy isn't installed can be read. Its button took the room, so that the words stood three letters to a line and the explanation was cut off. The button now stands under the words. The same for "Forget" at a server's trusted certificate.
