@@ -1,5 +1,7 @@
 package com.vknxworks.arrctrl.ui.more
 
+import androidx.compose.foundation.verticalScroll
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.components.ServerErrorPage
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
@@ -166,8 +168,8 @@ private fun WantedTab(server: Server, api: BazarrApi) {
                     }
                     items(l, key = { it.key }) { w ->
                         Column(Modifier.fillMaxWidth().clickable { open = w }.padding(horizontal = Gutter, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(w.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            w.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                            Text(w.title, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
+                            w.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis) }
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 w.missing.forEach { Chip(it.label, MaterialTheme.colorScheme.errorContainer, MaterialTheme.colorScheme.onErrorContainer) }
                             }
@@ -199,7 +201,7 @@ private fun WantedTab(server: Server, api: BazarrApi) {
 
     open?.let { w ->
         CtrlSheet(onDismissRequest = { open = null }) {
-            Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()).fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(w.title, style = MaterialTheme.typography.titleLarge)
                 w.detail?.let { Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 Text(stringResource(R.string.bazarr_missing, w.missing.joinToString(", ") { it.name.ifBlank { it.label } }), style = MaterialTheme.typography.bodyMedium)
@@ -287,9 +289,9 @@ private fun SubHistoryTab(server: Server, api: BazarrApi) {
                 items(l.size) { i ->
                     val h = l[i]
                     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                        Text(h.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        h.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                        h.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+                        Text(h.title, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
+                        h.detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis) }
+                        h.description?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = textLines(3), overflow = TextOverflow.Ellipsis) }
                         Text(
                             listOfNotNull(h.language, h.provider, h.score?.let { s -> stringResource(R.string.bazarr_score, s) }, h.time).joinToString(" · "),
                             style = MaterialTheme.typography.labelSmall,
@@ -546,7 +548,7 @@ fun SubtitleSearchScreen(serverId: String, radarrId: Int?, seriesId: Int?, episo
                     }
                     items(r.filter { language == null || it.language == language }, key = { it.provider + "|" + it.subtitle }) { s ->
                         Column(Modifier.fillMaxWidth().clickable { confirm = s }.padding(horizontal = Gutter, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                            Text(s.releaseInfo.firstOrNull() ?: s.subtitle, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(s.releaseInfo.firstOrNull() ?: s.subtitle, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 Chip(stringResource(R.string.bazarr_score_pct, s.score), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
                                 Chip(s.provider)

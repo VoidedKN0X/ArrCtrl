@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.series
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.components.ErrorInView
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.components.ServerErrorPage
@@ -332,7 +333,7 @@ private fun GridTile(s: Series, downloading: Boolean, selected: Boolean, onClick
             modifier = Modifier.fillMaxWidth().padding(top = 6.dp), height = 4.dp,
         )
         Spacer(Modifier.height(4.dp))
-        Text(s.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(s.title, style = MaterialTheme.typography.titleSmall, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         Text(
             "${s.episodeFileCount}/${s.episodeCount}",
             style = com.vknxworks.arrctrl.ui.theme.CtrlType.Mono,
@@ -358,7 +359,7 @@ private fun ListRow(s: Series, model: SeriesModel, selected: Boolean, onClick: (
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(s.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(s.title, style = MaterialTheme.typography.titleSmall, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
                     s.year?.toString(),
@@ -369,7 +370,7 @@ private fun ListRow(s: Series, model: SeriesModel, selected: Boolean, onClick: (
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
             )
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {

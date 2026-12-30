@@ -1,5 +1,8 @@
 package com.vknxworks.arrctrl.ui.more
 
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.rememberScrollState
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.components.ServerErrorPage
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
@@ -128,7 +131,7 @@ private fun IndexersTab(server: Server, api: ProwlarrApi) {
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                            Text(i.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(i.name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                             FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 i.protocol?.let { Chip(it.replaceFirstChar { c -> c.titlecase(Locale.getDefault()) }) }
                                 i.privacy?.let { Chip(privacyLabel(it)) }
@@ -175,7 +178,7 @@ private fun IndexerSheet(api: ProwlarrApi, i: Indexer, onDismiss: () -> Unit) {
     var result by remember { mutableStateOf<String?>(null) }
     val passed = stringResource(R.string.prowlarr_test_passed)
     CtrlSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).fillMaxWidth().navigationBarsPadding().padding(horizontal = 24.dp, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(i.name, style = MaterialTheme.typography.titleLarge)
             i.definition?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             i.failingSince?.let { Text(stringResource(R.string.prowlarr_failing_since, relative(it.toEpochMilli())), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error) }
@@ -242,7 +245,7 @@ private fun SearchTab(server: Server, api: ProwlarrApi) {
                         Modifier.fillMaxWidth().clickable { confirm = s }.padding(horizontal = Gutter, vertical = 10.dp),
                         verticalArrangement = Arrangement.spacedBy(4.dp),
                     ) {
-                        Text(s.title, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(s.title, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(3), overflow = TextOverflow.Ellipsis)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             s.categories.take(2).forEach { Chip(it) }
                             if (s.guid in sent) Chip(stringResource(R.string.release_sent_chip), MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)

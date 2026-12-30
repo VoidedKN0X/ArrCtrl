@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.calendar
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.arrctrl.ui.nav.CalendarRoute
@@ -58,6 +59,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -195,53 +198,60 @@ fun CalendarScreen() {
                 )
             }
         }
-        Row(
-            Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            // "Music" only with a Lidarr server.
-            KindFilter.entries.filter { it != KindFilter.MUSIC || hasLidarr }.forEach { k ->
-                CtrlFilterChip(
-                    selected = k == kind,
-                    onClick = { scope.launch { c.settings.update { it.copy(calendarKind = k.name) } } },
-                    label = { Text(stringResource(k.label)) },
-                )
-            }
-            CtrlFilterChip(
-                selected = monitoredOnly,
-                onClick = { scope.launch { c.settings.update { it.copy(calendarMonitoredOnly = !it.calendarMonitoredOnly) } } },
-                label = { Text(stringResource(R.string.calendar_monitored_only)) },
-            )
-        }
-        // One chip per Radarr, Sonarr and Lidarr server, when there's more than one: tap to leave a server out.
-        if (mediaServers.size > 1) {
-            Row(
-                Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                mediaServers.forEach { s ->
-                    val visible = s.id !in hidden
-                    // The last server shown can't be switched off, so the calendar never goes blank by accident.
-                    val onlyOne = visible && mediaServers.count { it.id !in hidden } == 1
-                    val desc = stringResource(if (visible) R.string.calendar_server_hide else R.string.calendar_server_show, s.name)
+        // In a low window (a phone on its side) the filters scroll with the list: standing above it they left it a strip.
+        val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
+        val filters: @Composable () -> Unit = {
+            Column {
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    // "Music" only with a Lidarr server.
+                    KindFilter.entries.filter { it != KindFilter.MUSIC || hasLidarr }.forEach { k ->
+                        CtrlFilterChip(
+                            selected = k == kind,
+                            onClick = { scope.launch { c.settings.update { it.copy(calendarKind = k.name) } } },
+                            label = { Text(stringResource(k.label)) },
+                        )
+                    }
                     CtrlFilterChip(
-                        selected = visible,
-                        enabled = !onlyOne,
-                        onClick = {
-                            scope.launch {
-                                c.settings.update { st ->
-                                    val now = st.calendarHiddenServers.filterTo(HashSet()) { id -> mediaServers.any { it.id == id } }
-                                    st.copy(calendarHiddenServers = if (s.id in now) now - s.id else now + s.id)
-                                }
-                            }
-                        },
-                        label = { Text(s.name, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                        modifier = Modifier.semantics { contentDescription = desc },
+                        selected = monitoredOnly,
+                        onClick = { scope.launch { c.settings.update { it.copy(calendarMonitoredOnly = !it.calendarMonitoredOnly) } } },
+                        label = { Text(stringResource(R.string.calendar_monitored_only)) },
                     )
                 }
+                // One chip per Radarr, Sonarr and Lidarr server, when there's more than one: tap to leave a server out.
+                if (mediaServers.size > 1) {
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = Gutter),
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        mediaServers.forEach { s ->
+                            val visible = s.id !in hidden
+                            // The last server shown can't be switched off, so the calendar never goes blank by accident.
+                            val onlyOne = visible && mediaServers.count { it.id !in hidden } == 1
+                            val desc = stringResource(if (visible) R.string.calendar_server_hide else R.string.calendar_server_show, s.name)
+                            CtrlFilterChip(
+                                selected = visible,
+                                enabled = !onlyOne,
+                                onClick = {
+                                    scope.launch {
+                                        c.settings.update { st ->
+                                            val now = st.calendarHiddenServers.filterTo(HashSet()) { id -> mediaServers.any { it.id == id } }
+                                            st.copy(calendarHiddenServers = if (s.id in now) now - s.id else now + s.id)
+                                        }
+                                    }
+                                },
+                                label = { Text(s.name, maxLines = textLines(1), overflow = TextOverflow.Ellipsis) },
+                                modifier = Modifier.semantics { contentDescription = desc },
+                            )
+                        }
+                    }
+                }
+                Legend()
             }
         }
-        Legend()
+        if (!low) filters()
 
         PullToRefreshBox(
             isRefreshing = refreshing,
@@ -250,6 +260,7 @@ fun CalendarScreen() {
         ) {
             if (month) {
                 MonthView(
+                    head = filters.takeIf { low },
                     ym = ym,
                     gridStart = from,
                     firstDayOfWeek = firstDayOfWeek,
@@ -265,6 +276,7 @@ fun CalendarScreen() {
                 )
             } else {
                 AgendaView(
+                    head = filters.takeIf { low },
                     from = from,
                     today = today,
                     entries = shown,
@@ -312,6 +324,7 @@ private fun dayHeader(day: LocalDate, today: LocalDate): String = when (day) {
 
 @Composable
 private fun AgendaView(
+    head: (@Composable () -> Unit)?,
     from: LocalDate,
     today: LocalDate,
     entries: List<CalendarEntry>,
@@ -323,8 +336,11 @@ private fun AgendaView(
 ) {
     val byDay = CalendarRules.byDay(entries)
     val list = rememberLazyListState()
+    // Turned on its side at the top of the list, the filters come above what was in sight: show them.
+    androidx.compose.runtime.LaunchedEffect(head != null) { if (head != null && list.firstVisibleItemIndex <= 1 && list.firstVisibleItemScrollOffset == 0) list.scrollToItem(0) }
     ScrollToTopOnReselect(CalendarRoute, list)
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current)) {
+        head?.let { item(key = "filters") { it() } }
         item(key = "earlier") {
             Box(Modifier.fillMaxWidth().padding(vertical = 4.dp), contentAlignment = Alignment.Center) {
                 OutlinedButton(onClick = onEarlier, shape = CtrlShapes.Button) {
@@ -402,7 +418,7 @@ private fun EntryRow(e: CalendarEntry, multiServer: Boolean, onClick: () -> Unit
                     tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(6.dp))
-                Text(e.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(e.title, style = MaterialTheme.typography.titleSmall, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             }
             val extra = listOfNotNull(
                 e.subtitle,
@@ -411,7 +427,7 @@ private fun EntryRow(e: CalendarEntry, multiServer: Boolean, onClick: () -> Unit
                 if (multiServer) e.server.name else null,
             ).joinToString(" · ")
             if (extra.isNotBlank()) {
-                Text(extra, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(extra, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             }
         }
     }
@@ -419,6 +435,7 @@ private fun EntryRow(e: CalendarEntry, multiServer: Boolean, onClick: () -> Unit
 
 @Composable
 private fun MonthView(
+    head: (@Composable () -> Unit)?,
     ym: YearMonth,
     gridStart: LocalDate,
     firstDayOfWeek: java.time.DayOfWeek,
@@ -435,8 +452,11 @@ private fun MonthView(
     val byDay = entries.groupBy { it.day }
     val dayEntries = byDay[selected].orEmpty()
     val list = rememberLazyListState()
+    // Turned on its side at the top of the list, the filters come above what was in sight: show them.
+    androidx.compose.runtime.LaunchedEffect(head != null) { if (head != null && list.firstVisibleItemIndex <= 1 && list.firstVisibleItemScrollOffset == 0) list.scrollToItem(0) }
     ScrollToTopOnReselect(CalendarRoute, list)
     LazyColumn(Modifier.fillMaxSize(), state = list, contentPadding = PaddingValues(bottom = 24.dp + LocalBottomClearance.current)) {
+        head?.let { item(key = "filters") { it() } }
         item(key = "nav") {
             Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 IconButton(onClick = onPrev) { Icon(Icons.AutoMirrored.Outlined.KeyboardArrowLeft, stringResource(R.string.calendar_previous_month)) }

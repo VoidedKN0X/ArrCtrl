@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
 import com.vknxworks.arrctrl.ui.components.CtrlProgressBar
@@ -257,7 +258,7 @@ private fun FilesTab(files: List<TorrentFile>?, onPriority: (List<Int>, Int) -> 
                 Modifier.fillMaxWidth().clickable { picking = f }.padding(horizontal = Gutter, vertical = 10.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
-                Text(f.name, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(f.name, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(3), overflow = TextOverflow.Ellipsis)
                 CtrlProgressBar(progress = { f.progress.toFloat() }, modifier = Modifier.fillMaxWidth())
                 Text(
                     listOf(Format.percent(f.progress), Format.bytes(f.size), stringResource(filePriorityLabel(f.priority))).joinToString(" · "),
@@ -293,7 +294,7 @@ private fun TrackersTab(trackers: List<Tracker>?) {
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         items(trackers, key = { it.url }) { tr ->
             Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-                Text(tr.url, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(tr.url, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                 val status = stringResource(
                     when (tr.status) {
                         0 -> R.string.tracker_disabled
@@ -323,12 +324,12 @@ private fun PeersTab(peers: List<Peer>?) {
         items(peers, key = { it.address }) { p ->
             Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
-                    Text(p.address, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(p.address, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                     Text(
                         listOfNotNull(p.client, p.country, Format.percent(p.progress)).joinToString(" · "),
                         style = MaterialTheme.typography.labelSmall,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = textLines(1),
                         overflow = TextOverflow.Ellipsis,
                     )
                 }

@@ -236,7 +236,7 @@ fun ActivityScreen() {
                             onClick = { tabName = t.name },
                             shape = SegmentedButtonDefaults.itemShape(i, tabs.size), colors = ctrlSegmentedColors(),
                             icon = {},
-                        ) { com.vknxworks.arrctrl.ui.components.FitLine(if (count != null && count > 0) stringResource(R.string.label_count, label, count) else label, androidx.compose.material3.LocalTextStyle.current, androidx.compose.material3.LocalContentColor.current) }
+                        ) { com.vknxworks.arrctrl.ui.components.FitWords(if (count != null && count > 0) stringResource(R.string.label_count, label, count) else label, androidx.compose.material3.LocalTextStyle.current, androidx.compose.material3.LocalContentColor.current, textAlign = androidx.compose.ui.text.style.TextAlign.Center, minScale = 0.4f) }
                     }
                 }
             }

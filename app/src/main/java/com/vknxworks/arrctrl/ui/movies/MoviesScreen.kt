@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.movies
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.components.ErrorInView
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.components.ServerErrorPage
@@ -316,7 +317,7 @@ private fun GridTile(m: Movie, model: MoviesModel, selected: Boolean, onClick: (
             }
         }
         Spacer(Modifier.height(8.dp))
-        Text(m.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(m.title, style = MaterialTheme.typography.titleSmall, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         Text(
             m.year?.toString().orEmpty(),
             style = com.vknxworks.arrctrl.ui.theme.CtrlType.Mono,
@@ -342,7 +343,7 @@ private fun ListRow(m: Movie, model: MoviesModel, selected: Boolean, onClick: ()
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(m.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(m.title, style = MaterialTheme.typography.titleSmall, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
                     m.year?.toString(),
@@ -352,7 +353,7 @@ private fun ListRow(m: Movie, model: MoviesModel, selected: Boolean, onClick: ()
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
             )
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {

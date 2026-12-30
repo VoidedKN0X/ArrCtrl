@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.series
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
@@ -184,7 +185,7 @@ fun AddSeriesScreen(serverId: String, initialTerm: String? = null) {
                                 s.status?.let { if (it == "ended") stringResource(R.string.series_ended) else stringResource(R.string.series_continuing) },
                             ).joinToString(" · ")
                             if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            s.overview?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+                            s.overview?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = textLines(3), overflow = TextOverflow.Ellipsis) }
                             if (s.inLibraryId != null) Chip(stringResource(R.string.movie_in_library), MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onTertiary)
                         }
                     }

@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
@@ -198,7 +199,7 @@ private fun ImportRow(f: ImportFile, sonarr: Boolean, checked: Boolean, onCheck:
     Row(Modifier.fillMaxWidth().padding(start = 8.dp, end = Gutter, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.Top) {
         Checkbox(checked, onCheckedChange = onCheck)
         Column(Modifier.weight(1f).padding(top = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(f.name, style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(f.name, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(3), overflow = TextOverflow.Ellipsis)
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                 f.quality?.let { Chip(it) }
                 Text(Format.bytes(f.size), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -302,7 +303,7 @@ private fun EpisodePicker(
     CtrlSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
             Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(series.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(series.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                 TextButton(onClick = onChangeSeries) { Text(stringResource(R.string.manual_import_change_series)) }
             }
             val list = eps
@@ -321,7 +322,7 @@ private fun EpisodePicker(
                                     listOfNotNull(Format.episode(e.season, e.number), e.title).joinToString(" · "),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = if (e.hasFile) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-                                    maxLines = 1,
+                                    maxLines = textLines(1),
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }

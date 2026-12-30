@@ -76,6 +76,7 @@ import com.vknxworks.arrctrl.ui.nav.LocalNavigator
 import com.vknxworks.arrctrl.ui.nav.MediaSubtitlesRoute
 import com.vknxworks.arrctrl.ui.nav.SubtitleSearchRoute
 import com.vknxworks.arrctrl.ui.servers.resultText
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 
 /**
@@ -229,13 +230,16 @@ fun MediaSubtitlesScreen(bazarrId: String, radarrId: Int?, seriesId: Int?, episo
             }
             val api = remember(server) { c.bazarr(server) }
             suspend fun load() {
-                runCatching {
+                val got = runCatching {
                     val m = if (radarrId != null) api.movie(radarrId) else api.episode(episodeId!!)
                     // Episodes take their profile from the series.
                     val profileId = if (radarrId != null) m?.profileId else api.seriesProfile(seriesId!!)
                     val name = profileId?.let { id -> runCatching { api.profiles() }.getOrNull()?.firstOrNull { it.id == id }?.name }
                     Triple(m, profileId, name)
-                }.onSuccess { (m, pid, name) ->
+                }
+                // A load that a newer one replaces ends here: its cancellation is no fault of the server.
+                kotlinx.coroutines.currentCoroutineContext().ensureActive()
+                got.onSuccess { (m, pid, name) ->
                     media = m
                     profileName = if (pid == null) null else name ?: pid.toString()
                     error = null

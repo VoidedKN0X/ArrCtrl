@@ -84,7 +84,7 @@ fun TabTitle(
         Text(
             title,
             style = MaterialTheme.typography.headlineSmall.copy(fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold),
-            maxLines = 1,
+            maxLines = textLines(1),
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.secretHold { egg.fire(pirate, EggKind.Confetti) }.padding(start = Gutter, end = Gutter, top = 0.dp, bottom = 10.dp),
         )
@@ -96,6 +96,10 @@ fun TabTitle(
 fun ProfileButton() {
     CtrlAvatar()
 }
+
+/** How many lines a name or detail in a list may take: two more with large text, where each line holds only a few words. */
+@Composable
+internal fun textLines(normal: Int): Int = if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) normal + 2 else normal
 
 // ---------- Grouped lists (settings, account, More) ----------
 
@@ -138,7 +142,7 @@ fun GroupRow(
     showChevron: Boolean = false,
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
-    subtitleMaxLines: Int = 3,
+    subtitleMaxLines: Int = 10,
     trailing: (@Composable () -> Unit)? = null,
 ) {
     val alpha = if (enabled) 1f else 0.5f
@@ -159,7 +163,7 @@ fun GroupRow(
             Spacer(Modifier.width(14.dp))
         }
         Column(Modifier.weight(1f)) {
-            Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor.copy(alpha = alpha), maxLines = 4, overflow = TextOverflow.Ellipsis)
+            Text(title, style = MaterialTheme.typography.titleMedium, color = titleColor.copy(alpha = alpha), maxLines = 6, overflow = TextOverflow.Ellipsis)
             if (!subtitle.isNullOrBlank()) {
                 Text(
                     subtitle,

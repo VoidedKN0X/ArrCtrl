@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.common
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
 import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
@@ -203,7 +204,7 @@ private fun ReleaseRow(r: Release, sent: Boolean, onClick: () -> Unit) {
             r.title,
             style = MaterialTheme.typography.bodyMedium,
             color = if (r.rejected) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.onSurface,
-            maxLines = 3,
+            maxLines = textLines(3),
             overflow = TextOverflow.Ellipsis,
         )
         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -229,6 +230,6 @@ private fun ReleaseRow(r: Release, sent: Boolean, onClick: () -> Unit) {
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
-        r.rejections.take(3).forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 2, overflow = TextOverflow.Ellipsis) }
+        r.rejections.take(3).forEach { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = textLines(2), overflow = TextOverflow.Ellipsis) }
     }
 }

@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.movies
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
 import com.vknxworks.arrctrl.ui.components.CtrlBackButton
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
@@ -385,7 +386,7 @@ private fun Header(m: Movie, api: RadarrApi) {
         Poster(api.poster(m.id, large = true), m.title, Modifier.width(110.dp).aspectRatio(2f / 3f))
         Spacer(Modifier.width(16.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(m.title, style = MaterialTheme.typography.headlineSmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(m.title, style = MaterialTheme.typography.headlineSmall, maxLines = textLines(3), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(m.year?.toString(), m.runtime?.let { stringResource(R.string.minutes_short, it) }, m.certification).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,

@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.series
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.ui.draw.clip
@@ -375,7 +376,7 @@ private fun SeriesHeader(s: Series, api: SonarrApi) {
         Poster(api.poster(s.id, large = true), s.title, Modifier.width(110.dp).aspectRatio(2f / 3f))
         Spacer(Modifier.width(16.dp))
         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text(s.title, style = MaterialTheme.typography.headlineSmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+            Text(s.title, style = MaterialTheme.typography.headlineSmall, maxLines = textLines(3), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(s.year?.toString(), s.network, s.runtime?.let { stringResource(R.string.minutes_short, it) }, s.certification).joinToString(" · "),
                 style = MaterialTheme.typography.bodyMedium,
@@ -400,7 +401,8 @@ private fun SeriesHeader(s: Series, api: SonarrApi) {
 fun ActionButton(icon: ImageVector, label: String, danger: Boolean = false, width: androidx.compose.ui.unit.Dp = 84.dp, onClick: () -> Unit) {
     val tint = if (danger) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface
     Column(
-        Modifier.width(width).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick),
+        // (wider with large text: the row scrolls sideways)
+        Modifier.width(width * androidx.compose.ui.platform.LocalDensity.current.fontScale.coerceIn(1f, 1.4f)).clip(MaterialTheme.shapes.medium).clickable(role = Role.Button, onClick = onClick),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         Box(Modifier.size(48.dp), contentAlignment = Alignment.Center) {

@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.more
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -192,7 +193,7 @@ private fun BackupsTab(server: Server) {
                 backups != null -> items(backups, key = { it.id }) { b ->
                     Row(Modifier.fillMaxWidth().padding(start = Gutter, end = 4.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text(b.name, style = CtrlType.Mono, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(b.name, style = CtrlType.Mono, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                             Text(
                                 listOfNotNull(
                                     stringResource(
@@ -418,14 +419,14 @@ private fun LogsTab(server: Server) {
                                 e.message,
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface,
-                                maxLines = 3,
+                                maxLines = textLines(3),
                                 overflow = TextOverflow.Ellipsis,
                             )
                             Text(
                                 listOfNotNull(e.level.uppercase(), e.logger, e.time?.let { relative(it.toEpochMilli()) }).joinToString(" · "),
                                 style = MaterialTheme.typography.labelSmall,
                                 color = if (warn) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
-                                maxLines = 1,
+                                maxLines = textLines(1),
                                 overflow = TextOverflow.Ellipsis,
                             )
                         }
@@ -461,7 +462,7 @@ private fun LogsTab(server: Server) {
         CtrlAlertDialog(
             onDismissRequest = { open = null },
             icon = { Icon(Icons.Outlined.Info, null) },
-            title = { Text(listOfNotNull(e.level.uppercase(), e.logger).joinToString(" · "), maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            title = { Text(listOfNotNull(e.level.uppercase(), e.logger).joinToString(" · "), maxLines = textLines(2), overflow = TextOverflow.Ellipsis) },
             text = {
                 SelectionContainer {
                     Column(Modifier.heightIn(max = 420.dp).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {

@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.arrctrl.ui.nav.ActivityRoute
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -146,7 +147,7 @@ private fun HistoryRow(h: HistoryItem, showServer: Boolean) {
         )
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(h.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(h.title, style = MaterialTheme.typography.titleSmall, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             val when_ = h.date?.let {
                 DateUtils.getRelativeTimeSpanString(it.toEpochMilli(), System.currentTimeMillis(), DateUtils.MINUTE_IN_MILLIS).toString()
             }
@@ -154,13 +155,13 @@ private fun HistoryRow(h: HistoryItem, showServer: Boolean) {
                 listOfNotNull(h.kind.label(), h.detail, when_, if (showServer) h.server.name else null).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
+                maxLines = textLines(2),
                 overflow = TextOverflow.Ellipsis,
             )
             h.release?.takeIf { it != h.title }?.let {
-                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(it, style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             }
-            if (bad) h.reason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+            if (bad) h.reason?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = textLines(3), overflow = TextOverflow.Ellipsis) }
             h.quality?.let { Chip(it) }
         }
     }

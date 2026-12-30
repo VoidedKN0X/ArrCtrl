@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.components.ErrorInView
 import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.arrctrl.ui.nav.ActivityRoute
@@ -128,7 +129,7 @@ private fun QueueRow(q: QueueItem, showServer: Boolean, onClick: () -> Unit) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(q.server.type.icon, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.width(10.dp))
-            Text(q.title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(q.title, style = MaterialTheme.typography.titleMedium, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(8.dp))
             if (q.hasWarning) {
                 Icon(Icons.Outlined.WarningAmber, stringResource(R.string.queue_needs_attention), Modifier.size(18.dp), tint = MaterialTheme.colorScheme.error)
@@ -140,15 +141,15 @@ private fun QueueRow(q: QueueItem, showServer: Boolean, onClick: () -> Unit) {
         }
         val sub = listOfNotNull(q.detail, if (showServer) q.server.name else null).joinToString(" · ")
         if (sub.isNotBlank()) {
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(sub, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
         }
         CtrlProgressBar(
             progress = { q.progress },
             modifier = Modifier.fillMaxWidth().padding(vertical = 2.dp),
             color = if (q.hasWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
         )
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            q.quality?.let { Chip(it) }
+        val large = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
+        val state: @Composable () -> Unit = {
             Text(
                 listOfNotNull(
                     queueStatusText(q),
@@ -157,12 +158,22 @@ private fun QueueRow(q: QueueItem, showServer: Boolean, onClick: () -> Unit) {
                 ).joinToString(" · "),
                 style = CtrlType.Mono,
                 color = if (q.hasWarning) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
+                maxLines = textLines(if (large) 4 else 2),
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        // With large text the quality takes half the width: then the state stands below it.
+        if (large) {
+            q.quality?.let { Chip(it) }
+            state()
+        } else {
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                q.quality?.let { Chip(it) }
+                state()
+            }
+        }
         q.messages.firstOrNull()?.let {
-            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
         }
     }
 }

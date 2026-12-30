@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.more
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.components.ServerErrorPage
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
@@ -76,7 +77,9 @@ fun AutobrrScreen() = ToolScaffold(stringResource(R.string.service_autobrr), Ser
     var tab by rememberSaveable { mutableIntStateOf(0) }
     var stats by remember { mutableStateOf<AutobrrStats?>(null) }
     LaunchedEffect(Unit) { runCatching { api.stats() }.onSuccess { stats = it } }
-    Column(Modifier.fillMaxSize()) {
+    // On its side a phone is too low for the four numbers above the list: there they scroll with it.
+    val low = with(androidx.compose.ui.platform.LocalDensity.current) { androidx.compose.ui.platform.LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+    val numbers: @Composable () -> Unit = {
         stats?.let { s ->
             Row(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 StatTile(stringResource(R.string.autobrr_seen), s.total.toString(), Modifier.weight(1f))
@@ -85,15 +88,18 @@ fun AutobrrScreen() = ToolScaffold(stringResource(R.string.service_autobrr), Ser
                 StatTile(stringResource(R.string.autobrr_errors), s.errors.toString(), Modifier.weight(1f), highlight = s.errors > 0)
             }
         }
+    }
+    Column(Modifier.fillMaxSize()) {
+        if (!low) numbers()
         SecondaryTabRow(selectedTabIndex = tab, containerColor = androidx.compose.ui.graphics.Color.Transparent) {
             listOf(R.string.autobrr_releases, R.string.autobrr_filters, R.string.autobrr_irc).forEachIndexed { i, l ->
                 Tab(selected = tab == i, onClick = { tab = i }, text = { com.vknxworks.arrctrl.ui.components.FitLine(stringResource(l), androidx.compose.material3.LocalTextStyle.current, androidx.compose.material3.LocalContentColor.current) })
             }
         }
         when (tab) {
-            0 -> ReleasesTab(server, api)
-            1 -> FiltersTab(server, api)
-            else -> IrcTab(server, api)
+            0 -> ReleasesTab(server, api, numbers.takeIf { low })
+            1 -> FiltersTab(server, api, numbers.takeIf { low })
+            else -> IrcTab(server, api, numbers.takeIf { low })
         }
     }
 }
@@ -119,7 +125,7 @@ private fun outcomeColors(o: String): Pair<Color, Color> = when (o) {
 }
 
 @Composable
-private fun ReleasesTab(server: Server, api: AutobrrApi) {
+private fun ReleasesTab(server: Server, api: AutobrrApi, head: (@Composable () -> Unit)?) {
     val scope = rememberCoroutineScope()
     var items by remember { mutableStateOf<List<AutobrrRelease>?>(null) }
     var total by remember { mutableLongStateOf(0L) }
@@ -142,10 +148,11 @@ private fun ReleasesTab(server: Server, api: AutobrrApi) {
             l == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             l.isEmpty() -> MessageView(Icons.Outlined.Inbox, stringResource(R.string.autobrr_no_releases))
             else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 32.dp)) {
+            head?.let { item(key = "numbers") { it() } }
                 items(l, key = { it.id }) { r ->
                     val (bg, fg) = outcomeColors(r.outcome)
                     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(r.name, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(r.name, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                         FlowRow(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Chip(outcomeLabel(r.outcome), bg, fg)
                             r.filter?.let { Chip(it) }
@@ -157,7 +164,7 @@ private fun ReleasesTab(server: Server, api: AutobrrApi) {
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         (r.rejections + r.actions.flatMap { it.rejections }).distinct().take(3).forEach {
-                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                         }
                     }
                 }
@@ -177,7 +184,7 @@ private fun ReleasesTab(server: Server, api: AutobrrApi) {
 }
 
 @Composable
-private fun FiltersTab(server: Server, api: AutobrrApi) {
+private fun FiltersTab(server: Server, api: AutobrrApi, head: (@Composable () -> Unit)?) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var items by remember { mutableStateOf<List<AutobrrFilter>?>(null) }
@@ -190,6 +197,7 @@ private fun FiltersTab(server: Server, api: AutobrrApi) {
         l == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         l.isEmpty() -> MessageView(Icons.Outlined.FilterAltOff, stringResource(R.string.autobrr_no_filters))
         else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp)) {
+            head?.let { item(key = "numbers") { it() } }
             items(l, key = { it.id }) { f ->
                 Row(Modifier.fillMaxWidth().padding(start = Gutter, end = 12.dp, top = 6.dp, bottom = 6.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
@@ -210,7 +218,7 @@ private fun FiltersTab(server: Server, api: AutobrrApi) {
 }
 
 @Composable
-private fun IrcTab(server: Server, api: AutobrrApi) {
+private fun IrcTab(server: Server, api: AutobrrApi, head: (@Composable () -> Unit)?) {
     var items by remember { mutableStateOf<List<IrcNetwork>?>(null) }
     var error by remember { mutableStateOf<TestResult?>(null) }
     val scope = rememberCoroutineScope()
@@ -222,6 +230,7 @@ private fun IrcTab(server: Server, api: AutobrrApi) {
         l == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         l.isEmpty() -> MessageView(Icons.Outlined.LinkOff, stringResource(R.string.autobrr_no_irc))
         else -> LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(vertical = 8.dp, horizontal = 0.dp)) {
+            head?.let { item(key = "numbers") { it() } }
             items(l, key = { it.id }) { n ->
                 val ok = n.enabled && n.connected && n.healthy
                 Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {

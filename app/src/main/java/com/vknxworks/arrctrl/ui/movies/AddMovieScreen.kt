@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.movies
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
@@ -169,7 +170,7 @@ fun AddMovieScreen(serverId: String, initialTerm: String? = null) {
                                 m.genres.take(3).joinToString(", ").ifBlank { null },
                             ).joinToString(" · ")
                             if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            m.overview?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+                            m.overview?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = textLines(3), overflow = TextOverflow.Ellipsis) }
                             if (m.inLibraryId != null) Chip(stringResource(R.string.movie_in_library), MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onTertiary)
                         }
                     }

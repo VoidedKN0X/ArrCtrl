@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.more
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.theme.CtrlShapes
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
@@ -161,7 +162,7 @@ fun CleanuparrScreen() = ToolScaffold(stringResource(R.string.service_cleanuparr
                 item { SectionTitle(stringResource(R.string.cleanuparr_recent_strikes)) }
                 items(strikes, key = { "s-" + it.id }) { st ->
                     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
-                        Text(st.title, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        Text(st.title, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                         Text(
                             listOfNotNull(humanize(st.type), st.time?.let { relative(it.toEpochMilli()) }, if (st.dryRun) stringResource(R.string.cleanuparr_dry_run) else null).joinToString(" · "),
                             style = MaterialTheme.typography.labelSmall,
@@ -175,7 +176,7 @@ fun CleanuparrScreen() = ToolScaffold(stringResource(R.string.service_cleanuparr
                 items(events, key = { "e-" + it.id }) { e ->
                     val bad = e.severity.equals("Error", true) || e.severity.equals("Warning", true)
                     Column(Modifier.fillMaxWidth().padding(horizontal = Gutter, vertical = 6.dp)) {
-                        Text(e.message, style = MaterialTheme.typography.bodyMedium, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                        Text(e.message, style = MaterialTheme.typography.bodyMedium, color = if (bad) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface, maxLines = textLines(3), overflow = TextOverflow.Ellipsis)
                         Text(
                             listOfNotNull(humanize(e.type), e.severity, e.time?.let { relative(it.toEpochMilli()) }).joinToString(" · "),
                             style = MaterialTheme.typography.labelSmall,

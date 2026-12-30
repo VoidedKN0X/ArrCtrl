@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.more
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import android.widget.Toast
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -142,15 +143,15 @@ private fun saveFailure(context: android.content.Context, e: Throwable): String 
 @Composable
 private fun ListRow(title: String, subtitle: String, onClick: () -> Unit) {
     Column(Modifier.fillMaxWidth().clickable(onClick = onClick).padding(horizontal = Gutter).topDivider().heightIn(min = 52.dp).padding(vertical = 10.dp)) {
-        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
+        Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
     }
 }
 
 @Composable
 private fun SheetTitle(title: String, saving: Boolean, canSave: Boolean, onSave: () -> Unit) {
     Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, bottom = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+        Text(title, style = MaterialTheme.typography.titleLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
         if (saving) CircularProgressIndicator(Modifier.padding(end = 12.dp).width(20.dp), strokeWidth = 2.dp)
         else TextButton(onClick = onSave, enabled = canSave) { Text(stringResource(R.string.prof_save)) }
     }
@@ -277,6 +278,7 @@ private fun QualityProfileSheet(original: JsonObject, onDismiss: () -> Unit, sav
         shape = CtrlShapes.Sheet,
         tonalElevation = 0.dp,
     ) {
+        com.vknxworks.arrctrl.ui.components.SheetBars()
         SheetTitle(original.str("name").orEmpty(), saving, canSave = problem == null && draft != original) {
             saving = true
             scope.launch {
@@ -319,9 +321,9 @@ private fun QualityProfileSheet(original: JsonObject, onDismiss: () -> Unit, sav
             items(rows.reversed(), key = { "q-" + it.index }) { row ->
                 Row(Modifier.fillMaxWidth().padding(start = 24.dp, end = 12.dp, top = 2.dp, bottom = 2.dp), verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f).clickable { draft = ProfileEdits.setAllowed(draft, row.index, !row.allowed) }.padding(vertical = 6.dp)) {
-                        Text(row.name, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(row.name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
                         if (row.members.isNotEmpty()) {
-                            Text(row.members.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(row.members.joinToString(", "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                         }
                     }
                     RadioButton(
@@ -335,7 +337,12 @@ private fun QualityProfileSheet(original: JsonObject, onDismiss: () -> Unit, sav
             item(key = "s-head") {
                 SectionLabel(stringResource(R.string.prof_format_scores))
                 Hint(stringResource(R.string.prof_format_scores_hint))
-                Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                // Beside each other the two names are too long for large text: they lay over the lines above.
+                val apart = androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f
+                androidx.compose.foundation.layout.FlowRow(
+                    Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp), maxItemsInEachRow = if (apart) 1 else 2,
+                ) {
                     IntField(stringResource(R.string.prof_min_score), draft.int("minFormatScore") ?: 0, Modifier.weight(1f)) { draft = draft.with("minFormatScore", it) }
                     IntField(stringResource(R.string.prof_cutoff_score), draft.int("cutoffFormatScore") ?: 0, Modifier.weight(1f)) { draft = draft.with("cutoffFormatScore", it) }
                 }
@@ -351,7 +358,7 @@ private fun QualityProfileSheet(original: JsonObject, onDismiss: () -> Unit, sav
             }
             items(scores, key = { "s-" + it.formatId }) { s ->
                 Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp, vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Text(s.name, style = MaterialTheme.typography.bodyLarge, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                    Text(s.name, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(2), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                     Spacer(Modifier.width(12.dp))
                     IntField(stringResource(R.string.prof_score), s.score, Modifier.width(120.dp)) { draft = ProfileEdits.setFormatScore(draft, s.formatId, it) }
                 }
@@ -460,6 +467,7 @@ private fun CustomFormatSheet(
         shape = CtrlShapes.Sheet,
         tonalElevation = 0.dp,
     ) {
+        com.vknxworks.arrctrl.ui.components.SheetBars()
         SheetTitle(if (id == null) stringResource(R.string.prof_new_format) else original.str("name").orEmpty(), saving, canSave) {
             saving = true
             scope.launch {

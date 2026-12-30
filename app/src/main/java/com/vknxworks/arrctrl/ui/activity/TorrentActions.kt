@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.ui.text.style.TextOverflow
 import com.vknxworks.arrctrl.ui.components.CtrlAlertDialog
@@ -86,7 +87,7 @@ fun TorrentActionsSheet(
     if (dialog == null) {
         CtrlSheet(onDismissRequest = onDismiss) {
             Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(bottom = 8.dp)) {
-                Text(t.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
+                Text(t.name, style = MaterialTheme.typography.titleMedium, maxLines = textLines(2), overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
                 val actions = rememberTorrentActions(t, context, scope, onChanged)
                 if (t.kind.isStopped) {
                     ActionRow(Icons.Outlined.PlayArrow, stringResource(R.string.torrent_resume)) { actions.start(); onDismiss() }
@@ -285,7 +286,7 @@ private fun QueuePositionSheet(t: Torrent, onDismiss: () -> Unit, onChanged: () 
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     CtrlSheet(onDismissRequest = onDismiss) {
-        Column(Modifier.fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
+        Column(Modifier.verticalScroll(rememberScrollState()).fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
             Text(stringResource(R.string.torrent_queue_position), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
             fun go(m: QbitApi.Move) = rememberlessRun(context, scope, { onChanged(); onDismiss() }) { context.container.qbit(t.server).move(listOf(t.hash), m) }
             ActionRow(Icons.Outlined.KeyboardDoubleArrowUp, stringResource(R.string.torrent_queue_top)) { go(QbitApi.Move.TOP) }
@@ -334,7 +335,7 @@ private fun SetLocationDialog(t: Torrent, onDismiss: () -> Unit, onChanged: () -
         title = { Text(stringResource(R.string.torrent_set_location)) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                Text(t.name, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(t.name, style = MaterialTheme.typography.bodySmall, maxLines = textLines(2), overflow = TextOverflow.Ellipsis)
                 CtrlTextField(
                     value = path,
                     onValueChange = { path = it.replace("\n", "") },
@@ -352,7 +353,7 @@ private fun SetLocationDialog(t: Torrent, onDismiss: () -> Unit, onChanged: () -
                         ) {
                             Icon(Icons.Outlined.History, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
                             Spacer(Modifier.width(10.dp))
-                            Text(r, style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+                            Text(r, style = MaterialTheme.typography.bodyMedium, maxLines = textLines(2), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
                             IconButton(onClick = { RecentPaths.remove(context, t.server.id, r); recent = RecentPaths.get(context, t.server.id) }) {
                                 Icon(Icons.Outlined.Close, stringResource(R.string.torrent_location_forget))
                             }

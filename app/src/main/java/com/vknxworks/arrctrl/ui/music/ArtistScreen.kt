@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.music
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -197,7 +198,7 @@ fun ArtistScreen(serverId: String, artistId: Int) {
                 Poster(api.poster(a.id, large = true), a.name, Modifier.width(110.dp).aspectRatio(1f))
                 Spacer(Modifier.width(16.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(a.name, style = MaterialTheme.typography.headlineSmall, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(a.name, style = MaterialTheme.typography.headlineSmall, maxLines = textLines(3), overflow = TextOverflow.Ellipsis)
                     val meta = listOfNotNull(a.artistType, a.disambiguation, a.genres.take(2).joinToString(", ").ifBlank { null }).joinToString(" · ")
                     if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Row(horizontalArrangement = Arrangement.spacedBy(6.dp), verticalAlignment = Alignment.CenterVertically) {
@@ -349,12 +350,12 @@ private fun AlbumRow(al: Album, api: LidarrApi, onToggle: () -> Unit, onClick: (
         Poster(api.cover(al.id), "", Modifier.size(44.dp))
         Spacer(Modifier.width(12.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(al.title, style = MaterialTheme.typography.bodyLarge, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(al.title, style = MaterialTheme.typography.bodyLarge, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(al.year?.toString(), al.albumType, if (al.trackCount > 0) "${al.trackFileCount}/${al.trackCount}" else null).joinToString(" · "),
                 style = CtrlType.Mono,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
             )
             if (al.monitored && al.trackCount > 0) {
                 CtrlProgressBar(
@@ -389,7 +390,7 @@ private fun AlbumSheet(al: Album, api: LidarrApi, onDismiss: () -> Unit, onChang
                 Poster(api.cover(al.id), al.title, Modifier.size(96.dp))
                 Spacer(Modifier.width(16.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                    Text(al.title, style = MaterialTheme.typography.titleLarge, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                    Text(al.title, style = MaterialTheme.typography.titleLarge, maxLines = textLines(3), overflow = TextOverflow.Ellipsis)
                     al.disambiguation?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                     Text(
                         listOfNotNull(

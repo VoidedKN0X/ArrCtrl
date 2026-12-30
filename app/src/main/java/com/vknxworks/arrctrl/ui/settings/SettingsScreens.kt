@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.settings
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.theme.PulseAccent
 import com.vknxworks.arrctrl.ui.components.rememberNotificationAccess
@@ -124,7 +125,7 @@ fun YouScreen() {
                             ?: stringResource(R.string.you_no_servers),
                         style = CtrlType.Mono,
                         color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        maxLines = 1,
+                        maxLines = textLines(1),
                         overflow = TextOverflow.Ellipsis,
                     )
                     if (servers.size > 1) {

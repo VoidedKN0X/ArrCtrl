@@ -86,7 +86,7 @@ fun FitLine(text: String, style: androidx.compose.ui.text.TextStyle, color: Colo
         val k = if (constraints.hasBoundedWidth && wide > room && wide > 0) (room * 0.98f / wide).coerceIn(minScale, 1f) else 1f
         Text(
             text,
-            style = if (k < 1f) style.copy(fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (style.fontSize.toPx() * k).toSp() }, lineHeight = style.lineHeight) else style,
+            style = if (k < 1f) with(androidx.compose.ui.platform.LocalDensity.current) { style.copy(fontSize = (style.fontSize.toPx() * k).toSp(), lineHeight = style.lineHeight, letterSpacing = if (style.letterSpacing.isSp) (style.letterSpacing.toPx() * k).toSp() else style.letterSpacing) } else style,
             color = color, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis,
         )
     }
@@ -98,17 +98,24 @@ fun FitLine(text: String, style: androidx.compose.ui.text.TextStyle, color: Colo
  */
 @Composable
 fun FitWords(text: String, style: androidx.compose.ui.text.TextStyle, color: Color, modifier: Modifier = Modifier, textAlign: androidx.compose.ui.text.style.TextAlign? = null, maxLines: Int = 2, minScale: Float = 0.6f) {
-    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 4)
-    val tall = { width: Int -> measurer.measure(text, style, maxLines = maxLines, constraints = androidx.compose.ui.unit.Constraints(maxWidth = width.coerceAtLeast(1))).size.height }
-    androidx.compose.foundation.layout.BoxWithConstraints(modifier.then(AnswersIntrinsics({ measurer.measure(text, style, maxLines = 1, softWrap = false).size.width }, tall))) {
+    val measurer = androidx.compose.ui.text.rememberTextMeasurer(cacheSize = 8)
+    val density = androidx.compose.ui.platform.LocalDensity.current
+    // (the space between the letters too, or the last letter still falls to the next line)
+    val at = { k: Float -> if (k >= 1f) style else with(density) { style.copy(fontSize = (style.fontSize.toPx() * k).toSp(), letterSpacing = if (style.letterSpacing.isSp) (style.letterSpacing.toPx() * k).toSp() else style.letterSpacing, lineHeight = if (style.lineHeight.isSp) (style.lineHeight.toPx() * k).toSp() else style.lineHeight) } }
+    val laid = { width: Int, k: Float -> measurer.measure(text, at(k), maxLines = maxLines, overflow = TextOverflow.Ellipsis, constraints = androidx.compose.ui.unit.Constraints(maxWidth = width.coerceAtLeast(1))) }
+    val scale = { width: Int ->
+        val widest = text.split(' ', '\n').filter { it.isNotEmpty() }.maxOfOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width } ?: 0
+        var k = if (widest > width && widest > 0) (width * 0.97f / widest).coerceIn(minScale, 1f) else 1f
+        // Whole words, but more lines than there are: smaller still, before the end is cut off.
+        while (k > minScale && laid(width, k).hasVisualOverflow) k = (k - 0.05f).coerceAtLeast(minScale)
+        k
+    }
+    androidx.compose.foundation.layout.BoxWithConstraints(modifier.then(AnswersIntrinsics({ measurer.measure(text, style, maxLines = 1, softWrap = false).size.width }, { w -> laid(w, scale(w)).size.height }))) {
         val room = constraints.maxWidth
-        val widest = androidx.compose.runtime.remember(text, style, androidx.compose.ui.platform.LocalDensity.current) {
-            text.split(' ', '\n').filter { it.isNotEmpty() }.maxOfOrNull { measurer.measure(it, style, maxLines = 1, softWrap = false).size.width } ?: 0
-        }
-        val k = if (constraints.hasBoundedWidth && widest > room && widest > 0) (room * 0.97f / widest).coerceIn(minScale, 1f) else 1f
+        val k = androidx.compose.runtime.remember(text, style, density, room, maxLines) { if (constraints.hasBoundedWidth) scale(room) else 1f }
         Text(
             text,
-            style = if (k < 1f) style.copy(fontSize = with(androidx.compose.ui.platform.LocalDensity.current) { (style.fontSize.toPx() * k).toSp() }) else style,
+            style = at(k),
             color = color, maxLines = maxLines, overflow = TextOverflow.Ellipsis, textAlign = textAlign,
         )
     }

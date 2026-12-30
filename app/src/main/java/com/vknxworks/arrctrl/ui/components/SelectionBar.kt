@@ -25,7 +25,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.vknxworks.arrctrl.R
 
@@ -41,14 +40,7 @@ fun SelectionBar(count: Int, onClose: () -> Unit, onSelectAll: () -> Unit, onAct
     var menu by remember { mutableStateOf(false) }
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
         IconButton(onClick = onClose) { Icon(Icons.Outlined.Close, stringResource(R.string.selection_clear)) }
-        Text(
-            stringResource(R.string.selection_count, count),
-            style = MaterialTheme.typography.titleMedium,
-            maxLines = 1,
-            softWrap = false,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f).padding(start = 4.dp),
-        )
+        FitLine(stringResource(R.string.selection_count, count), MaterialTheme.typography.titleMedium, MaterialTheme.colorScheme.onSurface, Modifier.weight(1f).padding(start = 4.dp))
         IconButton(onClick = { onAction(SelectionAction.MONITOR) }) { Icon(Icons.Outlined.BookmarkBorder, stringResource(R.string.bulk_monitor)) }
         IconButton(onClick = { onAction(SelectionAction.UNMONITOR) }) { Icon(Icons.Outlined.BookmarkRemove, stringResource(R.string.bulk_unmonitor)) }
         IconButton(onClick = { onAction(SelectionAction.SEARCH) }) { Icon(Icons.Outlined.Search, stringResource(R.string.bulk_search)) }

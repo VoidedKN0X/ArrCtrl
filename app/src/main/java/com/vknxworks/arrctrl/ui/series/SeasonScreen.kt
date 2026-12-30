@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.series
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.CtrlDropdownMenu
@@ -268,7 +269,7 @@ private fun EpisodeRow(e: Episode, downloading: Boolean, onToggle: () -> Unit, o
             Text(
                 listOfNotNull(e.number.toString() + ".", e.title).joinToString(" "),
                 style = MaterialTheme.typography.bodyLarge,
-                maxLines = 1,
+                maxLines = textLines(1),
                 overflow = TextOverflow.Ellipsis,
             )
             Text(

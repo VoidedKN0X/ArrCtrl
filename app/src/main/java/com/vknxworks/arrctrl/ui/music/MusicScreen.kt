@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.music
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -273,7 +274,7 @@ private fun ArtistRow(a: Artist, api: LidarrApi, downloading: Boolean, onClick: 
         Poster(api.poster(a.id), "", Modifier.width(54.dp).aspectRatio(1f))
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-            Text(a.name, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(a.name, style = MaterialTheme.typography.titleSmall, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             Text(
                 listOfNotNull(
                     androidx.compose.ui.res.pluralStringResource(R.plurals.album_count, a.albumCount, a.albumCount),
@@ -282,7 +283,7 @@ private fun ArtistRow(a: Artist, api: LidarrApi, downloading: Boolean, onClick: 
                 ).joinToString(" · "),
                 style = CtrlType.Mono,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
             )
             CtrlProgressBar(
                 progress = { a.progress },

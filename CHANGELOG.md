@@ -4,6 +4,19 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.6 (2026-12-30)
+
+CHECKED
+
+### Fixed
+- A film's subtitles no longer show an error when the page loads again before the first load is done. Found by reading the code.
+- **With large text or the phone on its side, menus and lists at the bottom of the screen scroll to their last row.**
+- In the calendar, with the phone on its side, the filters scroll with the list. They stood above it and left only a strip of the calendar. On the autobrr page, the four numbers do the same.
+- With large text, titles, names, settings and buttons get more lines instead of ending in dots.
+- In a quality profile, with large text, the names of the two scores no longer lie over the lines above them. In Activity, the state and the time left stand below the quality and can be read to their end.
+- With the phone on its side, or with large text, a question uses more of the screen and scrolls as a whole, so that a long one can be read to its end. Buttons that don't fit beside each other stand under each other.
+- The bars at the top and bottom of the screen keep readable icons while a list or menu is open.
+
 ## v1.20.5 (2026-12-27)
 
 Checked before this release was published, with made-up servers on a computer and test builds of this version.

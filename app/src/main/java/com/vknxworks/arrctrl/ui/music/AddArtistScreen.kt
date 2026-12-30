@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.music
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import android.widget.Toast
 import androidx.compose.foundation.background
@@ -226,7 +227,7 @@ fun AddArtistScreen(serverId: String) {
                             Text(a.name, style = MaterialTheme.typography.titleSmall)
                             val meta = listOfNotNull(a.artistType, a.disambiguation, a.genres.take(3).joinToString(", ").ifBlank { null }).joinToString(" · ")
                             if (meta.isNotBlank()) Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            a.overview?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = 3, overflow = TextOverflow.Ellipsis) }
+                            a.overview?.let { Text(it, style = MaterialTheme.typography.bodySmall, maxLines = textLines(3), overflow = TextOverflow.Ellipsis) }
                             if (a.inLibraryId != null) Chip(stringResource(R.string.movie_in_library), MaterialTheme.colorScheme.tertiary, MaterialTheme.colorScheme.onTertiary)
                         }
                     }

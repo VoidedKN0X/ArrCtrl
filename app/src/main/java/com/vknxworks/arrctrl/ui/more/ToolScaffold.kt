@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.more
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.sp
 import com.vknxworks.arrctrl.ui.components.CtrlFilterChip
@@ -83,7 +84,7 @@ fun StatTile(label: String, value: String, modifier: Modifier = Modifier, highli
     Surface(shape = MaterialTheme.shapes.medium, color = Color.Transparent, modifier = modifier) {
         Column(Modifier.padding(vertical = 10.dp)) {
             com.vknxworks.arrctrl.ui.components.FitLine(value, MaterialTheme.typography.titleLarge, if (highlight) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurface)
-            com.vknxworks.arrctrl.ui.components.FitWords(label, MaterialTheme.typography.labelSmall, MaterialTheme.colorScheme.onSurfaceVariant)
+            com.vknxworks.arrctrl.ui.components.FitWords(label, MaterialTheme.typography.labelSmall, MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(2))
         }
     }
 }

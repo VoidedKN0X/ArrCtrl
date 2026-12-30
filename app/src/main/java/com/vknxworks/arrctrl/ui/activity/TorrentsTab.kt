@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.nav.ScrollToTopOnReselect
 import com.vknxworks.arrctrl.ui.nav.ActivityRoute
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -167,7 +168,7 @@ private fun TorrentRow(t: Torrent, showServer: Boolean, onClick: () -> Unit, onL
             else -> CtrlColors.Stopped
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(t.name, style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
+            Text(t.name, style = MaterialTheme.typography.titleMedium, maxLines = textLines(2), overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
             Spacer(Modifier.width(10.dp))
             Text(Format.percent(t.progress), style = CtrlType.Status, color = stateColor)
             Spacer(Modifier.width(8.dp))
@@ -192,7 +193,7 @@ private fun TorrentRow(t: Torrent, showServer: Boolean, onClick: () -> Unit, onL
             ).joinToString(" · "),
             style = CtrlType.Mono,
             color = if (error) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 2,
+            maxLines = textLines(2),
             overflow = TextOverflow.Ellipsis,
         )
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -205,7 +206,7 @@ private fun TorrentRow(t: Torrent, showServer: Boolean, onClick: () -> Unit, onL
                 ),
                 style = CtrlType.Mono,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
+                maxLines = textLines(2),
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.weight(1f, fill = false),
             )

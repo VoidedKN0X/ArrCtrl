@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.wanted
 
+import com.vknxworks.arrctrl.ui.components.textLines
 import android.widget.Toast
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -244,7 +245,7 @@ fun WantedScreen(initialServerId: String? = null) {
                 Text(
                     stringResource(R.string.selection_count, selection.size),
                     style = MaterialTheme.typography.titleMedium,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    maxLines = textLines(1), overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f).padding(start = 4.dp),
                 )
                 IconButton(onClick = { selection = rows.map { it.id }.toSet() }) { Icon(Icons.Outlined.SelectAll, stringResource(R.string.selection_all)) }
@@ -279,7 +280,7 @@ fun WantedScreen(initialServerId: String? = null) {
                     colors = ctrlSegmentedColors(),
                     icon = {},
                 ) {
-                    com.vknxworks.arrctrl.ui.components.FitLine(if (cut == cutoff && page > 0 && total > 0) stringResource(R.string.label_count, label, total) else label, androidx.compose.material3.LocalTextStyle.current, androidx.compose.material3.LocalContentColor.current)
+                    com.vknxworks.arrctrl.ui.components.FitWords(if (cut == cutoff && page > 0 && total > 0) stringResource(R.string.label_count, label, total) else label, androidx.compose.material3.LocalTextStyle.current, androidx.compose.material3.LocalContentColor.current, textAlign = androidx.compose.ui.text.style.TextAlign.Center, minScale = 0.4f)
                 }
             }
         }
@@ -383,10 +384,10 @@ private fun WantedRow(w: WantedItem, server: Server, selected: Boolean, onClick:
         }
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            Text(w.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(w.title, style = MaterialTheme.typography.titleSmall, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             val sub = listOfNotNull(w.subtitle, w.dateMs?.let { date(it) }).joinToString(" · ")
             if (sub.isNotBlank()) {
-                Text(sub, style = CtrlType.Mono, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(sub, style = CtrlType.Mono, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
             }
             w.quality?.let { Chip(it) }
         }
