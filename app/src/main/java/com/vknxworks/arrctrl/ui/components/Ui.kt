@@ -47,6 +47,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import com.vknxworks.arrctrl.R
 import com.vknxworks.arrctrl.container
@@ -143,8 +144,11 @@ fun GroupRow(
     enabled: Boolean = true,
     onClick: (() -> Unit)? = null,
     subtitleMaxLines: Int = 10,
+    /** [trailing] is a button with a word: with large text it stands under the text, which would get no room beside it. */
+    wordButton: Boolean = false,
     trailing: (@Composable () -> Unit)? = null,
 ) {
+    val below = wordButton && LocalDensity.current.fontScale >= 1.3f
     val alpha = if (enabled) 1f else 0.5f
     Row(
         Modifier
@@ -173,8 +177,9 @@ fun GroupRow(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            if (below) trailing?.invoke()
         }
-        if (trailing != null) {
+        if (trailing != null && !below) {
             Spacer(Modifier.width(12.dp))
             trailing()
         } else if (showChevron && enabled) {

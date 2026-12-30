@@ -312,6 +312,7 @@ private fun PushRows(s: AppSettings, tick: Int, update: ((AppSettings) -> AppSet
             stringResource(R.string.notify_ntfy_missing_body),
             Icons.Outlined.ErrorOutline,
             iconTint = MaterialTheme.colorScheme.error,
+            wordButton = true,
             trailing = {
                 FilledTonalButton(onClick = {
                     runCatching { AppLock.expectReturn(); context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(UnifiedPush.NTFY_DOWNLOAD))) }

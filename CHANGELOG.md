@@ -4,6 +4,13 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.7 (2026-12-30)
+
+CHECKED
+
+### Fixed
+- With large text, the row under Notifications that says that ntfy isn't installed can be read. Its button took the room, so that the words stood three letters to a line and the explanation was cut off. The button now stands under the words. The same for "Forget" at a server's trusted certificate.
+
 ## v1.20.6 (2026-12-30)
 
 Checked before this release was published, with made-up servers on a computer and without a crash of ArrCtrl. On a Samsung Galaxy S9, with test copies shrunk like the released one that can only reach the made-up Radarr: updated from 1.20.5 with the app lock on, the PIN and the server were kept; a film's page, also after a new start; the lock was turned off and on again, each with a restart; a film, Activity and Calendar at the largest text upright, and on its side at the largest and at the normal text. On an Android emulator, with such copies: the made-up Radarr was added and a film opened, also after a new start. On an Android emulator, with copies that measure every page and eight made-up servers: German and French at the largest text upright, German on its side at the largest and at the normal text, with questions, menus and the sheets of the queue and of Bazarr open. **Not tried:** real servers, a real finger, and the page of a single torrent.

@@ -380,6 +380,7 @@ private fun ServerForm(type: ServiceType, existing: Server?, prefillName: String
                         stringResource(R.string.cert_pinned),
                         Tls.pretty(cert).take(47) + "…",
                         Icons.Outlined.VerifiedUser,
+                        wordButton = true,
                         trailing = { TextButton(onClick = { cert = ""; result = null }) { Text(stringResource(R.string.cert_forget)) } },
                     )
                 }
