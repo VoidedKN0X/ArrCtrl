@@ -6,6 +6,8 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 
 ## v1.20.9 (2026-12-31)
 
+Checked before this release was published, with made-up servers on a computer, with builds shrunk like the released one that could reach nothing else, and without a crash of ArrCtrl. **On a Samsung Galaxy S9:** updated from 1.20.8 with the app lock on, where the PIN and the server were kept; a film's page, also after a new start; Activity and Calendar; the app lock turned off and on again, with a restart after each. **On an Android emulator:** a word typed in the search under "Movies" and under "Series" with the phone on its side, in English and in German with the largest text: it stayed in sight, and it was still there under the title when the keyboard closed; a tag ticked by its word and saved, which the made-up Radarr received; "Hearing impaired" and "Forced" ticked by their words, where one turns the other off, and the search the made-up Bazarr received. In 1.20.8 the typed word was behind the keyboard. **Not tried:** real servers, and a real finger.
+
 ### Fixed
 - **With the phone on its side, what you type in the search field under "Movies" and "Series" stays in sight.** It stood behind the keyboard. The title makes room for it while the keyboard is open.
 - In the question for tags and in the one for a subtitle's language, a tap on the words ticks the box too.
