@@ -54,7 +54,7 @@ fun SpeedLimitsSheet(servers: List<Server>, onDismiss: () -> Unit, onSaved: () -
     val server = servers.firstOrNull { it.id == chosen } ?: servers.firstOrNull() ?: return
     CtrlSheet(onDismissRequest = onDismiss) {
         Column(
-            Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).navigationBarsPadding().imePadding().padding(horizontal = 24.dp, vertical = 8.dp),
+            Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             Text(stringResource(R.string.speed_limits_title), style = MaterialTheme.typography.titleLarge)
