@@ -1,5 +1,9 @@
 package com.vknxworks.arrctrl.ui.components
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.isImeVisible
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.ui.platform.LocalWindowInfo
 import com.vknxworks.arrctrl.ui.theme.secretHold
 import com.vknxworks.arrctrl.ui.theme.EggKind
 import com.vknxworks.arrctrl.ui.theme.rememberEgg
@@ -77,6 +81,7 @@ fun TabTitle(
     modifier: Modifier = Modifier,
     trailing: @Composable RowScope.() -> Unit = {},
 ) {
+    if (keyboardOnItsSide()) return
     // Easter egg: hold the page title.
     val egg = rememberEgg()
     val pirate = stringResource(R.string.egg_pirate)
@@ -91,6 +96,12 @@ fun TabTitle(
         )
     }
 }
+
+/** The keyboard is open on a phone on its side: there is room for a page's title or for the search field under it, not for both. */
+@OptIn(ExperimentalLayoutApi::class)
+@Composable
+fun keyboardOnItsSide(): Boolean =
+    WindowInsets.isImeVisible && with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() < 480.dp }
 
 /** The profile picture; tapping it opens the You page with servers, settings and About (there is no settings tab). */
 @Composable

@@ -1,6 +1,7 @@
 package com.vknxworks.arrctrl.ui.more
 
 import androidx.compose.foundation.horizontalScroll
+import com.vknxworks.arrctrl.ui.activity.CheckRow
 import com.vknxworks.arrctrl.ui.components.PullToRefreshBox
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
@@ -32,7 +33,6 @@ import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material.icons.outlined.Subtitles
 import androidx.compose.material.icons.outlined.SubtitlesOff
 import androidx.compose.material.icons.outlined.Translate
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -402,14 +402,8 @@ private fun LanguagePickerDialog(api: BazarrApi, onDismiss: () -> Unit, onPick: 
                             }
                         }
                     }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(hi, { hi = it; if (it) forced = false })
-                        Text(stringResource(R.string.bazarr_hi))
-                    }
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(forced, { forced = it; if (it) hi = false })
-                        Text(stringResource(R.string.bazarr_forced))
-                    }
+                    CheckRow(stringResource(R.string.bazarr_hi), hi) { hi = it; if (it) forced = false }
+                    CheckRow(stringResource(R.string.bazarr_forced), forced) { forced = it; if (it) hi = false }
                 }
             }
         },

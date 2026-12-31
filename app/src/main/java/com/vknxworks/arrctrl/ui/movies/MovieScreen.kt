@@ -38,7 +38,6 @@ import androidx.compose.material.icons.outlined.PlayArrow
 import androidx.compose.material.icons.outlined.Refresh
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Search
-import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -494,10 +493,7 @@ fun TagsPicker(all: List<Tag>, initial: Set<Int>, onDismiss: () -> Unit, onSave:
             if (all.isEmpty()) Text(stringResource(R.string.tags_none))
             else Column(Modifier.verticalScroll(rememberScrollState())) {
                 all.sortedBy { it.label.lowercase() }.forEach { t ->
-                    Row(verticalAlignment = Alignment.CenterVertically) {
-                        Checkbox(t.id in chosen, onCheckedChange = { on -> chosen = if (on) chosen + t.id else chosen - t.id })
-                        Text(t.label)
-                    }
+                    CheckRow(t.label, t.id in chosen) { on -> chosen = if (on) chosen + t.id else chosen - t.id }
                 }
             }
         },

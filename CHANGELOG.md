@@ -4,6 +4,12 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.9 (2026-12-31)
+
+### Fixed
+- **With the phone on its side, what you type in the search field under "Movies" and "Series" stays in sight.** It stood behind the keyboard. The title makes room for it while the keyboard is open.
+- In the question for tags and in the one for a subtitle's language, a tap on the words ticks the box too.
+
 ## v1.20.8 (2026-12-31)
 
 Checked before this release was published, with made-up servers on a computer, with builds shrunk like the released one that could reach nothing else, and without a crash of ArrCtrl. **On a Samsung Galaxy S9:** updated from 1.20.7 with the app lock on, where the PIN and the server were kept; a film's page, also after a new start; Activity and Calendar; the app lock turned off and on again, with a restart after each. **On an Android emulator:** the list of episodes for a manual import on its side, in English and in German with the largest text: the button was reached and used, and the file then had both episodes (in 1.20.7 it could not be reached); a priority that qBittorrent refused: ArrCtrl said so; the names and values of a torrent's details, in English and in German with the largest text; the tags of a torrent, typed with the keyboard open with normal and with the largest text, on its side and upright, also when the phone was turned: the text stayed in sight, was kept, and "Save" sent it; the question about a damaged list of servers, upright and on its side, with normal and with the largest text; the lowest field of the speed limits, upright and on its side. Also there, changed, saved and read again after a new start: a server's name and address, the settings, a film's monitoring, quality, availability and tags, the speed limits; and a torrent and a film, with a tag, were added. **Not tried:** real servers, a real finger, and choosing a .torrent file.
