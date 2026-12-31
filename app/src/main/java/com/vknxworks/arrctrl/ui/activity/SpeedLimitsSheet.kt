@@ -52,7 +52,7 @@ import kotlinx.coroutines.launch
 fun SpeedLimitsSheet(servers: List<Server>, onDismiss: () -> Unit, onSaved: () -> Unit) {
     var chosen by remember { mutableStateOf(servers.firstOrNull()?.id) }
     val server = servers.firstOrNull { it.id == chosen } ?: servers.firstOrNull() ?: return
-    CtrlSheet(onDismissRequest = onDismiss) {
+    CtrlSheet(onDismissRequest = onDismiss, whole = true) {
         Column(
             Modifier.fillMaxWidth().imePadding().verticalScroll(rememberScrollState()).navigationBarsPadding().padding(horizontal = 24.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(10.dp),

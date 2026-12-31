@@ -1,4 +1,5 @@
 package com.vknxworks.arrctrl.ui.components
+import androidx.compose.material3.rememberModalBottomSheetState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -594,9 +595,15 @@ private fun AllScrolls(title: (@Composable () -> Unit)?, text: (@Composable () -
 
 /** Bottom sheet: surface fill and 26dp top corners, no outline (the scrim separates it; a border modifier would be drawn before the sheet's own offset, in the wrong place). */
 @Composable
-fun CtrlSheet(onDismissRequest: () -> Unit, content: @Composable ColumnScope.() -> Unit) {
+fun CtrlSheet(
+    onDismissRequest: () -> Unit,
+    // Opened to its full height at once: a panel with fields. Half open, its lower part stays behind the keyboard.
+    whole: Boolean = false,
+    content: @Composable ColumnScope.() -> Unit,
+) {
     ModalBottomSheet(
         onDismissRequest = onDismissRequest,
+        sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = whole),
         containerColor = CtrlColors.Surface,
         shape = CtrlShapes.Sheet,
         tonalElevation = 0.dp,
