@@ -10,7 +10,7 @@ To publish a new version: bump `versionCode` and `versionName` in `app/build.gra
 - **With the phone on its side, episodes picked for a manual import can be used.** The list pushed the button below it off the screen.
 - **When qBittorrent refuses another priority for a file, ArrCtrl says so.** Before, the old one stayed and nothing was said.
 - With large text, the names of a torrent's details no longer break in the middle of a word. The value stands under the name then.
-- **A question with a field stays above the keyboard.** With the keyboard open, its buttons were behind it, with large text and with the phone on its side.
+- **While you type in a question, the field stays in sight and the buttons come right after it.** Before, they were behind the keyboard, with large text and with the phone on its side.
 - The question about a damaged list of servers looks like the other questions, and with large text or on its side it scrolls as a whole.
 - In the panel for the speed limits, the field you type in stays above the keyboard.
 
