@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import com.vknxworks.arrctrl.ui.servers.failureText
 import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.theme.CtrlColors
@@ -194,7 +195,10 @@ fun TorrentScreen(serverId: String, hash: String) {
                     DetailTab.INFO -> InfoTab(cur, props)
                     DetailTab.FILES -> FilesTab(files) { indexes, prio ->
                         scope.launch {
-                            runCatching { api.setFilePriority(hash, indexes, prio) }
+                            runCatching { api.setFilePriority(hash, indexes, prio) }.onFailure {
+                                if (it is CancellationException) throw it
+                                android.widget.Toast.makeText(context, failureText(context, it), android.widget.Toast.LENGTH_LONG).show()
+                            }
                             files = runCatching { api.files(hash) }.getOrNull() ?: files
                         }
                     }

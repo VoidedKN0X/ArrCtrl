@@ -416,7 +416,7 @@ private fun DamagedServersScreen() {
         LaunchedEffect(Unit) { if (safe.tryAgain()) asking = false }
         com.vknxworks.arrctrl.ui.components.SettingsNotice({ asking = false }, safe::tryAgain) { safe.startOver() }
     } else if (asking) {
-        androidx.compose.material3.AlertDialog(
+        com.vknxworks.arrctrl.ui.components.CtrlAlertDialog(
             onDismissRequest = { asking = false },
             title = { Text(stringResource(R.string.servers_damaged_action)) },
             text = { Text(stringResource(R.string.servers_damaged_confirm)) },

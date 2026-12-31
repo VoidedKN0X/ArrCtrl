@@ -290,6 +290,14 @@ private fun QueueSheet(q: QueueItem, model: ActivityModel, onDismiss: () -> Unit
 
 @Composable
 fun Detail(label: Int, value: String) {
+    // With large text a word of the label is wider than its column: the value stands under it then.
+    if (androidx.compose.ui.platform.LocalDensity.current.fontScale >= 1.3f) {
+        Column(Modifier.fillMaxWidth()) {
+            Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text(value, style = MaterialTheme.typography.bodyMedium)
+        }
+        return
+    }
     Row(Modifier.fillMaxWidth()) {
         Text(stringResource(label), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.width(110.dp))
         Text(value, style = MaterialTheme.typography.bodyMedium, modifier = Modifier.weight(1f))

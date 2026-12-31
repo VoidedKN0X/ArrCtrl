@@ -1,5 +1,7 @@
 package com.vknxworks.arrctrl.ui.activity
 
+import androidx.compose.ui.platform.LocalWindowInfo
+import androidx.compose.ui.platform.LocalDensity
 import com.vknxworks.arrctrl.ui.components.textLines
 import com.vknxworks.arrctrl.ui.theme.pulseBackground
 import com.vknxworks.arrctrl.ui.components.ctrlPrimaryButtonColors
@@ -302,16 +304,22 @@ private fun EpisodePicker(
     LaunchedEffect(series.id) { runCatching { api.episodes(series.id) }.onSuccess { eps = it }.onFailure { failed = true } }
     CtrlSheet(onDismissRequest = onDismiss) {
         Column(Modifier.fillMaxWidth().navigationBarsPadding()) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(series.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
-                TextButton(onClick = onChangeSeries) { Text(stringResource(R.string.manual_import_change_series)) }
+            // On a phone on its side the head scrolls with the list: above it, it left the list no room.
+            val low = with(LocalDensity.current) { LocalWindowInfo.current.containerSize.height.toDp() } < 480.dp
+            val head: @Composable () -> Unit = {
+                Row(Modifier.fillMaxWidth().padding(horizontal = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(series.title, style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f), maxLines = textLines(1), overflow = TextOverflow.Ellipsis)
+                    TextButton(onClick = onChangeSeries) { Text(stringResource(R.string.manual_import_change_series)) }
+                }
             }
             val list = eps
+            if (!low || failed || list == null) head()
             when {
                 failed -> Text(stringResource(R.string.load_failed), Modifier.padding(24.dp), color = MaterialTheme.colorScheme.error)
                 list == null -> Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
                 else -> {
-                    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 440.dp)) {
+                    LazyColumn(Modifier.fillMaxWidth().weight(1f, fill = false).heightIn(max = 440.dp)) {
+                        if (low) item { head() }
                         items(list, key = { it.id }) { e ->
                             Row(
                                 Modifier.fillMaxWidth().clickable { chosen = if (e.id in chosen) chosen - e.id else chosen + e.id }.padding(horizontal = 12.dp),
