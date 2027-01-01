@@ -4,6 +4,14 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.11 (2027-01-01)
+
+Checked before this release was published, with made-up servers on a computer, with builds shrunk like the released one, and without a crash of ArrCtrl. **On a Samsung Galaxy S9:** updated from 1.20.10 with the app lock on, where a wrong PIN was refused and the right one opened the app. **On an Android emulator:** the list of torrents, and a magnet link without its data yet with its trackers. Not tried: a magnet link in a real qBittorrent, and a real fingerprint.
+
+### Fixed
+- **Numbers that qBittorrent doesn't know yet are left out.** It writes -1 for them, and ArrCtrl showed that as a number: "-1 B free" when qBittorrent can't read the disk, and "0 / -1 × 0 B" pieces and a size of 0 B for a magnet link whose data isn't there yet.
+- A tracker that hasn't answered no longer shows 0 seeds, leeches and peers. What it hasn't said is a dash.
+
 ## v1.20.10 (2027-01-01)
 
 Checked before this release was published, with qBittorrent's and Prowlarr's own programs (qBittorrent 4.6.7, 5.1.4 and 5.3.2) and with made-up servers on a computer, with builds shrunk like the released one, and without a crash of ArrCtrl. **On an Android emulator,** each time compared with what qBittorrent or Prowlarr had afterwards: a torrent's share limits saved without a change and with another seeding time, where its own action, its own rule and its ratio stayed; a folder that qBittorrent can't make; a torrent it already has, added again; an indexer turned on that Prowlarr refuses; and the window for the speed limits, in six text sizes on its side and in three upright: opened, a field tapped, scrolled to its last line and closed with Back. **On a Samsung Galaxy S9:** updated from 1.20.9 with the app lock on, where a wrong PIN was refused and the right one opened the app. Not tried: servers that someone really uses, and a real fingerprint.
