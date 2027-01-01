@@ -276,7 +276,7 @@
     <string name="tracker_working">Werkt</string>
     <string name="tracker_updating">Bijwerken</string>
     <string name="tracker_not_working">Werkt niet</string>
-    <string name="tracker_counts">Seeds %1$d · Leeches %2$d · Peers %3$d</string>
+    <string name="tracker_counts">Seeds %1$s · Leeches %2$s · Peers %3$s</string>
     <string name="peers_none">Geen verbonden peers</string>
     <string name="torrent_add">Torrent toevoegen</string>
     <string name="torrent_add_title">Torrent toevoegen</string>

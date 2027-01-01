@@ -75,7 +75,8 @@ data class Transfer(val dlSpeed: Long, val upSpeed: Long, val altSpeed: Boolean,
 
 data class TorrentFile(val index: Int, val name: String, val size: Long, val progress: Double, val priority: Int)
 
-data class Tracker(val url: String, val status: Int, val message: String?, val peers: Int, val seeds: Int, val leeches: Int)
+/** [peers], [seeds] and [leeches] are null while the tracker hasn't said. */
+data class Tracker(val url: String, val status: Int, val message: String?, val peers: Int?, val seeds: Int?, val leeches: Int?)
 
 data class Peer(val address: String, val client: String?, val country: String?, val progress: Double, val dlSpeed: Long, val upSpeed: Long, val flags: String?)
 
@@ -94,6 +95,9 @@ data class TorrentProperties(
     val pieceSize: Long?,
     val shareRatio: Double?,
 )
+
+/** qBittorrent writes -1 for what it doesn't know (yet): a full or missing disk, a magnet link without its data, a tracker that hasn't answered. */
+internal fun <T : Number> known(n: T?): T? = n?.takeIf { it.toLong() >= 0 }
 
 // ---------- Client ----------
 
@@ -204,7 +208,7 @@ class QbitApi(private val http: Http, val server: Server) {
             dlSpeed = o.long("dl_info_speed") ?: 0,
             upSpeed = o.long("up_info_speed") ?: 0,
             altSpeed = o.bool("use_alt_speed_limits") ?: false,
-            freeSpace = o.long("free_space_on_disk"),
+            freeSpace = known(o.long("free_space_on_disk")),
         )
     }
 
@@ -367,17 +371,17 @@ class QbitApi(private val http: Http, val server: Server) {
         val o = getJson("/torrents/properties?hash=$hash") as? JsonObject
         return TorrentProperties(
             savePath = o.str("save_path"),
-            totalSize = o.long("total_size"),
+            totalSize = known(o.long("total_size")),
             downloaded = o.long("total_downloaded"),
             uploaded = o.long("total_uploaded"),
             timeElapsed = o.long("time_elapsed"),
             seedingTime = o.long("seeding_time"),
-            addedOn = o.long("addition_date"),
+            addedOn = known(o.long("addition_date")),
             completionOn = o.long("completion_date")?.takeIf { it > 0 },
             comment = o.str("comment"),
             piecesHave = o.int("pieces_have"),
-            piecesNum = o.int("pieces_num"),
-            pieceSize = o.long("piece_size"),
+            piecesNum = known(o.int("pieces_num")),
+            pieceSize = known(o.long("piece_size")),
             shareRatio = o.dbl("share_ratio"),
         )
     }
@@ -397,9 +401,9 @@ class QbitApi(private val http: Http, val server: Server) {
             url = o.str("url").orEmpty(),
             status = o.int("status") ?: 0,
             message = o.str("msg"),
-            peers = o.int("num_peers") ?: 0,
-            seeds = o.int("num_seeds") ?: 0,
-            leeches = o.int("num_leeches") ?: 0,
+            peers = known(o.int("num_peers")),
+            seeds = known(o.int("num_seeds")),
+            leeches = known(o.int("num_leeches")),
         )
     }
 

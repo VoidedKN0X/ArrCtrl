@@ -276,7 +276,7 @@
     <string name="tracker_working">Fonctionne</string>
     <string name="tracker_updating">Mise à jour</string>
     <string name="tracker_not_working">Ne fonctionne pas</string>
-    <string name="tracker_counts">Seeds %1$d · Leeches %2$d · Peers %3$d</string>
+    <string name="tracker_counts">Seeds %1$s · Leeches %2$s · Peers %3$s</string>
     <string name="peers_none">Aucun peer connecté</string>
     <string name="torrent_add">Ajouter un torrent</string>
     <string name="torrent_add_title">Ajouter un torrent</string>

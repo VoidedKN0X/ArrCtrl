@@ -332,7 +332,7 @@
     <string name="tracker_working">Working</string>
     <string name="tracker_updating">Updating</string>
     <string name="tracker_not_working">Not working</string>
-    <string name="tracker_counts">Seeds %1$d · Leeches %2$d · Peers %3$d</string>
+    <string name="tracker_counts">Seeds %1$s · Leeches %2$s · Peers %3$s</string>
     <string name="peers_none">No connected peers</string>
 
     <!-- Add torrent -->

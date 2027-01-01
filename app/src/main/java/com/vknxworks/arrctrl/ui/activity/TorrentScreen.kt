@@ -170,7 +170,7 @@ fun TorrentScreen(serverId: String, hash: String) {
             Column(Modifier.padding(horizontal = Gutter, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
                 CtrlProgressBar(progress = { cur.progress.toFloat() }, modifier = Modifier.fillMaxWidth())
                 Text(
-                    listOfNotNull(torrentStateText(cur), Format.percent(cur.progress), Format.bytes(cur.size), Format.eta(cur.eta)).joinToString(" · "),
+                    listOfNotNull(torrentStateText(cur), Format.percent(cur.progress), cur.size.takeIf { it > 0 }?.let { Format.bytes(it) }, Format.eta(cur.eta)).joinToString(" · "),
                     style = MaterialTheme.typography.labelLarge,
                 )
                 Text(
@@ -292,6 +292,8 @@ private fun filePriorityLabel(p: Int): Int = when (p) {
     else -> R.string.file_priority_normal
 }
 
+private fun count(n: Int?): String = n?.toString() ?: "–"
+
 @Composable
 private fun TrackersTab(trackers: List<Tracker>?) {
     if (trackers == null) { Loading(); return }
@@ -310,7 +312,7 @@ private fun TrackersTab(trackers: List<Tracker>?) {
                 )
                 Text(
                     if (tr.url.startsWith("** [")) status else
-                        listOf(status, stringResource(R.string.tracker_counts, tr.seeds.coerceAtLeast(0), tr.leeches.coerceAtLeast(0), tr.peers.coerceAtLeast(0))).joinToString(" · "),
+                        listOfNotNull(status, if (tr.seeds == null && tr.leeches == null && tr.peers == null) null else stringResource(R.string.tracker_counts, count(tr.seeds), count(tr.leeches), count(tr.peers))).joinToString(" · "),
                     style = MaterialTheme.typography.labelSmall,
                     color = if (tr.status == 4) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
                 )

@@ -188,7 +188,7 @@ private fun TorrentRow(t: Torrent, showServer: Boolean, onClick: () -> Unit, onL
             listOfNotNull(
                 torrentStateText(t),
                 Format.percent(t.progress),
-                Format.bytes(t.size),
+                t.size.takeIf { it > 0 }?.let { Format.bytes(it) }, // A magnet link has no size until its data is there.
                 if (t.progress < 1.0) Format.eta(t.eta) else null,
             ).joinToString(" · "),
             style = CtrlType.Mono,
