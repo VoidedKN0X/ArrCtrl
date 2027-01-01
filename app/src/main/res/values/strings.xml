@@ -952,6 +952,7 @@
     <string name="error_locked">ArrCtrl is locked. Unlock it and try again.</string>
     <string name="error_redirect_blocked">The server redirected to another address, so nothing was sent there.</string>
     <string name="error_not_torrent">qBittorrent didn\'t accept this as a torrent.</string>
+    <string name="torrent_not_added">qBittorrent added nothing. Either it has this torrent already, or this isn\'t a torrent.</string>
     <string name="age_under_hour">&lt;1h</string>
     <string name="age_hours">%1$dh</string>
     <string name="age_days">%1$dd</string>

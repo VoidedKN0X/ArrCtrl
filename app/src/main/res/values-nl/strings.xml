@@ -844,6 +844,7 @@
     <string name="error_locked">ArrCtrl is vergrendeld. Ontgrendel de app en probeer opnieuw.</string>
     <string name="error_redirect_blocked">De server verwees door naar een ander adres, dus er is niets naartoe gestuurd.</string>
     <string name="error_not_torrent">qBittorrent aanvaardde dit niet als torrent.</string>
+    <string name="torrent_not_added">qBittorrent heeft niets toegevoegd. Het heeft deze torrent al, of dit is geen torrent.</string>
     <string name="age_under_hour">&lt;1u</string>
     <string name="age_hours">%1$du</string>
     <string name="age_years">%1$dj</string>

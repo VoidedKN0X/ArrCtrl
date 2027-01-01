@@ -299,20 +299,25 @@ class QbitApi(private val http: Http, val server: Server) {
         postForm("/torrents/setLocation", "hashes" to hashes.joinToString("|"), "location" to location.trim())
 
     /**
-     * Per-torrent share limits (POST /torrents/setShareLimits). For each value [LIMIT_GLOBAL] means "use the
-     * global limit" and [LIMIT_NONE] "unlimited"; times are in minutes. The action and mode stay on qBittorrent's
-     * defaults (5.x requires them; older versions ignore them).
+     * One torrent's share limits (POST /torrents/setShareLimits). For each value [LIMIT_GLOBAL] means "use the
+     * global limit" and [LIMIT_NONE] "unlimited"; times are in minutes. qBittorrent sets everything that belongs to
+     * them at once: what the app doesn't show (the action when a limit is reached, since 5.2; one or all of them,
+     * since 5.3) goes back as the torrent has it now.
      */
-    suspend fun setShareLimits(hashes: List<String>, ratio: Double, seedingMinutes: Int, inactiveMinutes: Int) =
-        postForm(
-            "/torrents/setShareLimits",
-            "hashes" to hashes.joinToString("|"),
-            "ratioLimit" to String.format(java.util.Locale.ROOT, "%.2f", ratio),
+    suspend fun setShareLimits(hash: String, ratio: Double, seedingMinutes: Int, inactiveMinutes: Int) {
+        val now = getJson("/torrents/info?hashes=$hash").objects().firstOrNull()
+        val form = mutableListOf(
+            "hashes" to hash,
+            "ratioLimit" to java.math.BigDecimal.valueOf(ratio).toPlainString(),
             "seedingTimeLimit" to seedingMinutes.toString(),
             "inactiveSeedingTimeLimit" to inactiveMinutes.toString(),
-            "shareLimitAction" to "Default",
-            "shareLimitsMode" to "Default",
+            "shareLimitAction" to (now?.str("share_limit_action") ?: "Default"),
+            "shareLimitsMode" to (now?.str("share_limits_mode") ?: "Default"),
         )
+        // (Not in a release yet; it is refused without it.)
+        now?.str("min_seed_count_limit")?.let { form += "minSeedCountLimit" to it }
+        postForm("/torrents/setShareLimits", *form.toTypedArray())
+    }
 
     // ---------- Global speed limits ----------
 
@@ -418,6 +423,8 @@ class QbitApi(private val http: Http, val server: Server) {
         (getJson("/torrents/categories") as? JsonObject)?.keys?.sortedBy { it.lowercase() }.orEmpty()
 
     // ---------- Adding ----------
+    // qBittorrent up to 5.1 says "Fails." for what isn't a torrent and for one it already has; newer ones say 415 for
+    // the first and 409 for the second.
 
     /** Adds magnet links or http(s) .torrent URLs (one per line). */
     suspend fun addLinks(links: List<String>, category: String?, stopped: Boolean) = authed {
@@ -426,7 +433,7 @@ class QbitApi(private val http: Http, val server: Server) {
             .apply { addOptions(this, category, stopped) }
             .build()
         val text = Api.text(client, Api.post(url("/torrents/add"), body))
-        if (text.trim().startsWith("Fails", ignoreCase = true)) throw ApiException(415, "Not a valid torrent")
+        if (text.trim().startsWith("Fails", ignoreCase = true)) throw ApiException(409, "Nothing added")
     }
 
     /** Adds a .torrent file's contents. */
@@ -436,7 +443,7 @@ class QbitApi(private val http: Http, val server: Server) {
             .apply { addOptions(this, category, stopped) }
             .build()
         val text = Api.text(client, Api.post(url("/torrents/add"), body))
-        if (text.trim().startsWith("Fails", ignoreCase = true)) throw ApiException(415, "Not a valid torrent")
+        if (text.trim().startsWith("Fails", ignoreCase = true)) throw ApiException(409, "Nothing added")
     }
 
     private fun addOptions(b: MultipartBody.Builder, category: String?, stopped: Boolean) {

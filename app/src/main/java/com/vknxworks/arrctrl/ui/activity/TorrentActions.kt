@@ -144,12 +144,7 @@ class TorrentActions(private val t: Torrent, private val context: Context, priva
         scope.launch {
             runCatching { api.block() }
                 .onSuccess { onChanged() }
-                .onFailure { e ->
-                    val msg = if (e is com.vknxworks.arrctrl.data.api.ApiException && e.code == 409) {
-                        context.getString(R.string.torrent_queueing_off)
-                    } else failureText(context, e)
-                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
-                }
+                .onFailure { Toast.makeText(context, failureText(context, it), Toast.LENGTH_LONG).show() }
         }
     }
 
@@ -288,7 +283,7 @@ private fun QueuePositionSheet(t: Torrent, onDismiss: () -> Unit, onChanged: () 
     CtrlSheet(onDismissRequest = onDismiss) {
         Column(Modifier.verticalScroll(rememberScrollState()).fillMaxWidth().navigationBarsPadding().padding(bottom = 8.dp)) {
             Text(stringResource(R.string.torrent_queue_position), style = MaterialTheme.typography.titleLarge, modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp))
-            fun go(m: QbitApi.Move) = rememberlessRun(context, scope, { onChanged(); onDismiss() }) { context.container.qbit(t.server).move(listOf(t.hash), m) }
+            fun go(m: QbitApi.Move) = rememberlessRun(context, scope, { onChanged(); onDismiss() }, queue = true) { context.container.qbit(t.server).move(listOf(t.hash), m) }
             ActionRow(Icons.Outlined.KeyboardDoubleArrowUp, stringResource(R.string.torrent_queue_top)) { go(QbitApi.Move.TOP) }
             ActionRow(Icons.Outlined.KeyboardDoubleArrowUp, stringResource(R.string.torrent_queue_up)) { go(QbitApi.Move.UP) }
             ActionRow(Icons.Outlined.KeyboardDoubleArrowDown, stringResource(R.string.torrent_queue_down)) { go(QbitApi.Move.DOWN) }
@@ -303,13 +298,13 @@ private fun QueuePositionSheet(t: Torrent, onDismiss: () -> Unit, onChanged: () 
     }
 }
 
-/** Runs a qBittorrent call from a click handler; toast on failure, [then] on success. */
-private fun rememberlessRun(context: Context, scope: CoroutineScope, then: () -> Unit, block: suspend () -> Unit) {
+/** Runs a qBittorrent call from a click handler; toast on failure, [then] on success. In the [queue], 409 means that queueing is off. */
+private fun rememberlessRun(context: Context, scope: CoroutineScope, then: () -> Unit, queue: Boolean = false, block: suspend () -> Unit) {
     scope.launch {
         runCatching { block() }
             .onSuccess { then() }
             .onFailure { e ->
-                val msg = if (e is com.vknxworks.arrctrl.data.api.ApiException && e.code == 409) {
+                val msg = if (queue && e is com.vknxworks.arrctrl.data.api.ApiException && e.code == 409) {
                     context.getString(R.string.torrent_queueing_off)
                 } else failureText(context, e)
                 Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
@@ -406,13 +401,15 @@ private fun ShareLimitsDialog(t: Torrent, onDismiss: () -> Unit, onChanged: () -
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var ratioMode by remember { mutableStateOf(limitMode(t.ratioLimit)) }
-    var ratio by remember { mutableStateOf(if (t.ratioLimit >= 0) String.format(java.util.Locale.ROOT, "%.2f", t.ratioLimit) else "") }
+    val ratioShown = remember { if (t.ratioLimit >= 0) String.format(java.util.Locale.ROOT, "%.2f", t.ratioLimit) else "" }
+    var ratio by remember { mutableStateOf(ratioShown) }
     var seedMode by remember { mutableStateOf(limitMode(t.seedingTimeLimit.toDouble())) }
     var seed by remember { mutableStateOf(if (t.seedingTimeLimit >= 0) t.seedingTimeLimit.toString() else "") }
     var idleMode by remember { mutableStateOf(limitMode(t.inactiveSeedingTimeLimit.toDouble())) }
     var idle by remember { mutableStateOf(if (t.inactiveSeedingTimeLimit >= 0) t.inactiveSeedingTimeLimit.toString() else "") }
 
-    val ratioValue = ratio.replace(',', '.').toDoubleOrNull()
+    // Shown with two decimals; left alone, it keeps all of its own.
+    val ratioValue = if (ratio == ratioShown && t.ratioLimit >= 0) t.ratioLimit else ratio.replace(',', '.').toDoubleOrNull()
     val valid = (ratioMode != LimitMode.CUSTOM || (ratioValue != null && ratioValue >= 0 && ratioValue <= 9998)) &&
         (seedMode != LimitMode.CUSTOM || seed.toIntOrNull()?.let { it in 0..525600 } == true) &&
         (idleMode != LimitMode.CUSTOM || idle.toIntOrNull()?.let { it in 0..525600 } == true)
@@ -439,7 +436,7 @@ private fun ShareLimitsDialog(t: Torrent, onDismiss: () -> Unit, onChanged: () -
                 val sMin = pick(seedMode, (seed.toIntOrNull() ?: 0).toDouble()).toInt()
                 val iMin = pick(idleMode, (idle.toIntOrNull() ?: 0).toDouble()).toInt()
                 rememberlessRun(context, scope, { onChanged(); onDismiss() }) {
-                    context.container.qbit(t.server).setShareLimits(listOf(t.hash), r, sMin, iMin)
+                    context.container.qbit(t.server).setShareLimits(t.hash, r, sMin, iMin)
                 }
             }) { Text(stringResource(R.string.save)) }
         },

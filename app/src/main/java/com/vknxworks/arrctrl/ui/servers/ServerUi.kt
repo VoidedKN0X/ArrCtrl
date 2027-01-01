@@ -107,9 +107,17 @@ fun failureText(context: Context, e: Throwable): String {
         chain.any { it is StorageBusyException } -> context.getString(R.string.lock_no_answer)
         chain.any { it is RedirectBlockedException } -> context.getString(R.string.error_redirect_blocked)
         e is ApiException && e.code == 415 -> context.getString(R.string.error_not_torrent)
+        e is ApiException && e.reasons().isNotEmpty() -> context.getString(R.string.prof_refused, clipped(e.reasons().joinToString("\n"), 160))
         // The service type only matters for a successful test, never for a failure.
         else -> resultText(context, e.toTestResult(), ServiceType.RADARR)
     }
+}
+
+/** At most [max] characters, ending at a word: a toast shows for seconds only. */
+internal fun clipped(text: String, max: Int): String {
+    if (text.length <= max) return text
+    val part = text.take(max)
+    return part.take(part.indexOfLast { it.isWhitespace() }.takeIf { it > 0 } ?: max).trimEnd() + "…"
 }
 
 /** Short status for a row in the Servers list. */

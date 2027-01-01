@@ -1,5 +1,6 @@
 package com.vknxworks.arrctrl.ui.more
 
+import com.vknxworks.arrctrl.ui.components.panelTop
 import com.vknxworks.arrctrl.ui.components.textLines
 import android.widget.Toast
 import androidx.compose.foundation.clickable
@@ -272,6 +273,7 @@ private fun QualityProfileSheet(original: JsonObject, onDismiss: () -> Unit, sav
     val scores = ProfileEdits.formatScores(draft)
 
     ModalBottomSheet(
+        modifier = panelTop(),
         onDismissRequest = { if (!saving) onDismiss() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = CtrlColors.Surface,
@@ -461,6 +463,7 @@ private fun CustomFormatSheet(
     val canSave = nameOk && specs.isNotEmpty() && specs.none { it.str("name").isNullOrBlank() } && draft != original
 
     ModalBottomSheet(
+        modifier = panelTop(),
         onDismissRequest = { if (!saving) onDismiss() },
         sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true),
         containerColor = CtrlColors.Surface,

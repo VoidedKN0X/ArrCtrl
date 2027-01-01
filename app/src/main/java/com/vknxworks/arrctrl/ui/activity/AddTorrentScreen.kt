@@ -55,6 +55,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.vknxworks.arrctrl.R
+import com.vknxworks.arrctrl.data.api.ApiException
 import com.vknxworks.arrctrl.container
 import com.vknxworks.arrctrl.data.server.ServiceType
 import com.vknxworks.arrctrl.ui.components.Group
@@ -164,6 +165,7 @@ fun AddTorrentScreen(initialLink: String?, initialFile: String?) {
     val links = extractTorrentLinks(link)
     val canAdd = !adding && (fileUri != null || links.isNotEmpty())
     val addedText = stringResource(R.string.torrent_added)
+    val notAdded = stringResource(R.string.torrent_not_added)
     val tooBig = stringResource(R.string.torrent_file_too_big)
     val unreadable = stringResource(R.string.torrent_file_unreadable)
     val notTorrent = stringResource(R.string.torrent_file_invalid)
@@ -193,7 +195,10 @@ fun AddTorrentScreen(initialLink: String?, initialFile: String?) {
                     Toast.makeText(context, addedText, Toast.LENGTH_SHORT).show()
                     nav.back()
                 }
-                .onFailure { Toast.makeText(context, failureText(context, it), Toast.LENGTH_LONG).show() }
+                .onFailure {
+                    val msg = if (it is ApiException && it.code == 409) notAdded else failureText(context, it)
+                    Toast.makeText(context, msg, Toast.LENGTH_LONG).show()
+                }
         }
     }
 

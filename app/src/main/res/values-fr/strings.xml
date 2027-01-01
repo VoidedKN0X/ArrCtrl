@@ -847,6 +847,7 @@
     <string name="error_locked">ArrCtrl est verrouillé. Déverrouillez-le et réessayez.</string>
     <string name="error_redirect_blocked">Le serveur a redirigé vers une autre adresse, rien n\'y a donc été envoyé.</string>
     <string name="error_not_torrent">qBittorrent n\'a pas accepté ceci comme torrent.</string>
+    <string name="torrent_not_added">qBittorrent n\'a rien ajouté. Soit il a déjà ce torrent, soit ce n\'est pas un torrent.</string>
     <string name="age_under_hour">&lt;1h</string>
     <string name="age_hours">%1$dh</string>
     <string name="age_days">%1$dj</string>

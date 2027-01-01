@@ -6,6 +6,7 @@ import com.vknxworks.arrctrl.data.net.RedirectBlockedException
 import com.vknxworks.arrctrl.data.net.TestResult
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import okhttp3.MediaType.Companion.toMediaType
@@ -17,7 +18,23 @@ import okhttp3.Response
 import java.io.IOException
 
 /** A server answered with an HTTP error. */
-class ApiException(val code: Int, message: String) : Exception(message)
+class ApiException(val code: Int, message: String, private val body: String = "") : Exception(message) {
+    /**
+     * Why the server refused a change, in its own words: the *arr apps send a list of checks that failed or a message,
+     * qBittorrent one line of text. Empty when it says nothing, or for any other kind of error.
+     */
+    fun reasons(): List<String> {
+        if (code !in listOf(400, 409, 422)) return emptyList()
+        val text = body.trim()
+        val json = if (text.startsWith("[") || text.startsWith("{")) runCatching { ApiJson.parseToJsonElement(text) }.getOrNull() else null
+        return when {
+            json is JsonArray -> json.objects().mapNotNull { it.str("errorMessage") }
+            json is JsonObject -> listOfNotNull(json.str("message") ?: json.str("errorMessage"))
+            text.isEmpty() || text == message || text.length > 300 || '\n' in text || text[0] in "<{[" -> emptyList()
+            else -> listOf(text)
+        }.distinct().take(5)
+    }
+}
 
 /** A change went out and no answer came: the server may have carried it out, or not. */
 class NoAnswerException(cause: IOException) : IOException("no answer", cause)
@@ -69,6 +86,9 @@ internal fun <T> OkHttpClient.once(request: Request, read: (Response) -> T): T {
 }
 
 private const val MAX_MOVES = 5
+
+/** As much of a refusal as is read, in bytes. */
+private const val MAX_REASON = 65_536L
 
 private val JSON_TYPE = "application/json; charset=utf-8".toMediaType()
 
@@ -131,7 +151,7 @@ object Api {
     fun post(url: String, body: RequestBody): Request = Request.Builder().url(url).post(body).build()
 
     private fun check(r: Response) {
-        if (!r.isSuccessful) throw ApiException(r.code, r.message.ifBlank { "HTTP ${r.code}" })
+        if (!r.isSuccessful) throw ApiException(r.code, r.message.ifBlank { "HTTP ${r.code}" }, runCatching { r.peekBody(MAX_REASON).string() }.getOrDefault(""))
     }
 }
 

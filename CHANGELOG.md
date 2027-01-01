@@ -4,6 +4,18 @@ What changed in each ArrCtrl release. Every release on the [Releases page](https
 
 To publish a new version: bump `versionCode` and `versionName` in `app/build.gradle.kts`, add a section here, and push to `main`. Pushes without a version bump only build; they don't make a release.
 
+## v1.20.10 (2027-01-01)
+
+Checked before this release was published, with qBittorrent's and Prowlarr's own programs (qBittorrent 4.6.7, 5.1.4 and 5.3.2) and with made-up servers on a computer, with builds shrunk like the released one, and without a crash of ArrCtrl. **On an Android emulator,** each time compared with what qBittorrent or Prowlarr had afterwards: a torrent's share limits saved without a change and with another seeding time, where its own action, its own rule and its ratio stayed; a folder that qBittorrent can't make; a torrent it already has, added again; an indexer turned on that Prowlarr refuses; and the window for the speed limits, in six text sizes on its side and in three upright: opened, a field tapped, scrolled to its last line and closed with Back. **On a Samsung Galaxy S9:** updated from 1.20.9 with the app lock on, where a wrong PIN was refused and the right one opened the app. Not tried: servers that someone really uses, and a real fingerprint.
+
+### Fixed
+- **Changing a torrent's share limits no longer resets what should happen when a limit is reached.** In qBittorrent 5.2 and newer a torrent can have its own action, such as being removed, and from 5.3 its own rule whether one or all of its limits must be reached. ArrCtrl set both back to the default without showing it. Please look at torrents whose limits you changed in ArrCtrl. A ratio you don't touch also keeps all of its decimals.
+- **When a server refuses a change, ArrCtrl says why, in the server's own words,** for example when Prowlarr can't reach an indexer you turn on. Before, it only gave a number such as HTTP 400.
+- When you add a torrent that qBittorrent already has, ArrCtrl says so. It spoke of something that isn't a torrent, or of the queue.
+- "Queueing is turned off in qBittorrent" only shows when you move a torrent in the queue.
+- In the light theme, a switch that is on is easier to see: it has a darker colour.
+- **A panel that fills almost the whole screen reacts to taps.** In two of the Ctrl apps, such a panel took no tap and didn't close with Back, with the phone on its side or with large text. ArrCtrl has the same kind of panel; a narrow strip above it stays free now.
+
 ## v1.20.9 (2026-12-31)
 
 Checked before this release was published, with made-up servers on a computer, with builds shrunk like the released one that could reach nothing else, and without a crash of ArrCtrl. **On a Samsung Galaxy S9:** updated from 1.20.8 with the app lock on, where the PIN and the server were kept; a film's page, also after a new start; Activity and Calendar; the app lock turned off and on again, with a restart after each. **On an Android emulator:** a word typed in the search under "Movies" and under "Series" with the phone on its side, in English and in German with the largest text: it stayed in sight, and it was still there under the title when the keyboard closed; a tag ticked by its word and saved, which the made-up Radarr received; "Hearing impaired" and "Forced" ticked by their words, where one turns the other off, and the search the made-up Bazarr received. In 1.20.8 the typed word was behind the keyboard. **Not tried:** real servers, and a real finger.
